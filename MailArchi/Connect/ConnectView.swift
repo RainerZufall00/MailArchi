@@ -27,6 +27,8 @@ struct ConnectView: View {
                         .foregroundStyle(.secondary)
                 }
                 .multilineTextAlignment(.center)
+                // The form would rather cut the title off than wrap it.
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
             }

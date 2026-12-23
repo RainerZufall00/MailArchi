@@ -21,7 +21,8 @@ struct OverviewView: View {
                 Section {
                     Totals(overview: overview)
                         .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                        // The row has round corners, which would cut into the text without some space below.
+                        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 16, trailing: 4))
                 }
                 Section {
                     MonthChart(months: overview.months, onShow: onShow)
@@ -90,6 +91,7 @@ private struct Totals: View {
 
 /// Mails per month. A tap on a bar shows its number and leads to its mails.
 private struct MonthChart: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let months: [Overview.Month]
     let onShow: (SearchRequest) -> Void
     @State private var tapped: Date?
@@ -100,8 +102,10 @@ private struct MonthChart: View {
     }
 
     var body: some View {
+        let header = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout())
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
+            header {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Mails pro Monat")
                         .font(.subheadline.weight(.semibold))
@@ -118,7 +122,7 @@ private struct MonthChart: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if let selected {
                     Button("Mails zeigen") { onShow(SearchRequest(period: selected.period)) }
                         .buttonStyle(.bordered)
@@ -164,7 +168,11 @@ private struct AccountRow: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.account.name).font(.headline)
-                Text(entry.account.emailAddress).font(.subheadline).foregroundStyle(.secondary)
+                Text(entry.account.emailAddress)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {

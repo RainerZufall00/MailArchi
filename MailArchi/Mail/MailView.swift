@@ -129,8 +129,11 @@ private struct MailHeader: View {
             HStack(alignment: .top, spacing: 12) {
                 StampView(address: mail.correspondent, size: 48)
                 VStack(alignment: .leading, spacing: 2) {
+                    // On one line if possible: a hyphen at the end of a line looks like a part of the address.
                     Text(mail.from)
                         .font(.callout.weight(.semibold))
+                        .lineLimit(showsAllRecipients ? nil : 1)
+                        .minimumScaleFactor(0.7)
                         .textSelection(.enabled)
                     Group {
                         Text("An \(mail.to)")

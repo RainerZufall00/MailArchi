@@ -39,7 +39,9 @@ private struct TabsView: View {
                 SearchStack { show in
                     // The start screen always shows the newest mails. Searches and filters open on top of it.
                     ResultsView(request: Binding { SearchRequest() } set: { show($0) })
-                        .archiveSearch(in: SearchRequest(), placement: .bottom, onSearch: show)
+                        .safeAreaBar(edge: .bottom) {
+                            SearchFieldButton { withoutAnimation { show(SearchRequest()) } }
+                        }
                         .settingsButton()
                 }
             }
@@ -68,14 +70,29 @@ private struct SearchStack<Root: View>: View {
 }
 
 /// Results on top of another screen. Changing a filter changes them in place.
+///
+/// An empty request comes from the field on the start screen. Then the user can type at once, and is back on
+/// the start screen when they cancel.
 private struct PushedResults: View {
+    @Environment(\.dismiss) private var dismiss
     @State var request: SearchRequest
 
     var body: some View {
         ResultsView(request: $request)
-            .archiveSearch(in: request, placement: .bottom) { request = $0 }
+            .archiveSearch(in: request, placement: .bottom, isTyping: request == SearchRequest()) {
+                request = $0
+            } onEnd: {
+                if request == SearchRequest() { withoutAnimation { dismiss() } }
+            }
             .toolbarVisibility(.hidden, for: .tabBar)
     }
+}
+
+/// The start screen and the search on top of it look the same, so nothing should seem to move.
+private func withoutAnimation(_ change: () -> Void) {
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    withTransaction(transaction, change)
 }
 
 private struct PushedMail: View {

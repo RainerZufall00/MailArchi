@@ -136,7 +136,7 @@ enum DemoMails {
         var offsets: [Int] = []
         for (index, object) in objects.enumerated() {
             offsets.append(file.utf8.count)
-            file += "\(index + 1) 0 obj\(object)endobj\n"
+            file += "\(index + 1) 0 obj\n\(object)\nendobj\n"
         }
         let table = file.utf8.count
         file += "xref\n0 \(objects.count + 1)\n0000000000 65535 f \n"

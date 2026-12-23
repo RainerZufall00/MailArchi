@@ -168,6 +168,8 @@ struct MailRow: View {
                 .foregroundStyle(.secondary)
                 if isLarge { date }
             }
+            // Otherwise the line starts at the first text, which is the one on the stamp.
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
         .padding(.vertical, 3)
         .accessibilityElement(children: .combine)

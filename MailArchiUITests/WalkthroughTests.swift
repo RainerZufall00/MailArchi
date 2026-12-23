@@ -14,7 +14,6 @@ final class WalkthroughTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         XCUIDevice.shared.orientation = isPad ? .landscapeLeft : .portrait
-        XCUIDevice.shared.appearance = .light
     }
 
     // MARK: Tests
@@ -31,6 +30,8 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(element("Diese Adresse braucht HTTPS").waitForExistence(timeout: 10))
         takePicture("verbinden-fehler")
 
+        // The explanation has moved the button below the edge of the screen.
+        app.swipeUp()
         element("Mit Beispielmails ausprobieren").tap()
         XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 10))
     }
@@ -48,6 +49,8 @@ final class WalkthroughTests: XCTestCase {
 
         element("Rechnung.pdf").tap()
         XCTAssert(app.navigationBars.element(boundBy: 0).waitForExistence(timeout: 10))
+        // The preview comes from another process and is empty at first.
+        Thread.sleep(forTimeInterval: 5)
         takePicture("anhang")
     }
 
@@ -66,8 +69,10 @@ final class WalkthroughTests: XCTestCase {
     func testSearching() throws {
         launch()
         let field = app.searchFields.firstMatch
-        XCTAssert(field.waitForExistence(timeout: 20))
-        field.tap()
+        // The field on the start screen of the iPhone is a button that opens the real one.
+        let start = isPad ? field : app.buttons["Alte Mails durchsuchen"]
+        XCTAssert(start.waitForExistence(timeout: 20))
+        start.tap()
         XCTAssert(element("So findest du mehr").waitForExistence(timeout: 10))
         takePicture("suche-leer")
 
@@ -85,8 +90,8 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertGreaterThan(hits(), count, "Without the sender there are more invoices")
 
         // Everything the search field sends goes through `SearchText`. This would find every mail otherwise.
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("???\n")
+        field.tap()
+        field.typeText("???\n")
         XCTAssert(element("Keine Treffer").waitForExistence(timeout: 10))
         takePicture("keine-treffer")
     }
@@ -123,6 +128,9 @@ final class WalkthroughTests: XCTestCase {
     func testDarkMode() throws {
         look = "dark"
         XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        // The device needs a moment to change.
+        Thread.sleep(forTimeInterval: 2)
         launch()
         lookAround()
     }
@@ -151,7 +159,7 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20))
         takePicture("start")
         element("Ihre Rechnung").tap()
-        XCTAssert(app.webViews.firstMatch.waitForExistence(timeout: 20))
+        XCTAssert(app.webViews.staticTexts["Ihre Rechnung"].waitForExistence(timeout: 20))
         takePicture("mail-html")
         if !isPad { app.navigationBars.buttons.element(boundBy: 0).tap() }
         openOverview()

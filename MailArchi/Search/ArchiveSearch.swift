@@ -5,15 +5,16 @@ extension View {
     /// Adds the search field. While the user types, recent searches cover the screen.
     ///
     /// `request` is what the screen shows. A new search keeps its filters and replaces its words.
-    func archiveSearch(in request: SearchRequest, placement: ArchiveSearch.Placement,
-                       onSearch: @escaping (SearchRequest) -> Void) -> some View {
-        modifier(ArchiveSearch(request: request, placement: placement, onSearch: onSearch))
+    /// With `isTyping`, the keyboard is open from the start. `onEnd` runs when the user has searched or cancelled.
+    func archiveSearch(in request: SearchRequest, placement: ArchiveSearch.Placement, isTyping: Bool = false,
+                       onSearch: @escaping (SearchRequest) -> Void, onEnd: @escaping () -> Void = {}) -> some View {
+        modifier(ArchiveSearch(request: request, placement: placement, onSearch: onSearch, onEnd: onEnd, isTyping: isTyping))
     }
 }
 
 struct ArchiveSearch: ViewModifier {
     enum Placement {
-        /// Within reach of the thumb, on the iPhone.
+        /// Within reach of the thumb, on the iPhone. Only for screens without a tab bar, which would cover it.
         case bottom
         case sidebar
     }
@@ -22,9 +23,10 @@ struct ArchiveSearch: ViewModifier {
     let request: SearchRequest
     let placement: Placement
     let onSearch: (SearchRequest) -> Void
+    let onEnd: () -> Void
 
     @State private var text = ""
-    @State private var isTyping = false
+    @State var isTyping: Bool
 
     func body(content: Content) -> some View {
         content
@@ -36,6 +38,7 @@ struct ArchiveSearch: ViewModifier {
             .searchable(text: $text, isPresented: $isTyping,
                         placement: placement == .sidebar ? .sidebar : .automatic, prompt: "Alte Mails durchsuchen")
             .onSubmit(of: .search) { search(exactRequest) }
+            .onChange(of: isTyping) { if !isTyping { onEnd() } }
             .toolbar {
                 if placement == .bottom {
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)
@@ -56,6 +59,25 @@ struct ArchiveSearch: ViewModifier {
         text = ""
         isTyping = false
         onSearch(new)
+    }
+}
+
+/// Looks like the search field. It stands above the tab bar, where the system has no place for a real one.
+struct SearchFieldButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label("Alte Mails durchsuchen", systemImage: "magnifyingglass")
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .padding(.horizontal, 16)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .padding(.horizontal, 28)
+        .padding(.bottom, 8)
     }
 }
 

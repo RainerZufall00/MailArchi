@@ -33,4 +33,15 @@ struct DemoTests {
         #expect(images.count == 1)
         #expect(mail.attachments(notIn: images).map(\.fileName) == ["Rechnung.pdf"])
     }
+
+    /// Preview shows an empty page if a keyword sticks to the next one or the table points to the wrong places.
+    @Test func attachmentIsAValidPDF() throws {
+        let file = String(decoding: DemoMails.pdf, as: UTF8.self)
+        #expect(file.contains("\nendstream\nendobj\n"))
+        let offsets = file.matches(of: /(\d{10}) 00000 n/).compactMap { Int($0.output.1) }
+        #expect(offsets.count == 5)
+        for (index, offset) in offsets.enumerated() {
+            #expect(file.utf8.dropFirst(offset).starts(with: "\(index + 1) 0 obj\n".utf8))
+        }
+    }
 }

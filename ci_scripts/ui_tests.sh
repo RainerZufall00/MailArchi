@@ -33,13 +33,19 @@ for DEVICE in "iPhone 18 Pro" "iPad Pro 11-inch (M5)"; do
   DESTINATIONS+=(-destination "platform=iOS Simulator,id=$(simulator "$DEVICE")")
 done
 STATUS=0
-"${XCODEBUILD[@]}" test-without-building -resultBundlePath build/result.xcresult "${DESTINATIONS[@]}" || STATUS=$?
+# One device after the other: two simulators at once are too much for the runner, and tests time out.
+"${XCODEBUILD[@]}" test-without-building -resultBundlePath build/result.xcresult \
+  -disable-concurrent-destination-testing "${DESTINATIONS[@]}" || STATUS=$?
 
 if [[ -d build/result.xcresult ]]; then
   xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/attachments
   # The files have random names. The manifest knows the real ones, each followed by "_<number>_<ID>.png".
   python3 - <<'PYTHON'
-import json, re, shutil
+import json, re, shutil, subprocess
+summary = subprocess.run(["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", "build/result.xcresult"],
+                         capture_output=True, text=True, check=True).stdout
+for failure in json.loads(summary).get("testFailures", []):
+    print("::error::" + " ".join(f"{failure.get('testName')}: {failure.get('failureText')}".split()))
 for test in json.load(open("build/attachments/manifest.json")):
     for file in test["attachments"]:
         name = re.sub(r"_\d+_[0-9A-F-]{36}(?=\.)", "", file["suggestedHumanReadableName"])
