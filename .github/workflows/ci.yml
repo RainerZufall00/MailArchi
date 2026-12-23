@@ -14,21 +14,13 @@ concurrency:
 
 jobs:
   package:
-    name: MailArchiKit on ${{ matrix.system }}
+    name: MailArchiKit on Linux
     # Pull requests only from forks; own branches are already built on push.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # Answers within a minute or two, long before a Mac is free.
-          - { system: Linux, runner: ubuntu-latest, container: 'swift:6.2-noble' }
-          - { system: macOS, runner: xcode-27, container: '' }
-    runs-on: ${{ matrix.runner }}
-    container: ${{ matrix.container }}
+    # Answers within a minute, long before a Mac is free. The iOS 27 job repeats the tests on macOS.
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
     timeout-minutes: 15
-    env:
-      DEVELOPER_DIR: ${{ matrix.system == 'macOS' && '/Applications/Xcode_27.2.app' || '' }}
     steps:
       - uses: actions/checkout@v5
       - name: Test
@@ -58,6 +50,11 @@ jobs:
           echo "::add-matcher::.github/xcode-problems.json"
           xcodebuild -version
           xcrun simctl list devices available
+
+      # Not a job of its own, because Macs are scarce and every job waits for one.
+      - name: Test MailArchiKit
+        if: matrix.ios == 27
+        run: swift test --package-path Packages/MailArchiKit
 
       - name: Build and walk through the demo
         run: ci_scripts/ui_tests.sh ${{ matrix.ios }}

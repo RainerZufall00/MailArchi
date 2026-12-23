@@ -236,11 +236,13 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 
 ## CI und Testdaten
 
-- **Zwei iOS-Versionen:** `xcode-27` baut, testet auf iOS 27 und macht Screenshots von iPhone und iPad, das iPhone Duo folgt in Etappe 7. `macos-26` baut mit Xcode 26 und testet auf iOS 26. Die Tests des Pakets laufen zusätzlich auf Linux. Funktionen, die es erst in iOS 27 gibt, nutzt Version 1 deshalb nicht.
+- **Zwei iOS-Versionen:** `xcode-27` baut, testet auf iOS 27 und macht Screenshots von iPhone und iPad, das iPhone Duo folgt in Etappe 7. `macos-26` baut mit Xcode 26 und testet auf iOS 26. Die Tests des Pakets laufen auf Linux und im iOS-27-Job. Mehr Macs belegt ein Push nicht, denn sie sind bei GitHub zeitweise knapp. Funktionen, die es erst in iOS 27 gibt, nutzt Version 1 deshalb nicht.
 - **Testdaten:** Das Repo ist öffentlich, echte Mails dürfen nicht hinein. Ein lokaler Mail-Archiver bekommt über `--import-mbox` erfundene Mails, seine Antworten werden als Testdaten gespeichert. Beispiele aus der Anleitung reichen nicht, weil dort die Zeiten falsch stehen. Wie das geht, steht in [tools/fixtures](tools/fixtures/README.md).
 - **Lizenz:** Mail-Archiver steht unter GPL-3, die App unter MIT. Aus dem Server wird kein Code übernommen.
 
 ## Etappen
+
+**Stand 23. Dezember 2026:** Etappe 0 bis 6 sind geschrieben, fertig ist noch keine. Die Logik im Swift-Paket besteht alle Tests, auch gegen einen echten Mail-Archiver. Die App hat noch keinen vollständigen Bau hinter sich, Screenshots und Prüfungen auf dem Gerät stehen aus. Aus Etappe 7 gibt es App-Icon, Datenschutztext und Demo-Modus.
 
 | Nr. | Etappe | Fertig, wenn |
 | --- | --- | --- |
