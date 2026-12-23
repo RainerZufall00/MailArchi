@@ -136,6 +136,14 @@ private struct ColumnsView: View {
             case .overview, nil: break
             }
         }
+        .onChange(of: request) { _, request in
+            // The sidebar must not mark something the list no longer shows.
+            switch item {
+            case .newest where request != SearchRequest(): item = nil
+            case .folder(let folder) where request.folder != folder.folder: item = nil
+            default: break
+            }
+        }
     }
 
     private func show(_ request: SearchRequest) {

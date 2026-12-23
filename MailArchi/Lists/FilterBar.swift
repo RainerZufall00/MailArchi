@@ -20,10 +20,10 @@ struct FilterBar: View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 if !request.text.isEmpty {
-                    Chip(Text(request.text), symbol: "text.magnifyingglass") { request.text = "" }
+                    Chip(Text(request.text), symbol: "text.magnifyingglass") { change { $0.text = "" } }
                 }
                 if let sender = request.sender {
-                    Chip(Text(sender), symbol: "person") { request.sender = nil }
+                    Chip(Text(sender), symbol: "person") { change { $0.sender = nil } }
                 }
                 // Active ones first, so they are visible without scrolling.
                 ForEach(filters.filter(isActive), id: \.self, content: chip)
@@ -35,10 +35,22 @@ struct FilterBar: View {
         .scrollIndicators(.hidden)
         .sheet(item: $sheet) { sheet in
             switch sheet {
-            case .period: PeriodPicker(period: request.period) { request.period = $0 }
-            case .folder: FolderPicker { request.accountId = $0.accountId; request.folder = $0.folder }
+            case .period: PeriodPicker(period: request.period) { period in change { $0.period = period } }
+            case .folder: FolderPicker { folder in
+                change {
+                    $0.accountId = folder.accountId
+                    $0.folder = folder.folder
+                }
+            }
             }
         }
+    }
+
+    /// On the start screen, every assignment to the request opens a new screen. So several changes need to be one.
+    private func change(_ edit: (inout SearchRequest) -> Void) {
+        var new = request
+        edit(&new)
+        request = new
     }
 
     private var filters: [Filter] {
@@ -61,11 +73,13 @@ struct FilterBar: View {
             let account = archive.accounts.first { $0.id == request.accountId }
             Chip(account.map { Text($0.name) } ?? Text("Konto"), symbol: "person.crop.circle",
                  // A folder belongs to its account, so it goes with it.
-                 remove: request.accountId == nil ? nil : { request.accountId = nil; request.folder = nil }) {
+                 remove: request.accountId == nil ? nil : { change { $0.accountId = nil; $0.folder = nil } }) {
                 ForEach(archive.accounts) { account in
                     Button(account.name) {
-                        if account.id != request.accountId { request.folder = nil }
-                        request.accountId = account.id
+                        change {
+                            if account.id != $0.accountId { $0.folder = nil }
+                            $0.accountId = account.id
+                        }
                     }
                 }
             }
@@ -73,21 +87,21 @@ struct FilterBar: View {
             let now = MailDate.now().date
             let lastYear = MailDate.calendar.date(byAdding: .year, value: -1, to: now) ?? now
             Chip(request.period.map { Text($0.label) } ?? Text("Zeitraum"), symbol: "calendar",
-                 remove: request.period == nil ? nil : { request.period = nil }) {
-                Button("Diesen Monat") { request.period = Period(.month, around: now) }
-                Button("Dieses Jahr") { request.period = Period(.year, around: now) }
-                Button("Letztes Jahr") { request.period = Period(.year, around: lastYear) }
+                 remove: request.period == nil ? nil : { change { $0.period = nil } }) {
+                Button("Diesen Monat") { change { $0.period = Period(.month, around: now) } }
+                Button("Dieses Jahr") { change { $0.period = Period(.year, around: now) } }
+                Button("Letztes Jahr") { change { $0.period = Period(.year, around: lastYear) } }
                 Divider()
                 Button("Zeitraum wählen …") { sheet = .period }
             }
         case .folder:
             Chip(request.folder.map { Text(FolderName.display($0)) } ?? Text("Ordner"), symbol: "folder",
-                 remove: request.folder == nil ? nil : { request.folder = nil }, action: { sheet = .folder })
+                 remove: request.folder == nil ? nil : { change { $0.folder = nil } }, action: { sheet = .folder })
         case .direction:
             Chip(directionLabel, symbol: "arrow.left.arrow.right",
-                 remove: request.direction == nil ? nil : { request.direction = nil }) {
-                Button("Empfangen") { request.direction = .incoming }
-                Button("Gesendet") { request.direction = .outgoing }
+                 remove: request.direction == nil ? nil : { change { $0.direction = nil } }) {
+                Button("Empfangen") { change { $0.direction = .incoming } }
+                Button("Gesendet") { change { $0.direction = .outgoing } }
             }
         }
     }
