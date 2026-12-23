@@ -1,0 +1,82 @@
+import Foundation
+
+/// A built-in archive with invented mails, for trying the app without a server.
+///
+/// Used by the demo mode, by Apple's reviewers and for the automatic screenshots. All dates are relative
+/// to today, so the archive never looks abandoned.
+public struct DemoArchive: ArchiveAPI {
+    private let now: MailDate
+    private let mails: [MailDetail]
+
+    public init(now: MailDate = .now()) {
+        self.now = now
+        mails = DemoMails.all(now: now).sorted { $0.sentDate > $1.sentDate }
+    }
+
+    public func accounts() -> [MailAccount] {
+        let synced = Date.now.addingTimeInterval(-12 * 60)
+        return [MailAccount(id: 1, name: "Privat", emailAddress: "jo@example.org", lastSync: synced),
+                MailAccount(id: 2, name: "Verein", emailAddress: "kasse@ruderclub.example", lastSync: synced)]
+    }
+
+    public func folders(of accountId: Int) -> [FolderNode] {
+        let paths = mails.filter { $0.accountId == accountId }.map(\.folderName)
+        let counts = Dictionary(paths.map { ($0, 1) }, uniquingKeysWith: +)
+        let roots = Set(counts.keys.map { String($0.prefix { $0 != "/" }) })
+        // The inbox comes first, as in every mail app.
+        return roots.sorted { $0 == "INBOX" || ($1 != "INBOX" && $0 < $1) }.map { root in
+            let children = counts.keys.filter { $0.hasPrefix(root + "/") }.sorted().map { path in
+                FolderNode(name: String(path.dropFirst(root.count + 1)), fullPath: path, totalCount: counts[path] ?? 0)
+            }
+            return FolderNode(name: root, fullPath: root, totalCount: counts[root] ?? 0, children: children)
+        }
+    }
+
+    public func stats() -> ArchiveStats {
+        ArchiveStats(emails: mails.count, attachments: mails.reduce(0) { $0 + $1.attachments.count })
+    }
+
+    public func search(_ request: SearchRequest, page: Int, pageSize: Int) -> MailPage {
+        guard request.isSearchable else { return MailPage(items: [], totalItems: 0) }
+        let found = mails.filter { matches($0, request) }
+        return MailPage(items: found.dropFirst((page - 1) * pageSize).prefix(pageSize).map(\.summary), totalItems: found.count)
+    }
+
+    public func mail(_ id: Int) throws(ArchiveError) -> MailDetail {
+        guard let mail = mails.first(where: { $0.id == id }) else { throw .mailGone }
+        return mail
+    }
+
+    public func attachment(_ attachmentId: Int, of mailId: Int) throws(ArchiveError) -> Data {
+        guard let attachment = try mail(mailId).attachments.first(where: { $0.id == attachmentId }) else { throw .mailGone }
+        return attachment.contentType == "image/png" ? DemoMails.logo : DemoMails.pdf
+    }
+
+    public func message(_ id: Int, original: Bool) throws(ArchiveError) -> Data {
+        DemoMails.message(for: try mail(id))
+    }
+
+    /// Follows the server's rules: every word must start some word in the mail, `from:` looks into the address.
+    private func matches(_ mail: MailDetail, _ request: SearchRequest) -> Bool {
+        if let accountId = request.accountId, mail.accountId != accountId { return false }
+        if let period = request.period, !period.contains(mail.sentDate) { return false }
+        if let direction = request.direction, mail.isOutgoing != (direction == .outgoing) { return false }
+        if let folder = request.folder, mail.folderName != folder, !mail.folderName.hasPrefix(folder + "/") { return false }
+
+        var query = Substring(request.serverQuery)
+        while let match = query.firstMatch(of: #/(\w+):"([^"]*)"/#) {
+            let field = switch match.1 {
+            case "from": mail.from
+            case "to": mail.to
+            case "subject": mail.subject
+            default: mail.text
+            }
+            guard field.localizedCaseInsensitiveContains(match.2) else { return false }
+            query.removeSubrange(match.range)
+        }
+        let words = [mail.subject, mail.text, mail.from, mail.to].joined(separator: " ").lowercased()
+            .split { !$0.isLetter && !$0.isNumber }
+        return query.lowercased().split { !$0.isLetter && !$0.isNumber }
+            .allSatisfy { term in words.contains { $0.hasPrefix(term) } }
+    }
+}

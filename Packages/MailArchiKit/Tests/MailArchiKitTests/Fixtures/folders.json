@@ -1,0 +1,31 @@
+[
+  {
+    "name": "INBOX",
+    "fullPath": "INBOX",
+    "totalCount": 5,
+    "level": 0,
+    "children": []
+  },
+  {
+    "name": "Gesendet",
+    "fullPath": "Gesendet",
+    "totalCount": 1,
+    "level": 0,
+    "children": []
+  },
+  {
+    "name": "Rechnungen",
+    "fullPath": "Rechnungen",
+    "totalCount": 1,
+    "level": 0,
+    "children": [
+      {
+        "name": "Strom",
+        "fullPath": "Rechnungen/Strom",
+        "totalCount": 2,
+        "level": 1,
+        "children": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+#include "Base.xcconfig"
+
+PRODUCT_NAME = MailArchiUITests
+PRODUCT_BUNDLE_IDENTIFIER = $(APP_BUNDLE_ID_PREFIX).uitests
+TEST_TARGET_NAME = MailArchi

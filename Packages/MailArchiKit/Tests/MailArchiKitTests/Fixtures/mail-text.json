@@ -1,0 +1,19 @@
+{
+  "id": 4,
+  "accountId": 1,
+  "subject": "Bericht R&D",
+  "from": "labor@example.com",
+  "to": "jo@example.org",
+  "sentDate": "2025-05-20T12:00:00",
+  "isOutgoing": false,
+  "hasAttachments": false,
+  "folderName": "INBOX",
+  "cc": "",
+  "bcc": "",
+  "receivedDate": "2026-12-23T19:06:42.149615",
+  "messageId": "fixture-4@example.org",
+  "textBody": "Der Bericht der Abteilung R&D zu Foo(Bar) steht unter https://example.org/bericht. Termin 10:30 Uhr.\n",
+  "htmlBody": "",
+  "attachments": [],
+  "hasRawMessage": false
+}

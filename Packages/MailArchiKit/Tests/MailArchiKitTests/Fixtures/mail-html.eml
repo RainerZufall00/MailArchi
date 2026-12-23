@@ -1,0 +1,52 @@
+From: Hellstrom <rechnung@hellstrom.example>
+Date: Sun, 31 Aug 2025 17:30:00 +0200
+Subject: Ihre Rechnung =?utf-8?b?ZsO8cg==?= August
+Message-Id: <fixture-7@example.org>
+To: Jo Beispiel <jo@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=-QuPrAYCSBu99i1//6FQsMA=="
+
+--=-QuPrAYCSBu99i1//6FQsMA==
+Content-Type: multipart/alternative; boundary="=-WwW1Jey5FLeKue5xTrXMDQ=="
+
+--=-WwW1Jey5FLeKue5xTrXMDQ==
+Content-Type: text/plain; charset=utf-8
+
+Wir buchen 78,40 € am 14. September ab.
+
+--=-WwW1Jey5FLeKue5xTrXMDQ==
+Content-Type: multipart/related; boundary="=-RfHLED6FG/BDKqbtRj9lbw==";
+	type="text/html"
+
+--=-RfHLED6FG/BDKqbtRj9lbw==
+Content-Type: text/html; charset=utf-8
+
+<p>Guten Tag,</p><p>wir buchen <b>78,40&nbsp;€</b> am 14. September ab.</p>
+<p><img src="cid:logo@hellstrom.example" alt="Hellstrom"></p>
+
+--=-RfHLED6FG/BDKqbtRj9lbw==
+Content-Type: image/png; name=logo.png
+Content-Transfer-Encoding: base64
+Content-Disposition: inline; filename=logo.png
+Content-Location: logo.png
+Content-Id: <logo@hellstrom.example>
+
+iVBORw0KGgoAAAANSUhEUgAAAHgAAAAoCAIAAAC6iKlyAAAAZUlEQVR4nO3QsQkAIADAMGcPdfb/
+yS8UaqAHlIy5ti40nh98EmjQrUCDbgUadCvQoFuBBt0KNOhWoEG3Ag26FWjQrUCDbgUadCvQoFuB
+Bt0KNOhWoEG3Ag26FWjQrUCDbgUadKsD/aBo8ZM1kr8AAAAASUVORK5CYII=
+
+--=-RfHLED6FG/BDKqbtRj9lbw==--
+
+--=-WwW1Jey5FLeKue5xTrXMDQ==--
+
+--=-QuPrAYCSBu99i1//6FQsMA==
+Content-Type: application/pdf; name=Rechnung_2025-08.pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename=Rechnung_2025-08.pdf
+
+JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBv
+Ymo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlw
+ZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDIwMF0+PmVuZG9iagp0cmFpbGVy
+PDwvUm9vdCAxIDAgUj4+CiUlRU9G
+
+--=-QuPrAYCSBu99i1//6FQsMA==--

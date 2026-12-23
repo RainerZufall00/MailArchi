@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>MailArchi</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Many servers run on the local network without a certificate. ServerAddress refuses http:// for all others. -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<!-- Old mails link to images over http://. Only the web view that shows a mail gets this exception. -->
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Damit die App deinen Mail-Archiver im lokalen Netzwerk erreicht.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Damit nur du dein Mail-Archiv öffnen kannst.</string>
+</dict>
+</plist>

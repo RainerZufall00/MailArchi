@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Test MailArchiKit
+    # Pull requests only from forks; own branches are already built on push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          swift test --package-path Packages/MailArchiKit
+
+  app:
+    name: App on iOS ${{ matrix.ios }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    strategy:
+      fail-fast: false
+      matrix:
+        # Both supported iOS versions. Xcode is pinned, so a new one on the runner doesn't turn builds red overnight.
+        include:
+          - { ios: 27, runner: xcode-27, xcode: /Applications/Xcode_27.2.app }
+          - { ios: 26, runner: macos-26, xcode: /Applications/Xcode.app }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "${{ matrix.xcode }}"
+          xcodebuild -version
+          xcrun simctl list devices available
+
+      - name: Build and walk through the demo
+        run: ci_scripts/ui_tests.sh ${{ matrix.ios }}
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-ios-${{ matrix.ios }}
+          path: build/screenshots
+          if-no-files-found: ignore

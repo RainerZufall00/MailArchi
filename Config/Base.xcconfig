@@ -1,0 +1,19 @@
+// Shared by all targets. Local values (signing team, own bundle ID) go into Secrets.xcconfig, which is
+// ignored by Git. Start with: cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
+
+// Bundle IDs are derived from this prefix.
+APP_BUNDLE_ID_PREFIX = de.mailarchi
+
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Empty unless set locally; Xcode then asks for a team when building for a device.
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+
+TARGETED_DEVICE_FAMILY = 1,2
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+SWIFT_APPROACHABLE_CONCURRENCY = YES
+GENERATE_INFOPLIST_FILE = YES
+
+#include? "Secrets.xcconfig"

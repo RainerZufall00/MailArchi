@@ -1,0 +1,107 @@
+{
+  "items": [
+    {
+      "id": 7,
+      "accountId": 1,
+      "subject": "Ihre Rechnung für August",
+      "from": "rechnung@hellstrom.example",
+      "to": "jo@example.org",
+      "sentDate": "2025-08-31T17:30:00",
+      "isOutgoing": false,
+      "hasAttachments": true,
+      "folderName": "Rechnungen/Strom"
+    },
+    {
+      "id": 6,
+      "accountId": 1,
+      "subject": "Rechnung Fahrradinspektion",
+      "from": "werkstatt@radhaus.example",
+      "to": "jo@example.org",
+      "sentDate": "2025-08-14T15:05:00",
+      "isOutgoing": false,
+      "hasAttachments": true,
+      "folderName": "Rechnungen"
+    },
+    {
+      "id": 8,
+      "accountId": 1,
+      "subject": "Ihre Rechnungen für Juli",
+      "from": "rechnung@hellstrom.example",
+      "to": "jo@example.org",
+      "sentDate": "2025-07-31T17:30:00",
+      "isOutgoing": false,
+      "hasAttachments": false,
+      "folderName": "Rechnungen/Strom"
+    },
+    {
+      "id": 9,
+      "accountId": 1,
+      "subject": "Re: Wochenende am See",
+      "from": "jo@example.org",
+      "to": "pm77@mailbox.example",
+      "sentDate": "2025-07-11T20:00:00",
+      "isOutgoing": true,
+      "hasAttachments": false,
+      "folderName": "Gesendet"
+    },
+    {
+      "id": 1,
+      "accountId": 1,
+      "subject": "Wochenende am See",
+      "from": "pm77@mailbox.example",
+      "to": "jo@example.org",
+      "sentDate": "2025-07-11T18:20:00",
+      "isOutgoing": false,
+      "hasAttachments": false,
+      "folderName": "INBOX"
+    },
+    {
+      "id": 5,
+      "accountId": 1,
+      "subject": "",
+      "from": "nacht@example.com",
+      "to": "jo@example.org",
+      "sentDate": "2025-07-01T00:30:00",
+      "isOutgoing": false,
+      "hasAttachments": false,
+      "folderName": "INBOX"
+    },
+    {
+      "id": 4,
+      "accountId": 1,
+      "subject": "Bericht R&D",
+      "from": "labor@example.com",
+      "to": "jo@example.org",
+      "sentDate": "2025-05-20T12:00:00",
+      "isOutgoing": false,
+      "hasAttachments": false,
+      "folderName": "INBOX"
+    },
+    {
+      "id": 3,
+      "accountId": 1,
+      "subject": "AW:Rechnung 2019-118",
+      "from": "service@waschwerk.example",
+      "to": "jo@example.org",
+      "sentDate": "2025-05-06T11:15:00",
+      "isOutgoing": false,
+      "hasAttachments": false,
+      "folderName": "INBOX"
+    },
+    {
+      "id": 2,
+      "accountId": 1,
+      "subject": "Der Garten im März",
+      "from": "news@gartenpost.example",
+      "to": "jo@example.org",
+      "sentDate": "2025-03-03T08:00:00",
+      "isOutgoing": false,
+      "hasAttachments": false,
+      "folderName": "INBOX"
+    }
+  ],
+  "page": 1,
+  "pageSize": 50,
+  "totalItems": 9,
+  "totalPages": 1
+}

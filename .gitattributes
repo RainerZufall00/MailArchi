@@ -1,0 +1,2 @@
+# Fixtures recorded from the server keep their exact bytes.
+*.eml -text

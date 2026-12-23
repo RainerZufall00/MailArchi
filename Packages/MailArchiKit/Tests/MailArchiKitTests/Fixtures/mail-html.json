@@ -1,0 +1,32 @@
+{
+  "id": 7,
+  "accountId": 1,
+  "subject": "Ihre Rechnung für August",
+  "from": "rechnung@hellstrom.example",
+  "to": "jo@example.org",
+  "sentDate": "2025-08-31T17:30:00",
+  "isOutgoing": false,
+  "hasAttachments": true,
+  "folderName": "Rechnungen/Strom",
+  "cc": "",
+  "bcc": "",
+  "receivedDate": "2026-12-23T19:06:48.391685",
+  "messageId": "fixture-7@example.org",
+  "textBody": "Wir buchen 78,40 € am 14. September ab.\n",
+  "htmlBody": "<p>Guten Tag,</p><p>wir buchen <b>78,40&nbsp;€</b> am 14. September ab.</p>\n<p><img src=\"cid:logo@hellstrom.example\" alt=\"Hellstrom\"></p>\n",
+  "attachments": [
+    {
+      "id": 2,
+      "fileName": "logo.png",
+      "contentType": "image/png",
+      "size": 158
+    },
+    {
+      "id": 3,
+      "fileName": "Rechnung_2025-08.pdf",
+      "contentType": "application/pdf",
+      "size": 192
+    }
+  ],
+  "hasRawMessage": false
+}
