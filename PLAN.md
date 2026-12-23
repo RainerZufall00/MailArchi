@@ -8,6 +8,8 @@ Stand: 23. Dezember 2026
 
 Eine kostenlose, quelloffene App für iPhone und iPad, mit der man eine alte Mail aus [Mail-Archiver](https://github.com/s1t5/mail-archiver) unterwegs schnell findet und im Archiv stöbert. Sie liest nur. Gelöscht und wiederhergestellt wird in der Weboberfläche.
 
+Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseite: schnell, hübsch und mit Vorteilen, die der Browser nicht bietet.
+
 ## Entscheidungen
 
 ### Vom Nutzer entschieden
@@ -16,6 +18,7 @@ Eine kostenlose, quelloffene App für iPhone und iPad, mit der man eine alte Mai
 | --- | --- |
 | Zielgruppe | App Store, TestFlight als Zwischenschritt |
 | Schwerpunkt | Alte Mails schnell finden, dazu im Archiv stöbern |
+| Anmutung | Nativ und hübsch, mit echten Vorteilen gegenüber der Weboberfläche; keine umgebaute PWA |
 | Schreibfunktionen | Keine in der App, dauerhaft über die Weboberfläche; kein Fork |
 | Zugriff unterwegs | Kein Thema der App: Sie bekommt eine Server-Adresse, das VPN regelt der Nutzer |
 | Quellcode | Öffentlich, MIT |
@@ -35,7 +38,8 @@ Eine kostenlose, quelloffene App für iPhone und iPad, mit der man eine alte Mai
 
 ### Gesetzt, falls kein Widerspruch kommt
 
-- **Oberfläche:** SwiftUI, nur die HTML-Ansicht läuft über WebKit.
+- **Oberfläche:** SwiftUI mit den Bedienelementen des Systems. Nur der Inhalt von HTML-Mails läuft über WebKit; Kopfzeile, Anhänge und reine Textmails sind nativ.
+- **Entwurf zuerst:** Die vier Hauptansichten werden als Bilder abgestimmt, bevor sie gebaut werden.
 - **API-Key:** einfügen und Verbindung testen, QR-Code später. Der Key gehört einem eigenen Nutzer ohne Admin-Rechte.
 - **Suche:** startet erst nach Bestätigung, damit Limit und Zugriffsprotokoll des Servers geschont werden.
 - **Filter:** Chips für Konto, Ordner, Zeitraum und Richtung. `from:`, `to:`, `subject:` und `body:` funktionieren im Suchfeld.
@@ -135,6 +139,40 @@ Drei kleine Erweiterungen würden die App deutlich vereinfachen. Der Text dafür
 
 Die App wartet nicht darauf. Kommt `contentId` vor Etappe 3, wird der MIME-Leser nicht gebaut und Bilder erscheinen nur mit einem aktuellen Server.
 
+## Natives Gefühl
+
+### Was die App besser kann als der Browser
+
+| Vorteil | Etappe |
+| --- | --- |
+| Startet sofort mit der zuletzt geladenen Liste und aktualisiert sie im Hintergrund | 2 |
+| Anhänge in der Vorschau von iOS, von dort teilen oder in Dateien sichern | 3 |
+| Suche in Alltagssprache, komplett auf dem Gerät | 4 |
+| Zuletzt geöffnete Mails ohne Netz lesen | 5 |
+| Drei Spalten und Tastaturkürzel auf dem iPad | 5 |
+| Face ID statt Anmeldung, Inhalte im App-Umschalter verdeckt | 6 |
+
+### Woran man es merkt
+
+- **Navigation:** Tab-Leiste, Titel, Suchfeld und Menüs kommen vom System und übernehmen damit das aktuelle iOS-Design. Zurückwischen funktioniert überall, die Liste bleibt an ihrer Stelle.
+- **Gesten:** Zum Aktualisieren ziehen, langes Drücken auf eine Mail zeigt ein Menü mit Teilen und „Im Web öffnen“.
+- **Suchen:** Beim Tippen erscheinen die letzten Suchen vom Gerät. Der Server wird erst nach der Bestätigung gefragt.
+- **Warten:** Platzhalter in Form der Liste statt eines leeren Bildschirms. Leere Ergebnisse und Fehler haben eigene Ansichten mit einem nächsten Schritt.
+- **Mail-Ansicht:** Newsletter passen sich der Breite an und lassen sich zoomen. Im Dunkelmodus werden schlichte Mails dunkel, gestaltete behalten ihren hellen Hintergrund.
+- **Rückmeldung:** Kurze Übergänge und sparsame Haptik. „Bewegung reduzieren“ wird beachtet.
+- **Lesbarkeit:** Hell- und Dunkelmodus, große Schrift und VoiceOver gelten für jede Ansicht.
+- **Eigener Charakter:** eine Akzentfarbe, ein App-Icon in heller, dunkler und getönter Fassung, farbige Kürzel für Absender. Keine Logos aus dem Netz, das würde Absender an Dritte verraten.
+
+Mails werden nicht auf Verdacht vorgeladen: Jeder Abruf stünde als „geöffnet“ im Zugriffsprotokoll.
+
+Spotlight und Widgets bleiben trotz des nativen Anspruchs draußen. Sie würden Mail-Inhalte außerhalb der Face-ID-Sperre zeigen.
+
+### Wie es geprüft wird
+
+- Die CI macht jedes Bild hell, dunkel und mit großer Schrift.
+- Bilder zeigen keine Bewegung. Gesten, Übergänge und Tempo prüft der Nutzer in jeder Etappe per TestFlight auf dem iPhone.
+- Eine Etappe ist erst fertig, wenn ihre Ansichten diese Punkte erfüllen. Es gibt keine Etappe „hübsch machen“ am Ende.
+
 ## Aufbau der App
 
 Ein Xcode-Projekt nach dem Muster von recipe2mealie: eine dünne App und ein Swift-Paket mit der Logik, das für sich getestet wird.
@@ -145,8 +183,8 @@ Ein Xcode-Projekt nach dem Muster von recipe2mealie: eine dünne App und ein Swi
 | Suchanfrage | Wandelt Text, Chips und KI-Ergebnis nach den Regeln oben in genau eine Server-Anfrage um |
 | KI-Suche | Macht aus einem Satz Absender, Stichwörter und Zeitraum |
 | MIME-Leser | Holt eingebettete Bilder aus der `.eml`; entfällt, falls die API `contentId` liefert |
-| Speicher | Key in der Keychain, zuletzt geöffnete Mails verschlüsselt als Dateien |
-| Mail-Ansicht | WebKit ohne JavaScript, externe Bilder werden geladen, Links öffnen in Safari |
+| Speicher | Key in der Keychain, zuletzt geöffnete Mails, letzte Liste und letzte Suchen verschlüsselt als Dateien |
+| Mail-Ansicht | Kopf, Anhänge und Textmails nativ; HTML in WebKit ohne JavaScript, externe Bilder werden geladen, Links öffnen in Safari |
 
 ### Suche in Alltagssprache
 
@@ -163,7 +201,8 @@ Ohne Apple Intelligence fehlt nur dieser Knopf, die normale Suche bleibt gleich.
 - Gespeichert werden Text, HTML und eingebettete Bilder der zuletzt geöffneten Mails, Anhänge nur, wenn sie geöffnet wurden.
 - Ist der Server nicht erreichbar, zeigt der Startbildschirm statt der neuesten Mails die Liste „Zuletzt geöffnet“.
 - Grenze: 200 Mails oder 250 MB, die ältesten fallen heraus.
-- Vom iCloud-Backup ausgenommen, in den Einstellungen löschbar, beim Abmelden automatisch gelöscht.
+- Dazu kommen die zuletzt geladene Liste und die letzten Suchen.
+- Alles ist vom iCloud-Backup ausgenommen, in den Einstellungen löschbar, beim Abmelden automatisch gelöscht.
 - Eine gespeicherte Mail verschwindet nur, wenn der Server für sie 404 meldet **und** `/accounts` gleichzeitig 200 liefert. Sonst würde eine ausgeschaltete API den Speicher leeren.
 
 ### Verwalten über die Weboberfläche
@@ -180,14 +219,14 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 
 | Nr. | Etappe | Fertig, wenn |
 | --- | --- | --- |
-| 0 | **Gerüst:** Workflows, Testdaten, Demo-API, Screenshots aus dem Simulator | Ein Push liefert grüne Tests auf iOS 26 und 27 und Bilder der leeren App |
+| 0 | **Gerüst und Entwurf:** Workflows, Testdaten, Demo-API, Screenshots aus dem Simulator; Entwurf für Start, Trefferliste, Mail und Ordner | Ein Push liefert grüne Tests auf iOS 26 und 27 und Bilder der leeren App; der Nutzer hat den Entwurf freigegeben |
 | 1 | **Verbindung:** Adresse und Key eingeben, testen, in der Keychain speichern; Meldungen für 401, 404, leere Kontenliste und HTML statt JSON | Die Kontenliste vom echten Server erscheint auf dem iPhone, und jeder Fehlerfall sagt, was zu tun ist |
-| 2 | **Suche und Ordner:** Trefferliste, Chips, Nachladen, Ordner-Tab, Meldung für 429 | Eine bekannte alte Mail wird über die Adresse des Absenders und den Zeitraum gefunden; alle Eingaben aus der Regeltabelle liefern das Erwartete |
-| 3 | **Mail-Ansicht:** HTML, Bilder, Anhänge mit Vorschau, Teilen, „Im Web öffnen“, Platzhalter für 403 | Newsletter, reine Textmail, Mail mit Logo und Mail mit PDF werden richtig angezeigt |
+| 2 | **Suche und Ordner:** Trefferliste, Chips, Nachladen, letzte Suchen, Ordner-Tab, Meldung für 429 | Eine bekannte alte Mail wird über die Adresse des Absenders und den Zeitraum gefunden; alle Eingaben aus der Regeltabelle liefern das Erwartete; beim zweiten Start steht die Liste sofort da |
+| 3 | **Mail-Ansicht:** HTML, Bilder, Anhänge mit Vorschau, Teilen, „Im Web öffnen“, Platzhalter für 403 | Newsletter, reine Textmail, Mail mit Logo und Mail mit PDF werden richtig angezeigt, hell und dunkel |
 | 4 | **Suche in Alltagssprache** | 20 deutsche und 10 englische Beispielsätze ergeben auf dem iPhone 15 Pro die erwarteten Chips |
-| 5 | **iPad und Offline:** drei Spalten, gespeicherte Mails, „Zuletzt geöffnet“ | Eine geöffnete Mail ist im Flugmodus zu finden und lesbar; eine ausgeschaltete API löscht nichts |
+| 5 | **iPad und Offline:** drei Spalten, Tastaturkürzel, gespeicherte Mails, „Zuletzt geöffnet“ | Eine geöffnete Mail ist im Flugmodus zu finden und lesbar; eine ausgeschaltete API löscht nichts |
 | 6 | **Schutz:** Face ID, verdeckter App-Umschalter | Ohne Entsperren ist kein Mail-Inhalt zu sehen, auch nicht im App-Umschalter |
-| 7 | **Veröffentlichung:** Datenschutztext, Store-Texte, Screenshots samt iPhone Duo, Demo-Modus, Review | Die App ist im App Store |
+| 7 | **Veröffentlichung:** App-Icon, Datenschutztext, Store-Texte, Screenshots samt iPhone Duo, Demo-Modus, Review | Die App ist im App Store |
 
 TestFlight läuft ab Etappe 1 mit. Dafür müssen Name und Bundle-ID stehen.
 
@@ -195,7 +234,8 @@ Für Etappe 4 bekommt die TestFlight-Version eine Testseite, die alle Beispiels�
 
 ## Risiken
 
-- **Kein Simulator zum Anfassen:** Jede Korrektur braucht einen Build. Deshalb liegt möglichst viel Logik im getesteten Paket, und die Screenshots kommen automatisch.
+- **Kein Simulator zum Anfassen:** Jede Korrektur braucht einen Build. Deshalb liegt möglichst viel Logik im getesteten Paket, die Screenshots kommen automatisch, und das Aussehen wird vorab am Entwurf geklärt.
+- **HTML-Mails sind der heikelste Teil:** Alte Newsletter haben feste Breiten und eigene Farben. Etappe 3 testet deshalb mit einer Sammlung erfundener Mails in typischen Bauarten.
 - **KI nicht in der CI prüfbar:** Tests decken nur die Umwandlung in Chips ab. Die Beispielsätze laufen auf dem echten Gerät. Hält die Qualität nicht, kommt die Funktion erst in Version 1.1.
 - **Suche nach Personen bleibt schwach**, solange die API keine Namen kennt. Das betrifft normale und KI-Suche gleichermaßen.
 - **Lokales HTTP:** Für IP-Adressen und `.local` gibt es eine Ausnahme (`NSAllowsLocalNetworking`). Namen wie `nas.fritz.box` blockiert iOS vermutlich trotzdem. Das wird in Etappe 1 auf dem Gerät geprüft; bleibt es dabei, nennt die App die IP-Adresse oder HTTPS als Ausweg.
@@ -209,6 +249,7 @@ Für Etappe 4 bekommt die TestFlight-Version eine Testseite, die alle Beispiels�
 - [ ] Nutzer: als dieser Nutzer anmelden und den Key erstellen
 - [ ] Nutzer: `/api/v1/accounts` mit dem Key über die eigene Domain aufrufen; es muss JSON mit den Konten kommen, keine Anmeldeseite und keine leere Liste
 - [ ] Nutzer: Name wählen und in App Store Connect reservieren (spätestens vor Etappe 1)
+- [ ] Agent: Entwurf der vier Hauptansichten vorlegen; Nutzer: freigeben (in Etappe 0)
 - [ ] Agent: Text für die Anfrage an Mail-Archiver schreiben; Nutzer: Anfrage stellen (spätestens in Etappe 2)
 - [ ] Agent: Workflows aus recipe2mealie übernehmen; die Zertifikate hinterlegt der Nutzer selbst als Secrets
 
