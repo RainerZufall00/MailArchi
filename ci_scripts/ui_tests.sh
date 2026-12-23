@@ -22,7 +22,9 @@ print(next(d["udid"] for d in devices[newest] if d["name"].startswith(kind)))' "
 }
 
 XCODEBUILD=(xcodebuild -project MailArchi.xcodeproj -scheme MailArchi -derivedDataPath build/derived
-            CODE_SIGNING_ALLOWED=NO -quiet)
+            CODE_SIGNING_ALLOWED=NO -quiet
+            # Shows all errors at once. Without a Mac at hand, every round trip to CI counts.
+            -IDEBuildingContinueBuildingAfterErrors=YES)
 
 echo "==> Build"
 "${XCODEBUILD[@]}" build-for-testing -destination 'generic/platform=iOS Simulator' 2>&1 | tee build/build.log

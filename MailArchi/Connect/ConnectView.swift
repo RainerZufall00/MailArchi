@@ -103,10 +103,11 @@ struct ConnectView: View {
         isConnecting = true
         Task {
             defer { isConnecting = false }
-            do {
+            do throws(Session.ConnectionProblem) {
                 try await session.connect(to: address, key: key)
             } catch {
-                withAnimation { problem = error }
+                let problem = error
+                withAnimation { self.problem = problem }
             }
         }
     }

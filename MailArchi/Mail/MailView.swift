@@ -104,7 +104,7 @@ struct MailView: View {
         isPreparingShare = true
         Task {
             defer { isPreparingShare = false }
-            do {
+            do throws(ArchiveError) {
                 sharedFile = SharedFile(url: try await model.messageFile())
             } catch {
                 problem = error.explanation
@@ -197,7 +197,7 @@ private struct AttachmentList: View {
         loading = attachment.id
         Task {
             defer { loading = nil }
-            do {
+            do throws(ArchiveError) {
                 previewedFile = try await model.file(for: attachment)
             } catch {
                 problem = error.explanation

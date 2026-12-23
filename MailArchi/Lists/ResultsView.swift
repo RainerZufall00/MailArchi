@@ -125,7 +125,7 @@ struct ResultsView: View {
         Task {
             let model = MailModel(id: mail.id, api: archive.api, store: archive.store)
             await model.load()
-            do {
+            do throws(ArchiveError) {
                 sharedFile = SharedFile(url: try await model.messageFile())
             } catch {
                 problem = error.explanation
