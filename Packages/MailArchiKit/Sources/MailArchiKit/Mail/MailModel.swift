@@ -1,0 +1,100 @@
+import Foundation
+import Observation
+
+/// One opened mail: shows the copy on the device at once and brings it up to date from the server.
+@MainActor
+@Observable
+public final class MailModel {
+    public enum ImageState: Hashable, Sendable {
+        /// Nothing left to load.
+        case complete
+        case loading
+        /// The images only come together with all attachments, and those are big. The user decides.
+        case tooBig(bytes: Int)
+        case failed(ArchiveError)
+    }
+
+    public let id: Int
+    public private(set) var mail: MailDetail?
+    public private(set) var images: [InlineImage] = []
+    public private(set) var imageState = ImageState.complete
+    /// Why there is no mail to show.
+    public private(set) var error: ArchiveError?
+
+    private let api: any ArchiveAPI
+    private let store: OfflineStore
+
+    /// Up to this size, the mail file is loaded without asking.
+    private static let automaticLimit = 5_000_000
+
+    public init(id: Int, api: any ArchiveAPI, store: OfflineStore) {
+        self.id = id
+        self.api = api
+        self.store = store
+    }
+
+    /// The attachments worth listing: without the images already shown in the text.
+    public var attachments: [MailAttachment] {
+        mail?.attachments(notIn: images) ?? []
+    }
+
+    public func load() async {
+        error = nil
+        if mail == nil, let stored = await store.open(mail: id) {
+            mail = stored.mail
+            images = stored.images
+        }
+        do {
+            let loaded = try await api.mail(id)
+            mail = loaded
+            await store.save(StoredMail(mail: loaded, images: images))
+        } catch .mailGone {
+            await store.remove(mail: id)
+            mail = nil
+            error = .mailGone
+        } catch {
+            // Without a connection, the copy on the device is good enough.
+            if mail == nil, !Task.isCancelled { self.error = error }
+        }
+        guard let mail, mail.needsInlineImages, images.isEmpty else { return }
+        if mail.estimatedMessageSize > Self.automaticLimit {
+            imageState = .tooBig(bytes: mail.estimatedMessageSize)
+        } else {
+            await loadImages()
+        }
+    }
+
+    public func loadImages() async {
+        guard let mail else { return }
+        imageState = .loading
+        do {
+            // Always the rebuilt file: the server builds it the same way every time, an original can look like anything.
+            images = mail.inlineImages(from: try await api.message(id, original: false))
+            imageState = .complete
+            await store.save(StoredMail(mail: mail, images: images))
+        } catch {
+            imageState = .failed(error)
+        }
+    }
+
+    /// The attachment as a file, for previews and sharing.
+    public func file(for attachment: MailAttachment) async throws(ArchiveError) -> URL {
+        if let file = await store.attachment(attachment, of: id) { return file }
+        return try await save(try await api.attachment(attachment.id, of: id), as: attachment)
+    }
+
+    /// The whole mail as a file other mail apps can open.
+    public func messageFile() async throws(ArchiveError) -> URL {
+        let data = try await api.message(id, original: mail?.hasRawMessage ?? false)
+        let subject = mail.flatMap { $0.subject.isEmpty ? nil : $0.subject } ?? "Mail"
+        return try await save(data, as: MailAttachment(id: 0, fileName: "\(subject).eml", contentType: "message/rfc822", size: data.count))
+    }
+
+    private func save(_ data: Data, as attachment: MailAttachment) async throws(ArchiveError) -> URL {
+        do {
+            return try await store.save(data, as: attachment, of: id)
+        } catch {
+            throw .storageFull
+        }
+    }
+}

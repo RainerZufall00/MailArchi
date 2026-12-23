@@ -1,0 +1,189 @@
+import XCTest
+
+/// Walks through the demo and takes a picture of every screen. The pictures end up in build/screenshots,
+/// see ci_scripts/ui_tests.sh.
+@MainActor
+final class WalkthroughTests: XCTestCase {
+    private var app: XCUIApplication!
+    /// Goes into the names of the pictures, like "dark".
+    private var look = "light"
+
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        XCUIDevice.shared.orientation = isPad ? .landscapeLeft : .portrait
+        XCUIDevice.shared.appearance = .light
+    }
+
+    // MARK: Tests
+
+    func testConnecting() throws {
+        launch(demo: false)
+        let address = app.textFields.firstMatch
+        XCTAssert(address.waitForExistence(timeout: 20))
+        takePicture("verbinden")
+
+        address.tap()
+        address.typeText("http://archiv.example.org\n")
+        app.secureTextFields.firstMatch.typeText("ma_test\n")
+        XCTAssert(element("Diese Adresse braucht HTTPS").waitForExistence(timeout: 10))
+        takePicture("verbinden-fehler")
+
+        element("Mit Beispielmails ausprobieren").tap()
+        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 10))
+    }
+
+    func testReading() throws {
+        launch()
+        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20))
+        takePicture("start")
+
+        element("Ihre Rechnung").tap()
+        XCTAssert(element("Rechnung.pdf").waitForExistence(timeout: 10))
+        XCTAssertFalse(element("logo.png").exists, "The logo is part of the text")
+        XCTAssert(app.webViews.staticTexts["Ihre Rechnung"].waitForExistence(timeout: 20))
+        takePicture("mail-html")
+
+        element("Rechnung.pdf").tap()
+        XCTAssert(app.navigationBars.element(boundBy: 0).waitForExistence(timeout: 10))
+        takePicture("anhang")
+    }
+
+    func testPlainMailAndNeighbors() throws {
+        launch()
+        let mail = element("Feiertage bei uns")
+        XCTAssert(mail.waitForExistence(timeout: 20))
+        mail.tap()
+        XCTAssert(element("Braucht ihr noch Stühle").waitForExistence(timeout: 10))
+        takePicture("mail-text")
+        app.buttons["Vorherige Mail"].tap()
+        XCTAssert(element("Wagen 7, Platz 42").waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Vorherige Mail"].isEnabled)
+    }
+
+    func testSearching() throws {
+        launch()
+        let field = app.searchFields.firstMatch
+        XCTAssert(field.waitForExistence(timeout: 20))
+        field.tap()
+        XCTAssert(element("So findest du mehr").waitForExistence(timeout: 10))
+        takePicture("suche-leer")
+
+        field.typeText("Rechnung von Hellstrom letztes Jahr")
+        XCTAssert(element("Als Satz verstehen").waitForExistence(timeout: 10))
+        takePicture("suche-satz")
+        element("Als Satz verstehen").tap()
+        XCTAssert(element("hellstrom entfernen").waitForExistence(timeout: 10))
+        let count = hits()
+        XCTAssertGreaterThan(count, 0)
+        takePicture("treffer")
+
+        element("hellstrom entfernen").tap()
+        XCTAssert(element("hellstrom entfernen").waitForNonExistence(timeout: 10))
+        XCTAssertGreaterThan(hits(), count, "Without the sender there are more invoices")
+
+        // Everything the search field sends goes through `SearchText`. This would find every mail otherwise.
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("???\n")
+        XCTAssert(element("Keine Treffer").waitForExistence(timeout: 10))
+        takePicture("keine-treffer")
+    }
+
+    func testFolders() throws {
+        launch()
+        if !isPad { app.tabBars.buttons["Ordner"].tap() }
+        XCTAssert(element("Familie").waitForExistence(timeout: 20))
+        takePicture("ordner")
+        element("Familie").tap()
+        XCTAssert(element("Treffen am Wochenende").waitForExistence(timeout: 10))
+        takePicture("ordner-familie")
+    }
+
+    func testOverview() throws {
+        launch()
+        openOverview()
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
+        takePicture("ueberblick")
+        element("Mails zeigen").tap()
+        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 10))
+    }
+
+    func testSettings() throws {
+        launch()
+        app.buttons["Einstellungen"].firstMatch.tap()
+        XCTAssert(element("Offline-Speicher").waitForExistence(timeout: 10))
+        takePicture("einstellungen")
+        element("Datenschutz").tap()
+        XCTAssert(element("Was die App sendet").waitForExistence(timeout: 10))
+        takePicture("datenschutz")
+    }
+
+    func testDarkMode() throws {
+        look = "dark"
+        XCUIDevice.shared.appearance = .dark
+        launch()
+        lookAround()
+    }
+
+    func testLargeType() throws {
+        look = "large"
+        launch(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        lookAround()
+    }
+
+    func testEnglish() throws {
+        look = "english"
+        launch(language: "en")
+        lookAround(overview: "Mails per month")
+    }
+
+    // MARK: Helpers
+
+    private func launch(demo: Bool = true, language: String = "de", arguments: [String] = []) {
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_GB",
+                               "-fakeLanguageModel"] + (demo ? ["-demo"] : []) + arguments
+        app.launch()
+    }
+
+    private func lookAround(overview: String = "Mails pro Monat") {
+        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20))
+        takePicture("start")
+        element("Ihre Rechnung").tap()
+        XCTAssert(app.webViews.firstMatch.waitForExistence(timeout: 20))
+        takePicture("mail-html")
+        if !isPad { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        openOverview()
+        XCTAssert(element(overview).waitForExistence(timeout: 20))
+        takePicture("ueberblick")
+    }
+
+    private func openOverview() {
+        let label = look == "english" ? "Overview" : "Überblick"
+        let tab = isPad ? element(label) : app.tabBars.buttons[label]
+        XCTAssert(tab.waitForExistence(timeout: 20))
+        tab.tap()
+    }
+
+    /// The number in the title "12 Treffer". How many there are depends on the date.
+    private func hits() -> Int {
+        let title = element(" Treffer")
+        XCTAssert(title.waitForExistence(timeout: 10))
+        return Int(title.label.prefix { $0.isNumber }) ?? 0
+    }
+
+    /// The first element whose label contains the text, whatever kind it is.
+    private func element(_ text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    private func takePicture(_ name: String) {
+        // Lets transitions and web views finish, so that pictures of the same state look the same.
+        Thread.sleep(forTimeInterval: 1.5)
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = "\(isPad ? "ipad" : "iphone")-\(look)-\(name)"
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+}

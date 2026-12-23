@@ -12,7 +12,7 @@ public final class MailList {
     }
 
     public let request: SearchRequest
-    public private(set) var mails: [MailSummary]
+    public private(set) var mails: [MailSummary] = []
     public private(set) var total = 0
     public private(set) var phase = Phase.loading
 
@@ -21,12 +21,15 @@ public final class MailList {
     private var nextPage = 1
     private var hasLoaded = false
 
-    /// `known` are mails from the last visit, shown until the server has answered.
-    public init(_ request: SearchRequest, api: any ArchiveAPI, known: [MailSummary] = [], pageSize: Int = 50) {
+    public init(_ request: SearchRequest, api: any ArchiveAPI, pageSize: Int = 50) {
         self.request = request
         self.api = api
         self.pageSize = pageSize
-        mails = known
+    }
+
+    /// Shows mails from the last visit until the server has answered.
+    public func prefill(_ known: [MailSummary]) {
+        if mails.isEmpty { mails = known }
     }
 
     public var hasMore: Bool { phase == .ready && mails.count < total }
@@ -34,6 +37,12 @@ public final class MailList {
     /// Loads the first page unless that already happened, so coming back to the list keeps its position.
     public func loadIfNeeded() async {
         if !hasLoaded { await reload() }
+    }
+
+    /// The mails above and below in the list.
+    public func neighbors(of mail: MailSummary) -> (previous: MailSummary?, next: MailSummary?) {
+        guard let index = mails.firstIndex(where: { $0.id == mail.id }) else { return (nil, nil) }
+        return (index > 0 ? mails[index - 1] : nil, index + 1 < mails.count ? mails[index + 1] : nil)
     }
 
     /// Loads the first page again. Shown mails stay until the new ones are there.

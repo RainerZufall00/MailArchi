@@ -1,0 +1,103 @@
+import Foundation
+import MailArchiKit
+import Observation
+
+/// The open archive: the server and everything the screens share.
+@Observable
+final class Archive: Identifiable {
+    let id: UUID
+    /// Nil in the demo.
+    let address: ServerAddress?
+    let api: any ArchiveAPI
+    let store: OfflineStore
+    /// The list on the start screen.
+    let newest: MailList
+    let overview: OverviewModel
+
+    private(set) var accounts: [MailAccount] = []
+    /// The folder trees by account.
+    private(set) var folders: [MailAccount.ID: [FolderNode]] = [:]
+    private(set) var recentSearches: [SearchRequest] = []
+    /// Mails that can be read without a connection, the one opened last first.
+    private(set) var recentMails: [MailSummary] = []
+
+    var isDemo: Bool { address == nil }
+
+    convenience init(server: Server, key: String) {
+        self.init(id: server.id, address: server.address, api: ArchiveClient(address: server.address, key: key),
+                  directory: URL.applicationSupportDirectory.appending(path: "Archives/\(server.id)"))
+    }
+
+    static func demo() -> Archive {
+        let directory = URL.temporaryDirectory.appending(path: "Demo")
+        try? FileManager.default.removeItem(at: directory)
+        return Archive(id: UUID(), address: nil, api: DemoArchive(), directory: directory)
+    }
+
+    private init(id: UUID, address: ServerAddress?, api: any ArchiveAPI, directory: URL) {
+        self.id = id
+        self.address = address
+        self.api = api
+        store = OfflineStore(directory: directory)
+        newest = MailList(SearchRequest(), api: api)
+        overview = OverviewModel(api: api, store: store)
+    }
+
+    // MARK: Loading
+
+    /// Shows what is stored from the last visit, then asks the server.
+    func start() async {
+        newest.prefill(await store.value(.newestMails) ?? [])
+        accounts = await store.value(.accounts) ?? []
+        recentSearches = await store.value(.recentSearches) ?? []
+        await refresh()
+    }
+
+    func refresh() async {
+        recentMails = await store.recentMails()
+        await newest.reload()
+        guard newest.phase == .ready else { return }
+        await store.save(newest.mails, as: .newestMails)
+        if let accounts = try? await api.accounts() {
+            self.accounts = accounts
+            await store.save(accounts, as: .accounts)
+        }
+    }
+
+    func list(for request: SearchRequest) -> MailList {
+        request == newest.request ? newest : MailList(request, api: api)
+    }
+
+    func loadFolders() async throws(ArchiveError) {
+        accounts = try await api.accounts()
+        for account in accounts {
+            folders[account.id] = try await api.folders(of: account.id)
+        }
+    }
+
+    // MARK: Recent searches
+
+    func remember(_ request: SearchRequest) {
+        guard !request.text.allSatisfy(\.isWhitespace) || request.sender != nil else { return }
+        recentSearches = Array(([request] + recentSearches.filter { $0 != request }).prefix(10))
+        saveRecentSearches()
+    }
+
+    func forgetSearches(at offsets: IndexSet) {
+        recentSearches.remove(atOffsets: offsets)
+        saveRecentSearches()
+    }
+
+    private func saveRecentSearches() {
+        let searches = recentSearches
+        Task { await store.save(searches, as: .recentSearches) }
+    }
+
+    // MARK: Stored data
+
+    func clearStore() async {
+        await store.removeAll()
+        recentMails = []
+        recentSearches = []
+    }
+}

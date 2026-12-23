@@ -69,3 +69,80 @@ struct MailTests {
         #expect(!page.contains("script-src"))
     }
 }
+
+@MainActor
+struct MailModelTests {
+    private let api = FakeAPI()
+    private let store = OfflineStore(directory: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString))
+
+    private func invoice() throws -> MailDetail { try decodedFixture("mail-html.json") }
+
+    @Test func loadsAndStoresMailWithImages() async throws {
+        let invoice = try invoice()
+        await api.setMail(invoice, message: try fixture("mail-html.eml"))
+        let model = MailModel(id: invoice.id, api: api, store: store)
+        await model.load()
+        #expect(model.mail == invoice)
+        #expect(model.images.count == 1)
+        #expect(model.imageState == .complete)
+        #expect(model.attachments.map(\.fileName) == ["Rechnung_2025-08.pdf"])
+        #expect(await store.open(mail: invoice.id)?.images.count == 1)
+        await store.removeAll()
+    }
+
+    @Test func readsStoredMailWithoutConnection() async throws {
+        let invoice = try invoice()
+        await store.save(StoredMail(mail: invoice))
+        await api.setMail(nil, failure: .unreachable)
+        let model = MailModel(id: invoice.id, api: api, store: store)
+        await model.load()
+        #expect(model.mail == invoice)
+        #expect(model.error == nil)
+        await store.removeAll()
+    }
+
+    @Test(arguments: [(ArchiveError.apiDisabled, true), (.mailGone, false)])
+    func forgetsMailOnlyIfItIsReallyGone(failure: ArchiveError, isKept: Bool) async throws {
+        let invoice = try invoice()
+        await store.save(StoredMail(mail: invoice))
+        await api.setMail(nil, failure: failure)
+        let model = MailModel(id: invoice.id, api: api, store: store)
+        await model.load()
+        #expect((model.mail != nil) == isKept)
+        #expect((await store.open(mail: invoice.id) != nil) == isKept)
+        await store.removeAll()
+    }
+
+    @Test func asksBeforeLoadingBigMails() async throws {
+        var invoice = try invoice()
+        invoice.attachments[1].size = 6_000_000
+        await api.setMail(invoice, message: try fixture("mail-html.eml"))
+        let model = MailModel(id: invoice.id, api: api, store: store)
+        await model.load()
+        #expect(model.imageState == .tooBig(bytes: invoice.estimatedMessageSize))
+        #expect(await api.messageRequests.isEmpty)
+        await model.loadImages()
+        #expect(model.images.count == 1)
+        await store.removeAll()
+    }
+
+    @Test func showsMailEvenIfImagesAreForbidden() async throws {
+        await api.setMail(try invoice())
+        let model = MailModel(id: 1, api: api, store: store)
+        await model.load()
+        #expect(model.mail != nil)
+        #expect(model.imageState == .failed(.downloadsDisabled))
+        await store.removeAll()
+    }
+
+    @Test func sharesTheOriginalUnderItsSubject() async throws {
+        var mail: MailDetail = try decodedFixture("mail-text.json")
+        mail.hasRawMessage = true
+        await api.setMail(mail, message: Data("Subject: x".utf8))
+        let model = MailModel(id: mail.id, api: api, store: store)
+        await model.load()
+        #expect(try await model.messageFile().lastPathComponent == "Bericht R&D.eml")
+        #expect(await api.messageRequests == [true])
+        await store.removeAll()
+    }
+}

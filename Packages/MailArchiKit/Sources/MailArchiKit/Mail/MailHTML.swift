@@ -33,7 +33,7 @@ public enum MailHTML {
     }
 
     /// Whether the mail sets colours of its own.
-    static func isDesigned(_ html: String) -> Bool {
+    public static func isDesigned(_ html: String) -> Bool {
         html.firstMatch(of: #/bgcolor|background|(?:^|[^-\w])color\s*[:=]/#.ignoresCase()) != nil
     }
 

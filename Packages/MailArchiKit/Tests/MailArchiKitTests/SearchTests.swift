@@ -181,10 +181,20 @@ struct MailListTests {
     }
 
     @Test func keepsKnownMailsWhenTheServerIsAway() async {
-        let list = MailList(SearchRequest(), api: FakeAPI { _, _ throws(ArchiveError) in throw .unreachable }, known: [summary(1)])
+        let list = MailList(SearchRequest(), api: FakeAPI { _, _ throws(ArchiveError) in throw .unreachable })
+        list.prefill([summary(1)])
         await list.reload()
         #expect(list.phase == .failed(.unreachable))
         #expect(list.mails.map(\.id) == [1])
+    }
+
+    @Test func knowsNeighbors() async {
+        let list = MailList(SearchRequest(), api: FakeAPI { _, _ in MailPage(items: [summary(3), summary(2), summary(1)], totalItems: 3) })
+        await list.reload()
+        #expect(list.neighbors(of: summary(2)).previous?.id == 3)
+        #expect(list.neighbors(of: summary(2)).next?.id == 1)
+        #expect(list.neighbors(of: summary(3)).previous == nil)
+        #expect(list.neighbors(of: summary(9)).next == nil)
     }
 
     @Test func groupsByDayAndMonth() {

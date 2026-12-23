@@ -26,6 +26,16 @@ actor FakeAPI: ArchiveAPI {
     private(set) var searches: [SearchRequest] = []
     var answer: @Sendable (SearchRequest, Int) throws(ArchiveError) -> MailPage
 
+    /// The mail and its file. Nil answers with `failure`.
+    var stored: (mail: MailDetail, message: Data)?
+    var failure = ArchiveError.mailGone
+    private(set) var messageRequests: [Bool] = []
+
+    func setMail(_ mail: MailDetail?, message: Data = Data(), failure: ArchiveError = .mailGone) {
+        stored = mail.map { ($0, message) }
+        self.failure = failure
+    }
+
     init(answer: @escaping @Sendable (SearchRequest, Int) throws(ArchiveError) -> MailPage = { _, _ in MailPage(items: [], totalItems: 0) }) {
         self.answer = answer
     }
@@ -44,9 +54,16 @@ actor FakeAPI: ArchiveAPI {
     }
     func folders(of accountId: Int) async throws(ArchiveError) -> [FolderNode] { [] }
     func stats() async throws(ArchiveError) -> ArchiveStats { ArchiveStats(emails: 100, attachments: 7) }
-    func mail(_ id: Int) async throws(ArchiveError) -> MailDetail { throw .mailGone }
+    func mail(_ id: Int) async throws(ArchiveError) -> MailDetail {
+        guard let stored else { throw failure }
+        return stored.mail
+    }
     func attachment(_ attachmentId: Int, of mailId: Int) async throws(ArchiveError) -> Data { throw .downloadsDisabled }
-    func message(_ id: Int, original: Bool) async throws(ArchiveError) -> Data { throw .downloadsDisabled }
+    func message(_ id: Int, original: Bool) async throws(ArchiveError) -> Data {
+        messageRequests.append(original)
+        guard let stored, !stored.message.isEmpty else { throw .downloadsDisabled }
+        return stored.message
+    }
 }
 
 func summary(_ id: Int, sent: String = "2025-07-01", from: String = "a@example.org") -> MailSummary {

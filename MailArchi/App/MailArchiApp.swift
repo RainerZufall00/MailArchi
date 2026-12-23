@@ -1,0 +1,33 @@
+import SwiftUI
+
+@main
+struct MailArchiApp: App {
+    @State private var session = Session()
+    @State private var lock = AppLock()
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(session)
+                .environment(lock)
+        }
+    }
+}
+
+struct RootView: View {
+    @Environment(Session.self) private var session
+
+    var body: some View {
+        Group {
+            if let archive = session.archive {
+                ArchiveView()
+                    .environment(archive)
+                    .id(archive.id)
+            } else {
+                ConnectView()
+            }
+        }
+        // The demo contains nothing worth protecting.
+        .modifier(LockCover(isActive: session.archive.map { !$0.isDemo } ?? false))
+    }
+}

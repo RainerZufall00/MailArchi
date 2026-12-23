@@ -66,6 +66,6 @@ struct ModelTests {
         let first = Monogram(address: "rechnung@hellstrom.example")
         #expect(first.colorIndex == Monogram(address: "service@hellstrom.example").colorIndex)
         // Fixed, because Swift's own hash values change with every launch.
-        #expect(first.colorIndex == 5)
+        #expect(first.colorIndex == 1)
     }
 }

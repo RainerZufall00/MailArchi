@@ -3,7 +3,7 @@ import Foundation
 /// Two letters and a colour that stand for a sender. Made from the address, because the API sends no
 /// names, and logos from the web would tell third parties who writes to the user.
 public struct Monogram: Hashable, Sendable {
-    public static let colorCount = 8
+    public static let colorCount = 6
 
     public let letters: String
     /// 0 up to `colorCount`. The same sender always gets the same colour.

@@ -1,0 +1,229 @@
+import MailArchiKit
+import SwiftUI
+
+/// The mails a search finds, with its filters on top. An empty search shows the newest mails.
+struct ResultsView: View {
+    @Environment(Archive.self) private var archive
+    @Binding var request: SearchRequest
+    /// Set where the mail opens in another column instead of on top.
+    var selection: Binding<OpenMail?>?
+
+    @State private var list: MailList?
+    @State private var sharedFile: SharedFile?
+    @State private var problem: Explanation?
+
+    var body: some View {
+        List(selection: selection) {
+            FilterBar(request: $request)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .selectionDisabled()
+            if let list {
+                content(of: list)
+            }
+        }
+        .listStyle(.plain)
+        .navigationTitle(title)
+        .navigationSubtitle(subtitle)
+        .refreshable { await reload() }
+        .task(id: request) {
+            if list?.request != request { list = archive.list(for: request) }
+            // The start screen loads its list itself, together with what is stored.
+            if list !== archive.newest { await list?.loadIfNeeded() }
+        }
+        .sheet(item: $sharedFile) { ShareSheet(file: $0) }
+        .problemAlert($problem)
+    }
+
+    // MARK: Title
+
+    private var isStart: Bool { request == SearchRequest() }
+
+    /// The folder's name, if the request shows a folder and nothing else filters it.
+    private var folderName: String? {
+        guard let folder = request.folder,
+              request == SearchRequest(accountId: request.accountId, folder: folder) else { return nil }
+        return folder.split(separator: "/").last.map { FolderName.display(String($0)) }
+    }
+
+    private var title: Text {
+        if isStart { return Text("Archiv") }
+        if let folderName { return Text(folderName) }
+        guard let list, list.phase == .ready else { return Text("Suche") }
+        return Text("\(list.total) Treffer")
+    }
+
+    private var subtitle: Text {
+        guard folderName != nil, let list, list.phase == .ready else { return Text(verbatim: "") }
+        return Text("\(list.total) Mails, neueste zuerst")
+    }
+
+    // MARK: Content
+
+    @ViewBuilder
+    private func content(of list: MailList) -> some View {
+        if case .failed(let error) = list.phase {
+            ProblemRow(explanation: error.explanation) { await reload() }
+        }
+        if isStart, list.phase == .failed(.unreachable), !archive.recentMails.isEmpty {
+            Section("Zuletzt geöffnet") {
+                ForEach(archive.recentMails) { row(for: $0, in: list) }
+            }
+        } else if list.mails.isEmpty {
+            switch list.phase {
+            case .loading: placeholders
+            case .ready: NoResults(request: $request).listRowSeparator(.hidden)
+            case .failed: EmptyView()
+            }
+        } else {
+            ForEach(list.mails.sections()) { section in
+                Section {
+                    ForEach(section.mails) { mail in
+                        row(for: mail, in: list)
+                            // A task of its own, because `task` would be cancelled when the row scrolls away.
+                            .onAppear { Task { await list.loadMore(after: mail) } }
+                    }
+                } header: {
+                    section.title.text
+                }
+            }
+            if list.phase == .loading, list.mails.count < list.total {
+                ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
+            }
+        }
+    }
+
+    private func row(for mail: MailSummary, in list: MailList) -> some View {
+        NavigationLink(value: OpenMail(mail: mail, list: list)) {
+            MailRow(mail: mail)
+        }
+        .navigationLinkIndicatorVisibility(.hidden)
+        .contextMenu {
+            Button("Teilen", systemImage: "square.and.arrow.up") { share(mail) }
+            if let address = archive.address {
+                Link(destination: address.webPage(ofMail: mail.id)) { Label("Im Web öffnen", systemImage: "safari") }
+            }
+        }
+    }
+
+    private var placeholders: some View {
+        ForEach(0..<8, id: \.self) { index in
+            MailRow(mail: MailSummary(id: index, accountId: 0, subject: "Betreff einer Mail", from: "name@example.org", to: "",
+                                      sentDate: .now(), folderName: ""))
+                .redacted(reason: .placeholder)
+        }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Actions
+
+    private func reload() async {
+        if isStart { await archive.refresh() } else { await list?.reload() }
+    }
+
+    private func share(_ mail: MailSummary) {
+        Task {
+            let model = MailModel(id: mail.id, api: archive.api, store: archive.store)
+            await model.load()
+            do {
+                sharedFile = SharedFile(url: try await model.messageFile())
+            } catch {
+                problem = error.explanation
+            }
+        }
+    }
+}
+
+// MARK: - Rows
+
+struct MailRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let mail: MailSummary
+
+    var body: some View {
+        // With very large type, a date next to the subject would leave no room for it.
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        HStack(spacing: 12) {
+            StampView(address: mail.correspondent)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(mail.displaySubject)
+                        .font(.body.weight(.semibold))
+                        .lineLimit(isLarge ? 3 : 1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if !isLarge { date }
+                }
+                HStack(spacing: 4) {
+                    if mail.isOutgoing {
+                        Image(systemName: "arrow.up.right").imageScale(.small).accessibilityLabel("Gesendet an")
+                    }
+                    Text(mail.correspondent)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if mail.hasAttachments {
+                        Image(systemName: "paperclip").imageScale(.small).accessibilityLabel("Mit Anhang")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                if isLarge { date }
+            }
+        }
+        .padding(.vertical, 3)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var date: some View {
+        Text(mail.sentDate.short())
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+    }
+}
+
+/// An error above a list that may still show older mails.
+private struct ProblemRow: View {
+    let explanation: Explanation
+    let retry: () async -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label { Text(explanation.title) } icon: { Image(systemName: explanation.symbol) }
+                .font(.headline)
+            Text(explanation.advice)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Button("Erneut versuchen") { Task { await retry() } }
+                .buttonStyle(.bordered)
+                .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 22))
+        .listRowSeparator(.hidden)
+        .selectionDisabled()
+    }
+}
+
+private struct NoResults: View {
+    @Binding var request: SearchRequest
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Keine Treffer", systemImage: "magnifyingglass")
+        } description: {
+            if request.sender != nil {
+                Text("Der Server sucht Absender nur in der Adresse, nicht im Namen.")
+            } else if request.text.split(separator: " ").count > 1 {
+                Text("Alle Wörter müssen in der Mail vorkommen. Versuch es mit weniger.")
+            } else {
+                Text("Hier ist keine Mail, die zu deinen Filtern passt.")
+            }
+        } actions: {
+            if let sender = request.sender, let alternative = request.withSenderAsWord {
+                Button("„\(sender)“ im Text suchen") { request = alternative }
+                    .buttonStyle(.bordered)
+            }
+        }
+    }
+}

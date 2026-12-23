@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Test
         run: |
+          echo "::add-matcher::.github/xcode-problems.json"
           sudo xcode-select -s /Applications/Xcode_27.2.app
           swift test --package-path Packages/MailArchiKit
 
@@ -43,6 +44,7 @@ jobs:
 
       - name: Select Xcode
         run: |
+          echo "::add-matcher::.github/xcode-problems.json"
           sudo xcode-select -s "${{ matrix.xcode }}"
           xcodebuild -version
           xcrun simctl list devices available

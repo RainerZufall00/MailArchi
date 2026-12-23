@@ -20,4 +20,6 @@ public enum ArchiveError: Error, Hashable, Sendable {
     case unreachable
     /// iOS refused the connection because it isn't encrypted or the certificate isn't trusted.
     case insecureConnection
+    /// The device couldn't save a downloaded file.
+    case storageFull
 }

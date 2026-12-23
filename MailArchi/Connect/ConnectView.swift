@@ -1,0 +1,128 @@
+import MailArchiKit
+import SwiftUI
+
+/// The first screen: address and key of the server, or a look around with invented mails.
+struct ConnectView: View {
+    private enum Field { case address, key }
+
+    @Environment(Session.self) private var session
+    @State private var address = ""
+    @State private var key = ""
+    @State private var problem: Session.ConnectionProblem?
+    @State private var isConnecting = false
+    @FocusState private var focus: Field?
+
+    var body: some View {
+        Form {
+            Section {
+                VStack(spacing: 14) {
+                    Image(.logo)
+                        .resizable()
+                        .frame(width: 96, height: 96)
+                        .clipShape(.rect(cornerRadius: 22, style: .continuous))
+                        .accessibilityHidden(true)
+                    Text("Dein Mail-Archiv in der Tasche")
+                        .font(.title.bold())
+                    Text("MailArchi durchsucht deinen eigenen Mail-Archiver-Server. Die App liest nur, sie löscht und ändert nichts.")
+                        .foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            }
+
+            Section {
+                TextField("Adresse, zum Beispiel archiv.example.org", text: $address)
+                    .textContentType(.URL)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .focused($focus, equals: .address)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .key }
+                SecureField("API-Key", text: $key)
+                    .textContentType(.password)
+                    .focused($focus, equals: .key)
+                    .submitLabel(.go)
+                    .onSubmit(connect)
+            } footer: {
+                if isUnencrypted {
+                    Label("Diese Verbindung ist unverschlüsselt. Im eigenen Netz ist das in Ordnung, solange du allen darin vertraust.",
+                          systemImage: "lock.open")
+                }
+            }
+
+            if let problem {
+                Section {
+                    Label {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(problem.explanation.title).font(.headline)
+                            Text(problem.explanation.advice).foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: problem.explanation.symbol).foregroundStyle(.orange)
+                    }
+                }
+            }
+
+            Section {
+                Button(action: connect) {
+                    HStack(spacing: 10) {
+                        if isConnecting { ProgressView().tint(.white) }
+                        Text("Verbinden")
+                    }
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
+                .disabled(address.isEmpty || key.isEmpty || isConnecting)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+
+            Section {
+                DisclosureGroup("Woher bekomme ich einen API-Key?") { KeyInstructions() }
+                Button("Mit Beispielmails ausprobieren", systemImage: "eye") { session.openDemo() }
+            }
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .frame(maxWidth: 620)
+        .frame(maxWidth: .infinity)
+        .background(Color(.systemGroupedBackground))
+        .onChange(of: [address, key]) { problem = nil }
+    }
+
+    private var isUnencrypted: Bool {
+        (try? ServerAddress(address))?.isEncrypted == false
+    }
+
+    private func connect() {
+        guard !address.isEmpty, !key.isEmpty, !isConnecting else { return }
+        focus = nil
+        isConnecting = true
+        Task {
+            defer { isConnecting = false }
+            do {
+                try await session.connect(to: address, key: key)
+            } catch {
+                withAnimation { problem = error }
+            }
+        }
+    }
+}
+
+private struct KeyInstructions: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("1. Setze auf dem Server **Api__Enabled=true** und starte Mail-Archiver neu.")
+            Text("2. Lege einen eigenen Nutzer ohne Admin-Rechte an und weise ihm die Postfächer zu.")
+            Text("3. Melde dich als dieser Nutzer an und erstelle in seinem Profil einen API-Key.")
+            if let guide = URL(string: "https://github.com/s1t5/mail-archiver/blob/main/doc/API.md") {
+                Link("Anleitung von Mail-Archiver", destination: guide)
+            }
+        }
+        .font(.subheadline)
+        .padding(.vertical, 4)
+    }
+}

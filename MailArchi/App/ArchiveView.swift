@@ -1,0 +1,145 @@
+import MailArchiKit
+import SwiftUI
+
+/// The main screen: tabs on the iPhone, three columns where there is room for them.
+struct ArchiveView: View {
+    @Environment(Archive.self) private var archive
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    var body: some View {
+        Group {
+            if horizontalSizeClass == .regular {
+                ColumnsView()
+            } else {
+                TabsView()
+            }
+        }
+        .task { await archive.start() }
+    }
+}
+
+/// A mail together with the list it was opened from, so the reader can step through that list.
+struct OpenMail: Hashable {
+    let mail: MailSummary
+    let list: MailList
+
+    static func == (left: OpenMail, right: OpenMail) -> Bool {
+        left.mail.id == right.mail.id && left.list === right.list
+    }
+
+    func hash(into hasher: inout Hasher) { hasher.combine(mail.id) }
+}
+
+// MARK: - iPhone
+
+private struct TabsView: View {
+    var body: some View {
+        TabView {
+            Tab("Archiv", systemImage: "archivebox") {
+                SearchStack { show in
+                    // The start screen always shows the newest mails. Searches and filters open on top of it.
+                    ResultsView(request: Binding { SearchRequest() } set: { show($0) })
+                        .archiveSearch(in: SearchRequest(), placement: .bottom, onSearch: show)
+                        .settingsButton()
+                }
+            }
+            Tab("Ordner", systemImage: "folder") {
+                SearchStack { _ in FoldersView() }
+            }
+            Tab("Überblick", systemImage: "chart.bar") {
+                SearchStack { show in OverviewView(onShow: show) }
+            }
+        }
+    }
+}
+
+/// A navigation stack whose screens can open searches and mails.
+private struct SearchStack<Root: View>: View {
+    @ViewBuilder let root: (_ show: @escaping (SearchRequest) -> Void) -> Root
+    @State private var path = NavigationPath()
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            root { path.append($0) }
+                .navigationDestination(for: SearchRequest.self) { PushedResults(request: $0) }
+                .navigationDestination(for: OpenMail.self) { PushedMail(open: $0) }
+        }
+    }
+}
+
+/// Results on top of another screen. Changing a filter changes them in place.
+private struct PushedResults: View {
+    @State var request: SearchRequest
+
+    var body: some View {
+        ResultsView(request: $request)
+            .archiveSearch(in: request, placement: .bottom) { request = $0 }
+            .toolbarVisibility(.hidden, for: .tabBar)
+    }
+}
+
+private struct PushedMail: View {
+    @State var open: OpenMail
+
+    var body: some View {
+        MailView(open: open) { open = $0 }
+            .toolbarVisibility(.hidden, for: .tabBar)
+    }
+}
+
+// MARK: - iPad
+
+private struct ColumnsView: View {
+    private enum Item: Hashable {
+        case newest, overview
+        case folder(SearchRequest)
+    }
+
+    @State private var item: Item? = .newest
+    @State private var request = SearchRequest()
+    @State private var open: OpenMail?
+
+    var body: some View {
+        NavigationSplitView {
+            List(selection: $item) {
+                Label("Neueste Mails", systemImage: "archivebox").tag(Item.newest)
+                Label("Überblick", systemImage: "chart.bar").tag(Item.overview)
+                FolderSections { folder, label in label.tag(Item.folder(folder)) }
+            }
+            .navigationTitle("Archiv")
+            .settingsButton()
+            .archiveSearch(in: request, placement: .sidebar, onSearch: show)
+        } content: {
+            Group {
+                if item == .overview {
+                    OverviewView(onShow: show)
+                } else {
+                    ResultsView(request: $request, selection: $open)
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 340, ideal: 376)
+        } detail: {
+            // Its own stack, so the toolbar of a mail belongs to this column.
+            NavigationStack {
+                if let open {
+                    MailView(open: open) { self.open = $0 }
+                } else {
+                    ContentUnavailableView("Keine Mail ausgewählt", systemImage: "envelope.open")
+                }
+            }
+        }
+        .onChange(of: item) { _, item in
+            switch item {
+            case .newest: request = SearchRequest()
+            case .folder(let folder): request = folder
+            case .overview, nil: break
+            }
+        }
+    }
+
+    private func show(_ request: SearchRequest) {
+        self.request = request
+        // A search belongs to no entry of the sidebar.
+        item = nil
+    }
+}

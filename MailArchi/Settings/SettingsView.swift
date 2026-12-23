@@ -1,0 +1,150 @@
+import MailArchiKit
+import StoreKit
+import SwiftUI
+
+extension View {
+    func settingsButton() -> some View {
+        modifier(SettingsButton())
+    }
+}
+
+private struct SettingsButton: ViewModifier {
+    @State private var isPresented = false
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Einstellungen", systemImage: "gearshape") { isPresented = true }
+                }
+            }
+            .sheet(isPresented: $isPresented) { SettingsView() }
+    }
+}
+
+private struct SettingsView: View {
+    @Environment(Session.self) private var session
+    @Environment(Archive.self) private var archive
+    @Environment(AppLock.self) private var lock
+    @Environment(\.dismiss) private var dismiss
+    @State private var storedBytes = 0
+    @State private var asksForSignOut = false
+    @State private var isTestVersion = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                server
+                if !archive.isDemo { protection }
+                storage
+                about
+            }
+            .navigationTitle("Einstellungen")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fertig", role: .close) { dismiss() }
+                }
+            }
+            .task {
+                storedBytes = await archive.store.size()
+                isTestVersion = await Self.isTestVersion()
+            }
+        }
+    }
+
+    private var server: some View {
+        Section("Server") {
+            if let address = archive.address {
+                LabeledContent("Adresse", value: address.url.absoluteString)
+            } else {
+                Text("Du siehst erfundene Beispielmails. Für dein eigenes Archiv verbinde die App mit deinem Server.")
+            }
+            Button(archive.isDemo ? "Demo beenden" : "Abmelden", role: archive.isDemo ? nil : .destructive) {
+                if archive.isDemo { signOut() } else { asksForSignOut = true }
+            }
+            .confirmationDialog("Vom Server abmelden?", isPresented: $asksForSignOut, titleVisibility: .visible) {
+                Button("Abmelden", role: .destructive, action: signOut)
+            } message: {
+                Text("Der API-Key und alle gespeicherten Mails werden von diesem Gerät gelöscht. Auf dem Server ändert sich nichts.")
+            }
+        }
+    }
+
+    private var protection: some View {
+        Section {
+            Toggle("App sperren", isOn: Binding { lock.isEnabled } set: { lock.isEnabled = $0 })
+        } footer: {
+            Text("Beim Öffnen fragt die App nach Face ID, Touch ID oder dem Gerätecode.")
+        }
+    }
+
+    private var storage: some View {
+        Section {
+            LabeledContent("Belegt", value: storedBytes.formatted(.byteCount(style: .file)))
+            Button("Gespeicherte Mails löschen", role: .destructive) {
+                Task {
+                    await archive.clearStore()
+                    storedBytes = await archive.store.size()
+                }
+            }
+            .disabled(storedBytes == 0)
+        } header: {
+            Text("Offline-Speicher")
+        } footer: {
+            Text("Die 200 zuletzt geöffneten Mails bleiben ohne Internet lesbar. Sie liegen verschlüsselt nur auf diesem Gerät, nicht im iCloud-Backup.")
+        }
+    }
+
+    private var about: some View {
+        Section {
+            NavigationLink("Datenschutz") { PrivacyView() }
+            if let project = URL(string: "https://github.com/RainerZufall00/MailArchi") {
+                Link("Quellcode und Feedback auf GitHub", destination: project)
+            }
+            if isTestVersion, SentenceSearch.isAvailable {
+                NavigationLink("Satzsuche testen") { SentenceTestView() }
+            }
+            LabeledContent("Version", value: Self.version)
+        } footer: {
+            Text("MailArchi ist ein inoffizieller Client für Mail-Archiver und gehört nicht zu dessen Projekt.")
+        }
+    }
+
+    private func signOut() {
+        dismiss()
+        Task { await session.signOut() }
+    }
+
+    private static var version: String {
+        let info = Bundle.main.infoDictionary
+        return "\(info?["CFBundleShortVersionString"] ?? "") (\(info?["CFBundleVersion"] ?? ""))"
+    }
+
+    /// True in TestFlight and in builds from Xcode.
+    private static func isTestVersion() async -> Bool {
+        guard case .verified(let transaction) = try? await AppTransaction.shared else { return false }
+        return transaction.environment != .production
+    }
+}
+
+private struct PrivacyView: View {
+    var body: some View {
+        List {
+            Section("Was die App sendet") {
+                Text("Die App spricht nur mit deinem eigenen Server. Es gibt keine Statistik, keine Werbung und keinen Server des Entwicklers.")
+            }
+            Section("Bilder in Mails") {
+                Text("Viele Mails enthalten nur Links zu Bildern. Beim Öffnen lädt die App sie vom Server des Absenders. Er kann daran sehen, wann und von welcher IP-Adresse du die Mail geöffnet hast.")
+            }
+            Section("Was auf dem Gerät liegt") {
+                Text("Der API-Key liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht.")
+            }
+            Section("Suche in Alltagssprache") {
+                Text("Den Satz wertet das Sprachmodell von Apple auf deinem Gerät aus. Es bekommt keine Mails zu sehen.")
+            }
+        }
+        .navigationTitle("Datenschutz")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
