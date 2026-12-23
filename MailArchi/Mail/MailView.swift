@@ -258,14 +258,14 @@ private struct MailBody: View {
         if let error = model.error {
             ProblemView(explanation: error.explanation, retry: error == .mailGone ? nil : { await model.load() })
         } else if let mail = model.mail {
-            if let html = mail.html {
+            if let html = mail.htmlBody, !html.isEmpty {
                 HTMLMailView(document: MailHTML.document(for: html, images: model.images))
                     .clipShape(.rect(cornerRadius: MailHTML.isDesigned(html) ? 18 : 0))
-            } else if mail.text.isEmpty {
+            } else if let text = mail.textBody, !text.isEmpty {
+                PlainMailText(text: text)
+            } else {
                 Text("Diese Mail hat keinen Text.")
                     .foregroundStyle(.secondary)
-            } else {
-                PlainMailText(text: mail.text)
             }
         } else {
             ProgressView()
