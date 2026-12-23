@@ -50,6 +50,9 @@ for test in json.load(open("build/attachments/manifest.json")):
     for file in test["attachments"]:
         name = re.sub(r"_\d+_[0-9A-F-]{36}(?=\.)", "", file["suggestedHumanReadableName"])
         shutil.copy(f"build/attachments/{file['exportedFileName']}", f"build/screenshots/{name}")
+        # Pictures always come in portrait, but the iPad lies on its side.
+        if name.startswith("ipad"):
+            subprocess.run(["sips", "--rotate", "270", f"build/screenshots/{name}"], stdout=subprocess.DEVNULL, check=True)
 PYTHON
 fi
 exit $STATUS

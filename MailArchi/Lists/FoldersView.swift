@@ -61,7 +61,7 @@ struct FolderLabel: View {
         Label {
             Text(FolderName.display(folder.name))
         } icon: {
-            Image(systemName: FolderName.symbol(for: folder.name)).foregroundStyle(.tint)
+            Image(systemName: FolderName.symbol(for: folder.name))
         }
         .badge(Text(folder.countIncludingChildren, format: .number))
     }

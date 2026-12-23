@@ -242,7 +242,7 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 
 ## Etappen
 
-**Stand 23. Dezember 2026:** Etappe 0 bis 6 sind geschrieben, fertig ist noch keine. Die Logik im Swift-Paket besteht alle Tests, auch gegen einen echten Mail-Archiver. Die App hat noch keinen vollständigen Bau hinter sich, Screenshots und Prüfungen auf dem Gerät stehen aus. Aus Etappe 7 gibt es App-Icon, Datenschutztext und Demo-Modus.
+**Stand 23. Dezember 2026:** Etappe 0 ist fertig. Etappe 1 bis 6 sind geschrieben, und ein Test tippt sich auf iPhone und iPad durch alle Ansichten der Demo. Es fehlen die Prüfungen mit dem echten Server und auf dem Gerät: Verbindung, Satzsuche, Flugmodus und Face ID. Aus Etappe 7 gibt es App-Icon, Datenschutztext und Demo-Modus.
 
 | Nr. | Etappe | Fertig, wenn |
 | --- | --- | --- |

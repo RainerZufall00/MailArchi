@@ -49,7 +49,7 @@ struct ResultsView: View {
     private var title: Text {
         if isStart { return Text("Archiv") }
         if let folderName { return Text(folderName) }
-        guard let list, list.phase == .ready else { return Text("Suche") }
+        guard let list, list.phase == .ready, list.total > 0 else { return Text("Suche") }
         return Text("\(list.total) Treffer")
     }
 
@@ -94,10 +94,15 @@ struct ResultsView: View {
     }
 
     private func row(for mail: MailSummary, in list: MailList) -> some View {
-        NavigationLink(value: OpenMail(mail: mail, list: list)) {
+        let isSelected = selection?.wrappedValue?.mail.id == mail.id
+        return NavigationLink(value: OpenMail(mail: mail, list: list)) {
             MailRow(mail: mail)
+                // Not the white that lists use on their own, strong selection.
+                .foregroundStyle(Color(.label), Color(.secondaryLabel))
         }
         .navigationLinkIndicatorVisibility(.hidden)
+        // The system fills the whole row, and its colour shines through the glass of the sidebar next to it.
+        .listRowBackground(isSelected ? RoundedRectangle(cornerRadius: 16).fill(Color.accentSoft).padding(.horizontal, 8) : nil)
         .contextMenu {
             Button("Teilen", systemImage: "square.and.arrow.up") { share(mail) }
             if let address = archive.address {

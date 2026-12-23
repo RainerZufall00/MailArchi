@@ -30,6 +30,8 @@ struct ArchiveSearch: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // Lists have no background of their own everywhere, so the screen would shine through the suggestions.
+            .opacity(isTyping ? 0 : 1)
             .overlay {
                 if isTyping {
                     SearchSuggestions(text: text, exactRequest: exactRequest, filters: request, onSearch: search)
@@ -136,6 +138,7 @@ private struct SearchSuggestions: View {
                         Text("Als Satz verstehen").font(.headline)
                         Text("Findet Absender, Stichwort und Zeitraum. Der Satz bleibt auf dem Gerät.").font(.footnote)
                     }
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.vertical, 6)

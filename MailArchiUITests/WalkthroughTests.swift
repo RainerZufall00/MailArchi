@@ -48,9 +48,8 @@ final class WalkthroughTests: XCTestCase {
         takePicture("mail-html")
 
         element("Rechnung.pdf").tap()
-        XCTAssert(app.navigationBars.element(boundBy: 0).waitForExistence(timeout: 10))
-        // The preview comes from another process and is empty at first.
-        Thread.sleep(forTimeInterval: 5)
+        // The preview comes from another process and is empty at first. Its text isn't always readable for tests.
+        _ = element("Beispieldokument").waitForExistence(timeout: 20)
         takePicture("anhang")
     }
 
@@ -73,6 +72,9 @@ final class WalkthroughTests: XCTestCase {
         let start = isPad ? field : app.buttons["Alte Mails durchsuchen"]
         XCTAssert(start.waitForExistence(timeout: 20))
         start.tap()
+        // A new simulator first explains its keyboard, in its own language.
+        let keyboardTip = app.buttons["Continue"]
+        if keyboardTip.waitForExistence(timeout: 3) { keyboardTip.tap() }
         XCTAssert(element("So findest du mehr").waitForExistence(timeout: 10))
         takePicture("suche-leer")
 
@@ -101,6 +103,16 @@ final class WalkthroughTests: XCTestCase {
         if !isPad { app.tabBars.buttons["Ordner"].tap() }
         XCTAssert(element("Familie").waitForExistence(timeout: 20))
         takePicture("ordner")
+
+        // A folder with subfolders opens like any other, only its arrow unfolds it.
+        element("Rechnungen").tap()
+        XCTAssert(element("Rechnungen entfernen").waitForExistence(timeout: 10))
+        if !isPad { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        let row = app.cells.containing(NSPredicate(format: "label CONTAINS 'Rechnungen'")).firstMatch
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
+        XCTAssert(element("Strom").waitForExistence(timeout: 10))
+        takePicture("ordner-offen")
+
         element("Familie").tap()
         XCTAssert(element("Treffen am Wochenende").waitForExistence(timeout: 10))
         takePicture("ordner-familie")
@@ -127,11 +139,7 @@ final class WalkthroughTests: XCTestCase {
 
     func testDarkMode() throws {
         look = "dark"
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
-        // The device needs a moment to change.
-        Thread.sleep(forTimeInterval: 2)
-        launch()
+        launch(arguments: ["-dark"])
         lookAround()
     }
 

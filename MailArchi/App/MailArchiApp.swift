@@ -10,6 +10,10 @@ struct MailArchiApp: App {
             RootView()
                 .environment(session)
                 .environment(lock)
+                #if DEBUG
+                // For the UI tests: `XCUIDevice.appearance` changes nothing in the simulators of CI.
+                .preferredColorScheme(ProcessInfo.processInfo.arguments.contains("-dark") ? .dark : nil)
+                #endif
         }
     }
 }
