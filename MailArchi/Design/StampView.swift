@@ -30,7 +30,7 @@ struct StampView: View {
 }
 
 /// A square with the perforated edge of a stamp.
-struct StampShape: Shape {
+nonisolated struct StampShape: Shape {
     var holesPerSide = 5
 
     func path(in rect: CGRect) -> Path {

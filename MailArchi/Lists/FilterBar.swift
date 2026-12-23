@@ -96,7 +96,7 @@ struct FilterBar: View {
             }
         case .folder:
             Chip(request.folder.map { Text(FolderName.display($0)) } ?? Text("Ordner"), symbol: "folder",
-                 remove: request.folder == nil ? nil : { change { $0.folder = nil } }, action: { sheet = .folder })
+                 action: { sheet = .folder }, remove: request.folder == nil ? nil : { change { $0.folder = nil } })
         case .direction:
             Chip(directionLabel, symbol: "arrow.left.arrow.right",
                  remove: request.direction == nil ? nil : { change { $0.direction = nil } }) {
@@ -175,7 +175,7 @@ extension Chip where Items == EmptyView {
         self.init(label: label, symbol: symbol, remove: remove, action: nil) { EmptyView() }
     }
 
-    init(_ label: Text, symbol: String, remove: (() -> Void)?, action: @escaping () -> Void) {
+    init(_ label: Text, symbol: String, action: @escaping () -> Void, remove: (() -> Void)?) {
         self.init(label: label, symbol: symbol, remove: remove, action: action) { EmptyView() }
     }
 }

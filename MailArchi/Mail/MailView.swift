@@ -256,7 +256,7 @@ private struct MailBody: View {
 
     var body: some View {
         if let error = model.error {
-            ProblemView(explanation: error.explanation, retry: error == .mailGone ? nil : model.load)
+            ProblemView(explanation: error.explanation, retry: error == .mailGone ? nil : { await model.load() })
         } else if let mail = model.mail {
             if let html = mail.html {
                 HTMLMailView(document: MailHTML.document(for: html, images: model.images))
