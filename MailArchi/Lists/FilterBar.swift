@@ -225,19 +225,17 @@ private struct PeriodPicker: View {
 private struct FolderPicker: View {
     @Environment(\.dismiss) private var dismiss
     let onPick: (SearchRequest) -> Void
+    @State private var picked: SearchRequest?
 
     var body: some View {
         NavigationStack {
-            List {
-                FolderSections { folder, label in
-                    Button {
-                        onPick(folder)
-                        dismiss()
-                    } label: {
-                        label
-                    }
-                    .foregroundStyle(.primary)
-                }
+            List(selection: $picked) {
+                FolderSections { folder, label in label.tag(folder) }
+            }
+            .onChange(of: picked) { _, picked in
+                guard let picked else { return }
+                onPick(picked)
+                dismiss()
             }
             .loadsFolders()
             .navigationTitle("Ordner")

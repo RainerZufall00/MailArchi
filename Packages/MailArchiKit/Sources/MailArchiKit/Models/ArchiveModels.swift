@@ -43,10 +43,28 @@ public struct FolderNode: Codable, Identifiable, Hashable, Sendable {
     public var countIncludingChildren: Int {
         children.reduce(totalCount) { $0 + $1.countIncludingChildren }
     }
+}
 
-    /// For SwiftUI's outline lists, which want nil for "no disclosure arrow".
-    public var childrenIfAny: [FolderNode]? {
-        children.isEmpty ? nil : children
+/// One line of a folder tree in a list.
+public struct FolderRow: Identifiable, Hashable, Sendable {
+    public let folder: FolderNode
+    /// 0 for the folders at the top.
+    public let depth: Int
+
+    public var id: FolderNode.ID { folder.id }
+}
+
+extension [FolderNode] {
+    /// The lines of this tree from top to bottom. Subfolders are only there if their parent is unfolded.
+    public func rows(unfolded: Set<FolderNode.ID>) -> [FolderRow] {
+        rows(unfolded: unfolded, depth: 0)
+    }
+
+    private func rows(unfolded: Set<FolderNode.ID>, depth: Int) -> [FolderRow] {
+        flatMap { folder in
+            let children = unfolded.contains(folder.id) ? folder.children.rows(unfolded: unfolded, depth: depth + 1) : []
+            return [FolderRow(folder: folder, depth: depth)] + children
+        }
     }
 }
 

@@ -119,9 +119,13 @@ private struct ColumnsView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $item) {
-                Label("Neueste Mails", systemImage: "archivebox").tag(Item.newest)
-                Label("Überblick", systemImage: "chart.bar").tag(Item.overview)
-                FolderSections { folder, label in label.tag(Item.folder(folder)) }
+                entry(.newest) {
+                    Label { Text("Neueste Mails") } icon: { Image(systemName: "archivebox").foregroundStyle(.tint) }
+                }
+                entry(.overview) {
+                    Label { Text("Überblick") } icon: { Image(systemName: "chart.bar").foregroundStyle(.tint) }
+                }
+                FolderSections { folder, label in entry(.folder(folder)) { label } }
             }
             .loadsFolders()
             .navigationTitle("Archiv")
@@ -161,6 +165,15 @@ private struct ColumnsView: View {
             default: break
             }
         }
+    }
+
+    /// The system fills a tapped entry with the accent colour, and its white text is hard to read on it in dark mode.
+    /// These entries always look like the one that is selected at the start.
+    private func entry(_ item: Item, @ViewBuilder label: () -> some View) -> some View {
+        label()
+            .foregroundStyle(Color(.label), Color(.secondaryLabel))
+            .listRowBackground(item == self.item ? Capsule().fill(Color(.tertiarySystemFill)) : nil)
+            .tag(item)
     }
 
     private func show(_ request: SearchRequest) {

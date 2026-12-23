@@ -109,7 +109,7 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(element("Rechnungen entfernen").waitForExistence(timeout: 10))
         if !isPad { app.navigationBars.buttons.element(boundBy: 0).tap() }
         let row = app.cells.containing(NSPredicate(format: "label CONTAINS 'Rechnungen'")).firstMatch
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         XCTAssert(element("Strom").waitForExistence(timeout: 10))
         takePicture("ordner-offen")
 

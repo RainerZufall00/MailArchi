@@ -19,7 +19,25 @@ struct ModelTests {
         let invoices = try #require(folders.first { $0.name == "Rechnungen" })
         #expect(invoices.totalCount == 1)
         #expect(invoices.countIncludingChildren == 3)
-        #expect(folders.first { $0.name == "INBOX" }?.childrenIfAny == nil)
+    }
+
+    @Test func foldersUnfoldOneLevelAtATime() {
+        let tree = [
+            FolderNode(name: "A", fullPath: "A", totalCount: 0, children: [
+                FolderNode(name: "B", fullPath: "A/B", totalCount: 0, children: [
+                    FolderNode(name: "C", fullPath: "A/B/C", totalCount: 0),
+                ]),
+            ]),
+            FolderNode(name: "D", fullPath: "D", totalCount: 0),
+        ]
+        func lines(_ unfolded: Set<String>) -> [String] {
+            tree.rows(unfolded: unfolded).map { "\($0.depth) \($0.id)" }
+        }
+        #expect(lines([]) == ["0 A", "0 D"])
+        #expect(lines(["A"]) == ["0 A", "1 A/B", "0 D"])
+        #expect(lines(["A", "A/B"]) == ["0 A", "1 A/B", "2 A/B/C", "0 D"])
+        // Nothing hangs in the air when the parent is folded again.
+        #expect(lines(["A/B"]) == ["0 A", "0 D"])
     }
 
     @Test func showsTheServersLocalTimeUnchanged() throws {
