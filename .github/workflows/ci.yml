@@ -14,17 +14,26 @@ concurrency:
 
 jobs:
   package:
-    name: Test MailArchiKit
+    name: MailArchiKit on ${{ matrix.system }}
     # Pull requests only from forks; own branches are already built on push.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
-    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Answers within a minute or two, long before a Mac is free.
+          - { system: Linux, runner: ubuntu-latest, container: 'swift:6.2-noble' }
+          - { system: macOS, runner: xcode-27, container: '' }
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
     timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: ${{ matrix.system == 'macOS' && '/Applications/Xcode_27.2.app' || '' }}
     steps:
       - uses: actions/checkout@v5
       - name: Test
         run: |
           echo "::add-matcher::.github/xcode-problems.json"
-          sudo xcode-select -s /Applications/Xcode_27.2.app
           swift test --package-path Packages/MailArchiKit
 
   app:
@@ -39,13 +48,14 @@ jobs:
           - { ios: 26, runner: macos-26, xcode: /Applications/Xcode.app }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: ${{ matrix.xcode }}
     steps:
       - uses: actions/checkout@v5
 
-      - name: Select Xcode
+      - name: Versions
         run: |
           echo "::add-matcher::.github/xcode-problems.json"
-          sudo xcode-select -s "${{ matrix.xcode }}"
           xcodebuild -version
           xcrun simctl list devices available
 

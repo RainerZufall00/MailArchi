@@ -19,7 +19,7 @@ struct ArchiveView: View {
 }
 
 /// A mail together with the list it was opened from, so the reader can step through that list.
-struct OpenMail: Hashable {
+nonisolated struct OpenMail: Hashable {
     let mail: MailSummary
     let list: MailList
 
@@ -106,6 +106,7 @@ private struct ColumnsView: View {
                 Label("Überblick", systemImage: "chart.bar").tag(Item.overview)
                 FolderSections { folder, label in label.tag(Item.folder(folder)) }
             }
+            .loadsFolders()
             .navigationTitle("Archiv")
             .settingsButton()
             .archiveSearch(in: request, placement: .sidebar, onSearch: show)

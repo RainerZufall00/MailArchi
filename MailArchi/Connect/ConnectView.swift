@@ -40,7 +40,7 @@ struct ConnectView: View {
                     .focused($focus, equals: .address)
                     .submitLabel(.next)
                     .onSubmit { focus = .key }
-                SecureField("API-Key", text: $key)
+                SecureField("API-Schlüssel", text: $key)
                     .textContentType(.password)
                     .focused($focus, equals: .key)
                     .submitLabel(.go)
@@ -82,7 +82,7 @@ struct ConnectView: View {
             }
 
             Section {
-                DisclosureGroup("Woher bekomme ich einen API-Key?") { KeyInstructions() }
+                DisclosureGroup("Woher bekomme ich einen API-Schlüssel?") { KeyInstructions() }
                 Button("Mit Beispielmails ausprobieren", systemImage: "eye") { session.openDemo() }
             }
         }
@@ -117,7 +117,7 @@ private struct KeyInstructions: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("1. Setze auf dem Server **Api__Enabled=true** und starte Mail-Archiver neu.")
             Text("2. Lege einen eigenen Nutzer ohne Admin-Rechte an und weise ihm die Postfächer zu.")
-            Text("3. Melde dich als dieser Nutzer an und erstelle in seinem Profil einen API-Key.")
+            Text("3. Melde dich als dieser Nutzer an und erstelle im Menü unter seinem Namen einen API-Schlüssel.")
             if let guide = URL(string: "https://github.com/s1t5/mail-archiver/blob/main/doc/API.md") {
                 Link("Anleitung von Mail-Archiver", destination: guide)
             }

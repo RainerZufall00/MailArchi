@@ -7,14 +7,14 @@ struct FilterBar: View {
         case account, period, folder, direction
     }
 
-    private enum Picker: Identifiable {
+    private enum Sheet: Identifiable {
         case period, folder
         var id: Self { self }
     }
 
     @Environment(Archive.self) private var archive
     @Binding var request: SearchRequest
-    @State private var picker: Picker?
+    @State private var sheet: Sheet?
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -33,8 +33,8 @@ struct FilterBar: View {
             .padding(.vertical, 6)
         }
         .scrollIndicators(.hidden)
-        .sheet(item: $picker) { picker in
-            switch picker {
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
             case .period: PeriodPicker(period: request.period) { request.period = $0 }
             case .folder: FolderPicker { request.accountId = $0.accountId; request.folder = $0.folder }
             }
@@ -78,13 +78,11 @@ struct FilterBar: View {
                 Button("Dieses Jahr") { request.period = Period(.year, around: now) }
                 Button("Letztes Jahr") { request.period = Period(.year, around: lastYear) }
                 Divider()
-                Button("Zeitraum wählen …") { picker = .period }
+                Button("Zeitraum wählen …") { sheet = .period }
             }
         case .folder:
             Chip(request.folder.map { Text(FolderName.display($0)) } ?? Text("Ordner"), symbol: "folder",
-                 remove: request.folder == nil ? nil : { request.folder = nil }) {
-                picker = .folder
-            }
+                 remove: request.folder == nil ? nil : { request.folder = nil }, action: { sheet = .folder })
         case .direction:
             Chip(directionLabel, symbol: "arrow.left.arrow.right",
                  remove: request.direction == nil ? nil : { request.direction = nil }) {
@@ -104,21 +102,21 @@ struct FilterBar: View {
 }
 
 /// A capsule that shows one filter: grey while unused, coloured and removable once it is set.
-private struct Chip<Menu: View>: View {
+private struct Chip<Items: View>: View {
     let label: Text
     let symbol: String
     var remove: (() -> Void)?
     var action: (() -> Void)?
-    @ViewBuilder var menu: Menu
+    @ViewBuilder var items: Items
 
     var body: some View {
         HStack(spacing: 0) {
             if let action {
                 Button(action: action) { content }
-            } else if Menu.self == EmptyView.self {
+            } else if Items.self == EmptyView.self {
                 content
             } else {
-                SwiftUI.Menu { menu } label: { content }
+                Menu { items } label: { content }
             }
             if let remove {
                 Button(action: remove) {
@@ -153,12 +151,12 @@ private struct Chip<Menu: View>: View {
 }
 
 extension Chip {
-    init(_ label: Text, symbol: String, remove: (() -> Void)?, @ViewBuilder menu: () -> Menu) {
-        self.init(label: label, symbol: symbol, remove: remove, action: nil, menu: menu)
+    init(_ label: Text, symbol: String, remove: (() -> Void)?, @ViewBuilder items: () -> Items) {
+        self.init(label: label, symbol: symbol, remove: remove, action: nil, items: items)
     }
 }
 
-extension Chip where Menu == EmptyView {
+extension Chip where Items == EmptyView {
     init(_ label: Text, symbol: String, remove: @escaping () -> Void) {
         self.init(label: label, symbol: symbol, remove: remove, action: nil) { EmptyView() }
     }
@@ -227,6 +225,7 @@ private struct FolderPicker: View {
                     .foregroundStyle(.primary)
                 }
             }
+            .loadsFolders()
             .navigationTitle("Ordner")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

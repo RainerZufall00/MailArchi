@@ -10,6 +10,9 @@ final class AppLock {
     }
     private(set) var isLocked: Bool
     private var isAsking = false
+    /// Once per visit. The prompt itself makes the app inactive and active again, so asking every time would
+    /// never end for someone who cancels.
+    private var asksOnActivation = true
 
     private static let key = "isLockEnabled"
 
@@ -21,6 +24,14 @@ final class AppLock {
 
     func lock() {
         isLocked = isEnabled
+        asksOnActivation = true
+    }
+
+    /// The app has come to the front.
+    func activate() async {
+        guard asksOnActivation else { return }
+        asksOnActivation = false
+        await unlock()
     }
 
     func unlock() async {

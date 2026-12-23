@@ -44,6 +44,7 @@ struct OverviewView: View {
 
 private struct Totals: View {
     let overview: Overview
+    @ScaledMetric(relativeTo: .largeTitle) private var headlineSize = 54
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -62,9 +63,7 @@ private struct Totals: View {
     @ViewBuilder
     private var headline: some View {
         Text(overview.stats.emails, format: .number)
-            .font(.system(.largeTitle, weight: .bold))
-            .scaleEffect(1.45, anchor: .bottomLeading)
-            .padding(.trailing, 48)
+            .font(.system(size: headlineSize, weight: .bold))
             .fixedSize()
         Text("Mails im Archiv")
             .foregroundStyle(.secondary)

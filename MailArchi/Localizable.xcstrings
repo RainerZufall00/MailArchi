@@ -153,12 +153,12 @@
         }
       }
     },
-    "3. Melde dich als dieser Nutzer an und erstelle in seinem Profil einen API-Key." : {
+    "3. Melde dich als dieser Nutzer an und erstelle im Menü unter seinem Namen einen API-Schlüssel." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3. Sign in as that user and create an API key in its profile."
+            "value" : "3. Sign in as that user and create an API key in the menu under its name."
           }
         }
       }
@@ -293,7 +293,7 @@
         }
       }
     },
-    "API-Key" : {
+    "API-Schlüssel" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -453,7 +453,7 @@
         }
       }
     },
-    "Der API-Key liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht." : {
+    "Der API-Schlüssel liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -463,32 +463,12 @@
         }
       }
     },
-    "Der API-Key und alle gespeicherten Mails werden von diesem Gerät gelöscht. Auf dem Server ändert sich nichts." : {
+    "Der API-Schlüssel und alle gespeicherten Mails werden von diesem Gerät gelöscht. Auf dem Server ändert sich nichts." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The API key and all stored mails are deleted from this device. Nothing changes on the server."
-          }
-        }
-      }
-    },
-    "Der Key funktioniert, aber es gibt kein Postfach" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The key works, but there is no mailbox"
-          }
-        }
-      }
-    },
-    "Der Key ließ sich nicht speichern" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The key couldn’t be saved"
           }
         }
       }
@@ -499,6 +479,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The sentence couldn’t be understood. Try single words."
+          }
+        }
+      }
+    },
+    "Der Schlüssel funktioniert, aber es gibt kein Postfach" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key works, but there is no mailbox"
+          }
+        }
+      }
+    },
+    "Der Schlüssel ließ sich nicht speichern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key couldn’t be saved"
           }
         }
       }
@@ -533,7 +533,7 @@
         }
       }
     },
-    "Der Server lehnt den API-Key ab" : {
+    "Der Server lehnt den API-Schlüssel ab" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1153,7 +1153,7 @@
         }
       }
     },
-    "Ohne Verschlüsselung könnte unterwegs jeder deinen Key und deine Mails mitlesen. HTTP geht nur im lokalen Netz." : {
+    "Ohne Verschlüsselung könnte unterwegs jeder deinen Schlüssel und deine Mails mitlesen. HTTP geht nur im lokalen Netz." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1363,7 +1363,7 @@
         }
       }
     },
-    "Vielleicht ist der Key abgelaufen oder wurde gelöscht. Erstelle in Mail-Archiver einen neuen und melde dich damit an." : {
+    "Vielleicht ist der Schlüssel abgelaufen oder wurde gelöscht. Erstelle in Mail-Archiver einen neuen und melde dich damit an." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1423,7 +1423,7 @@
         }
       }
     },
-    "Weise dem Nutzer, dem der Key gehört, in Mail-Archiver mindestens ein Postfach zu." : {
+    "Weise dem Nutzer, dem der Schlüssel gehört, in Mail-Archiver mindestens ein Postfach zu." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1433,7 +1433,7 @@
         }
       }
     },
-    "Woher bekomme ich einen API-Key?" : {
+    "Woher bekomme ich einen API-Schlüssel?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

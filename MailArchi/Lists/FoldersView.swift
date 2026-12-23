@@ -3,6 +3,8 @@ import SwiftUI
 
 /// The folders tab on the iPhone.
 struct FoldersView: View {
+    @Environment(Archive.self) private var archive
+
     var body: some View {
         List {
             FolderSections { folder, label in
@@ -10,6 +12,23 @@ struct FoldersView: View {
             }
         }
         .navigationTitle("Ordner")
+        .refreshable { await archive.loadFolders() }
+        .loadsFolders()
+    }
+}
+
+extension View {
+    /// For lists with `FolderSections`, which can't load anything themselves.
+    func loadsFolders() -> some View {
+        modifier(FolderLoading())
+    }
+}
+
+private struct FolderLoading: ViewModifier {
+    @Environment(Archive.self) private var archive
+
+    func body(content: Content) -> some View {
+        content.task { await archive.loadFolders() }
     }
 }
 
@@ -17,11 +36,10 @@ struct FoldersView: View {
 struct FolderSections<Row: View>: View {
     @Environment(Archive.self) private var archive
     @ViewBuilder let row: (SearchRequest, FolderLabel) -> Row
-    @State private var problem: ArchiveError?
 
     var body: some View {
-        if let problem, archive.folders.isEmpty {
-            ProblemView(explanation: problem.explanation, retry: load)
+        if let problem = archive.folderProblem, archive.folders.isEmpty {
+            ProblemView(explanation: problem.explanation, retry: archive.loadFolders)
                 .listRowBackground(Color.clear)
         }
         ForEach(archive.accounts) { account in
@@ -32,22 +50,6 @@ struct FolderSections<Row: View>: View {
             } header: {
                 AccountHeader(account: account)
             }
-        }
-        // Belongs to a row that is always there, because sections can't load anything themselves.
-        Color.clear
-            .frame(height: 0)
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .task { await load() }
-            .accessibilityHidden(true)
-    }
-
-    private func load() async {
-        do {
-            try await archive.loadFolders()
-            problem = nil
-        } catch {
-            problem = error
         }
     }
 }

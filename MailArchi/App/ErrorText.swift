@@ -2,7 +2,7 @@ import MailArchiKit
 import SwiftUI
 
 /// What went wrong, and what the user can do about it.
-struct Explanation: Hashable {
+nonisolated struct Explanation: Hashable {
     var title: LocalizedStringResource
     var advice: LocalizedStringResource
     var symbol = "exclamationmark.triangle"
@@ -16,8 +16,8 @@ extension ArchiveError {
     var explanation: Explanation {
         switch self {
         case .keyRejected:
-            Explanation(title: "Der Server lehnt den API-Key ab",
-                        advice: "Vielleicht ist der Key abgelaufen oder wurde gelöscht. Erstelle in Mail-Archiver einen neuen und melde dich damit an.",
+            Explanation(title: "Der Server lehnt den API-Schlüssel ab",
+                        advice: "Vielleicht ist der Schlüssel abgelaufen oder wurde gelöscht. Erstelle in Mail-Archiver einen neuen und melde dich damit an.",
                         symbol: "key.slash")
         case .apiDisabled:
             Explanation(title: "Die API ist ausgeschaltet",
@@ -68,16 +68,16 @@ extension Session.ConnectionProblem {
                         symbol: "link")
         case .address(.needsHTTPS):
             Explanation(title: "Diese Adresse braucht HTTPS",
-                        advice: "Ohne Verschlüsselung könnte unterwegs jeder deinen Key und deine Mails mitlesen. HTTP geht nur im lokalen Netz.",
+                        advice: "Ohne Verschlüsselung könnte unterwegs jeder deinen Schlüssel und deine Mails mitlesen. HTTP geht nur im lokalen Netz.",
                         symbol: "lock.slash")
         case .archive(let error):
             error.explanation
         case .noAccounts:
-            Explanation(title: "Der Key funktioniert, aber es gibt kein Postfach",
-                        advice: "Weise dem Nutzer, dem der Key gehört, in Mail-Archiver mindestens ein Postfach zu.",
+            Explanation(title: "Der Schlüssel funktioniert, aber es gibt kein Postfach",
+                        advice: "Weise dem Nutzer, dem der Schlüssel gehört, in Mail-Archiver mindestens ein Postfach zu.",
                         symbol: "tray")
         case .keychain:
-            Explanation(title: "Der Key ließ sich nicht speichern",
+            Explanation(title: "Der Schlüssel ließ sich nicht speichern",
                         advice: "Der Schlüsselbund von iOS hat ihn abgelehnt. Starte das Gerät neu und versuch es noch einmal.",
                         symbol: "key.slash")
         }

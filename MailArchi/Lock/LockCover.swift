@@ -19,7 +19,7 @@ struct LockCover: ViewModifier {
             .onChange(of: scenePhase, initial: true) {
                 switch scenePhase {
                 case .background: lock.lock()
-                case .active where isActive: Task { await lock.unlock() }
+                case .active where isActive: Task { await lock.activate() }
                 default: break
                 }
             }

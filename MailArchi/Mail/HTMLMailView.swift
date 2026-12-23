@@ -9,12 +9,12 @@ struct HTMLMailView: View {
     @State private var height: CGFloat = 1
 
     var body: some View {
-        WebView(document: document, height: $height)
+        MailWebView(document: document, height: $height)
             .frame(height: height)
     }
 }
 
-private struct WebView: UIViewRepresentable {
+private struct MailWebView: UIViewRepresentable {
     @Environment(\.openURL) private var openURL
     let document: String
     @Binding var height: CGFloat
@@ -37,22 +37,20 @@ private struct WebView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {
-        context.coordinator.parent = self
+        context.coordinator.height = $height
+        context.coordinator.openURL = openURL
         guard context.coordinator.document != document else { return }
         context.coordinator.document = document
         view.loadHTMLString(document, baseURL: nil)
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
-        var parent: WebView
         var document: String?
+        var height: Binding<CGFloat>?
+        var openURL: OpenURLAction?
         private var observations: [NSKeyValueObservation] = []
-
-        init(parent: WebView) {
-            self.parent = parent
-        }
 
         func observe(_ scrollView: UIScrollView) {
             observations = [
@@ -67,10 +65,10 @@ private struct WebView: UIViewRepresentable {
         }
 
         private func fit(_ scrollView: UIScrollView) {
-            let height = scrollView.contentSize.height
-            guard !Self.isZoomed(scrollView), height > 0, abs(height - parent.height) > 0.5 else { return }
+            let newHeight = scrollView.contentSize.height
+            guard let height, !Self.isZoomed(scrollView), newHeight > 0, abs(newHeight - height.wrappedValue) > 0.5 else { return }
             // The size changes while SwiftUI is laying out, when state must not be changed.
-            Task { parent.height = height }
+            Task { height.wrappedValue = newHeight }
         }
 
         private static func isZoomed(_ scrollView: UIScrollView) -> Bool {
@@ -82,7 +80,7 @@ private struct WebView: UIViewRepresentable {
             // Only the mail itself loads in here. Everything else would replace it, like a redirect in its HTML.
             if url.absoluteString == "about:blank" { return .allow }
             if action.navigationType == .linkActivated, ["http", "https", "mailto", "tel"].contains(url.scheme?.lowercased()) {
-                parent.openURL(url)
+                openURL?(url)
             }
             return .cancel
         }

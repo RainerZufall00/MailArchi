@@ -1,6 +1,5 @@
-import Foundation
 import MailArchiKit
-import Observation
+import SwiftUI
 
 /// The open archive: the server and everything the screens share.
 @Observable
@@ -17,6 +16,7 @@ final class Archive: Identifiable {
     private(set) var accounts: [MailAccount] = []
     /// The folder trees by account.
     private(set) var folders: [MailAccount.ID: [FolderNode]] = [:]
+    private(set) var folderProblem: ArchiveError?
     private(set) var recentSearches: [SearchRequest] = []
     /// Mails that can be read without a connection, the one opened last first.
     private(set) var recentMails: [MailSummary] = []
@@ -68,10 +68,15 @@ final class Archive: Identifiable {
         request == newest.request ? newest : MailList(request, api: api)
     }
 
-    func loadFolders() async throws(ArchiveError) {
-        accounts = try await api.accounts()
-        for account in accounts {
-            folders[account.id] = try await api.folders(of: account.id)
+    func loadFolders() async {
+        do {
+            accounts = try await api.accounts()
+            for account in accounts {
+                folders[account.id] = try await api.folders(of: account.id)
+            }
+            folderProblem = nil
+        } catch {
+            folderProblem = error
         }
     }
 

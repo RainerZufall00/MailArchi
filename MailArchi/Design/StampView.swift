@@ -19,11 +19,11 @@ struct StampView: View {
 
     var body: some View {
         // Letters grow with the type, but a stamp must not push the subject off the screen.
-        let size = min(size, 64)
+        let side = min(size, 64)
         Text(verbatim: monogram.letters)
-            .font(.system(size: size * 0.37, weight: .bold))
+            .font(.system(size: side * 0.37, weight: .bold))
             .foregroundStyle(.white)
-            .frame(width: size, height: size)
+            .frame(width: side, height: side)
             .background(Self.colors[monogram.colorIndex], in: StampShape())
             .accessibilityHidden(true)
     }

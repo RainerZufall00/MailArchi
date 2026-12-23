@@ -66,7 +66,7 @@ private struct SettingsView: View {
             .confirmationDialog("Vom Server abmelden?", isPresented: $asksForSignOut, titleVisibility: .visible) {
                 Button("Abmelden", role: .destructive, action: signOut)
             } message: {
-                Text("Der API-Key und alle gespeicherten Mails werden von diesem Gerät gelöscht. Auf dem Server ändert sich nichts.")
+                Text("Der API-Schlüssel und alle gespeicherten Mails werden von diesem Gerät gelöscht. Auf dem Server ändert sich nichts.")
             }
         }
     }
@@ -123,7 +123,7 @@ private struct SettingsView: View {
 
     /// True in TestFlight and in builds from Xcode.
     private static func isTestVersion() async -> Bool {
-        guard case .verified(let transaction) = try? await AppTransaction.shared else { return false }
+        guard case .verified(let transaction)? = try? await AppTransaction.shared else { return false }
         return transaction.environment != .production
     }
 }
@@ -138,7 +138,7 @@ private struct PrivacyView: View {
                 Text("Viele Mails enthalten nur Links zu Bildern. Beim Öffnen lädt die App sie vom Server des Absenders. Er kann daran sehen, wann und von welcher IP-Adresse du die Mail geöffnet hast.")
             }
             Section("Was auf dem Gerät liegt") {
-                Text("Der API-Key liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht.")
+                Text("Der API-Schlüssel liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht.")
             }
             Section("Suche in Alltagssprache") {
                 Text("Den Satz wertet das Sprachmodell von Apple auf deinem Gerät aus. Es bekommt keine Mails zu sehen.")

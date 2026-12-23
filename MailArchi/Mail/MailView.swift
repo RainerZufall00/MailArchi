@@ -172,7 +172,7 @@ private struct AttachmentList: View {
                             .font(.callout.weight(.semibold))
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
-                        Text(attachment.size, format: .byteCount(style: .file))
+                        Text(verbatim: attachment.size.formatted(.byteCount(style: .file)))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

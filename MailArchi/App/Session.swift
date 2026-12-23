@@ -40,15 +40,13 @@ final class Session {
             throw .address(error)
         }
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        let accounts: [MailAccount]
         do {
-            guard try await !ArchiveClient(address: server.address, key: key).accounts().isEmpty else {
-                throw ConnectionProblem.noAccounts
-            }
-        } catch let error as ArchiveError {
-            throw .archive(error)
+            accounts = try await ArchiveClient(address: server.address, key: key).accounts()
         } catch {
-            throw .noAccounts
+            throw .archive(error)
         }
+        guard !accounts.isEmpty else { throw .noAccounts }
         // Keys of servers that no longer exist, for example after the app was deleted and installed again.
         Keychain.removeAll()
         guard Keychain.save(key, for: server.id) else { throw .keychain }

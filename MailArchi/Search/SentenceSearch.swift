@@ -41,13 +41,15 @@ nonisolated enum SentenceSearch {
 
     static func request(for sentence: String, now: MailDate = .now()) async throws -> SearchRequest {
         let query = SentenceQuery(sentence, now: now)
-        let parts = query.remainder.isEmpty ? nil : try await parts(of: query.remainder)
-        let request = query.request(sender: parts?.sender, keywords: parts?.keywords ?? [])
+        var parts = Parts(sender: "", keywords: [])
+        // "letztes Jahr" is complete without the model.
+        if !query.remainder.isEmpty { parts = try await askModel(about: query.remainder) }
+        let request = query.request(sender: parts.sender, keywords: parts.keywords)
         guard request != SearchRequest() else { throw NothingFound() }
         return request
     }
 
-    private static func parts(of text: String) async throws -> Parts {
+    private static func askModel(about text: String) async throws -> Parts {
         #if DEBUG
         if isFaked { return Parts(sender: "Hellstrom", keywords: ["Rechnung"]) }
         #endif
