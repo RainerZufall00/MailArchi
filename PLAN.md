@@ -53,10 +53,10 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 
 | Thema | Empfehlung | Muss feststehen bis |
 | --- | --- | --- |
-| Name der App | **Postfund**; Untertitel „inoffizieller Client für Mail-Archiver“ | Erster TestFlight-Upload |
+| Name der App | Noch kein Vorschlag angenommen; Untertitel „inoffizieller Client für Mail-Archiver“ | Erster TestFlight-Upload |
 | Anfrage an Mail-Archiver | Drei kleine Erweiterungen der API erbitten, siehe unten | Etappe 2, damit eine Antwort vor Etappe 3 da ist |
 
-Gegen MailAttic spricht [EmailAttic](https://alternativeto.net/software/emailattic/about/), ein bestehendes Mail-Archiv-Programm. MailArchi liegt zu nah an [MailArchiva](https://sourceforge.net/p/openmailarchiva/). Zu Postfund fand eine kurze Suche nichts; App Store und Markenregister sind noch zu prüfen.
+Postfund hat der Nutzer abgelehnt. Gegen MailAttic spricht [EmailAttic](https://alternativeto.net/software/emailattic/about/), ein bestehendes Mail-Archiv-Programm. MailArchi liegt zu nah an [MailArchiva](https://sourceforge.net/p/openmailarchiva/). Jeder neue Name wird vorher im App Store und im Markenregister geprüft. Bis dahin steht in Entwürfen kein App-Name.
 
 ### Folgen von „externe Bilder immer laden“
 
