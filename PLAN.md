@@ -1,8 +1,8 @@
-# Plan: iOS-Client für Mail-Archiver
+# Plan: MailArchi, iOS-Client für Mail-Archiver
 
 Stand: 23. Dezember 2026
 
-**Status:** Gegen einen laufenden Mail-Archiver geprüft und überarbeitet, vom Nutzer noch nicht bestätigt. Code wird erst geschrieben, wenn dieser Plan bestätigt ist.
+**Status:** Gegen einen laufenden Mail-Archiver geprüft und überarbeitet, vom Nutzer noch nicht bestätigt. Name und Oberfläche stehen, der Überblick ist neu entworfen. Code wird erst geschrieben, wenn dieser Plan bestätigt ist.
 
 ## Ziel
 
@@ -16,9 +16,10 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 
 | Thema | Entscheidung |
 | --- | --- |
+| Name | MailArchi, Untertitel „inoffizieller Client für Mail-Archiver“ |
 | Zielgruppe | App Store, TestFlight als Zwischenschritt |
 | Schwerpunkt | Alte Mails schnell finden, dazu im Archiv stöbern |
-| Anmutung | Nativ und hübsch, mit echten Vorteilen gegenüber der Weboberfläche; keine umgebaute PWA |
+| Anmutung | Nativ und hübsch, mit echten Vorteilen gegenüber der Weboberfläche; keine umgebaute PWA. Der Entwurf mit Briefmarken-Kürzeln und Petrol gefällt |
 | Schreibfunktionen | Keine in der App, dauerhaft über die Weboberfläche; kein Fork |
 | Zugriff unterwegs | Kein Thema der App: Sie bekommt eine Server-Adresse, das VPN regelt der Nutzer |
 | Quellcode | Öffentlich, MIT |
@@ -28,7 +29,8 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 | Server | Einer in der Oberfläche, Datenmodell für mehrere vorbereitet |
 | HTTP | Nur für lokale Adressen und mit Warnung, sonst HTTPS |
 | Offline | Zuletzt geöffnete Mails |
-| Startbildschirm | Suchfeld mit den neuesten Mails, Ordner in einem zweiten Tab |
+| Startbildschirm | Neueste Mails, Suchfeld unten über der Tab-Leiste; weitere Tabs für Ordner und Überblick |
+| Überblick | Zahlen und Verlauf des Archivs wie im Dashboard der Weboberfläche, soweit die API sie hergibt |
 | Eingebettete Bilder | Automatisch bis etwa 5 MB, darüber auf Knopfdruck |
 | Externe Bilder | Werden immer geladen |
 | Sperre | Face ID ab Werk an, abschaltbar |
@@ -39,7 +41,8 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 ### Gesetzt, falls kein Widerspruch kommt
 
 - **Oberfläche:** SwiftUI mit den Bedienelementen des Systems. Nur der Inhalt von HTML-Mails läuft über WebKit; Kopfzeile, Anhänge und reine Textmails sind nativ.
-- **Entwurf zuerst:** Die vier Hauptansichten werden als Bilder abgestimmt, bevor sie gebaut werden.
+- **Suchfeld:** Auf dem iPhone sitzt es auch beim Tippen und in der Trefferliste unten. Auf dem iPad steht es oben in der Seitenleiste.
+- **Entwurf zuerst:** Die Hauptansichten werden als Bilder abgestimmt, bevor sie gebaut werden.
 - **API-Key:** einfügen und Verbindung testen, QR-Code später. Der Key gehört einem eigenen Nutzer ohne Admin-Rechte.
 - **Suche:** startet erst nach Bestätigung, damit Limit und Zugriffsprotokoll des Servers geschont werden.
 - **Filter:** Chips für Konto, Ordner, Zeitraum und Richtung. `from:`, `to:`, `subject:` und `body:` funktionieren im Suchfeld.
@@ -53,10 +56,9 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 
 | Thema | Empfehlung | Muss feststehen bis |
 | --- | --- | --- |
-| Name der App | Noch kein Vorschlag angenommen; Untertitel „inoffizieller Client für Mail-Archiver“ | Erster TestFlight-Upload |
-| Anfrage an Mail-Archiver | Drei kleine Erweiterungen der API erbitten, siehe unten | Etappe 2, damit eine Antwort vor Etappe 3 da ist |
+| Anfrage an Mail-Archiver | Vier kleine Erweiterungen der API erbitten, siehe unten | Etappe 2, damit eine Antwort vor Etappe 3 da ist |
 
-Postfund hat der Nutzer abgelehnt. Gegen MailAttic spricht [EmailAttic](https://alternativeto.net/software/emailattic/about/), ein bestehendes Mail-Archiv-Programm. MailArchi liegt zu nah an [MailArchiva](https://sourceforge.net/p/openmailarchiva/). Jeder neue Name wird vorher im App Store und im Markenregister geprüft. Bis dahin steht in Entwürfen kein App-Name.
+Die Nähe des Namens zu Mail-Archiver ist gewollt, der Nutzer hat ihn geprüft. Ob er im App Store frei ist, zeigt erst die Reservierung in App Store Connect.
 
 ### Folgen von „externe Bilder immer laden“
 
@@ -86,6 +88,7 @@ Alle Aufrufe liegen unter `/api/v1`, Anmeldung mit `Authorization: Bearer ma_…
 | Verbindungstest, Konten | `GET /accounts` |
 | Ordner | `GET /accounts/{id}/folders` |
 | Suche | `GET /emails` |
+| Summen für den Überblick | `GET /stats` |
 | Mail | `GET /emails/{id}` |
 | Anhang | `GET /emails/{id}/attachments/{attachmentId}` |
 | Eingebettete Bilder | `GET /emails/{id}/eml` |
@@ -127,15 +130,32 @@ Alle Aufrufe liegen unter `/api/v1`, Anmeldung mit `Authorization: Bearer ma_…
 - **HTML statt JSON:** Vor dem Server steht eine Anmeldeseite, zum Beispiel vom Reverse Proxy. Die App erkennt das und erklärt es.
 - **403 bei Downloads:** Der Server kann Anhänge und komplette Mails sperren. Dann erscheint ein Platzhalter mit Erklärung.
 
+### Überblick
+
+Einen Aufruf für das ganze Dashboard gibt es nicht. Die App setzt es zusammen, gemessen am laufenden Server:
+
+| Angabe | Woher |
+| --- | --- |
+| Mails, Anhänge, Zahl der Konten | `GET /stats`, bezogen auf die Postfächer des Nutzers |
+| Empfangen und gesendet | `GET /emails?direction=outgoing&pageSize=1`, Feld `totalItems`; der Rest ist empfangen |
+| Mails pro Monat | je Monat ein `GET /emails` mit `from`, `to` und `pageSize=1` |
+| Mails je Konto | je Konto ein `GET /emails` mit `accountId` und `pageSize=1` |
+| Name, Adresse und Stand je Konto | `GET /accounts` |
+
+- **Nicht verfügbar:** Häufigste Absender, Speicher je Konto und Warnungen zum Abgleich. Die Diagrammdaten der Weboberfläche (`/Home/ChartData`) verlangen deren Anmeldung, der Key reicht nicht. Die Größe der Datenbank sehen nur Admins.
+- **Jede Zählung steht als Suche im Zugriffsprotokoll.** Beim ersten Öffnen sind das mit zwei Konten 15 Einträge. Deshalb lädt die App den Überblick erst beim Öffnen des Tabs und merkt sich vergangene Monate einen Tag lang. Ziehen zum Aktualisieren lädt alles neu.
+- **Antippen:** Ein Monat zeigt seine Zahl, „Mails zeigen“ öffnet die Trefferliste mit diesem Zeitraum.
+
 ### Anfrage an Mail-Archiver
 
-Drei kleine Erweiterungen würden die App deutlich vereinfachen. Der Text dafür wird vorbereitet, gestellt wird die Anfrage vom Nutzer.
+Vier kleine Erweiterungen würden die App deutlich vereinfachen. Der Text dafür wird vorbereitet, gestellt wird die Anfrage vom Nutzer.
 
 | Wunsch | Nutzen |
 | --- | --- |
 | `contentId` in der Anhangsliste | Bilder einzeln laden, der MIME-Leser entfällt |
 | Anzeigename des Absenders in Liste und Mail | Trefferliste zeigt „Petra Mustermann“ statt der Adresse |
 | `from:` durchsucht auch den Anzeigenamen | Suche nach Personen funktioniert, auch per KI |
+| Diagrammdaten des Dashboards über die API | Häufigste Absender im Überblick, ein Aufruf statt vieler Zählungen |
 
 Die App wartet nicht darauf. Kommt `contentId` vor Etappe 3, wird der MIME-Leser nicht gebaut und Bilder erscheinen nur mit einem aktuellen Server.
 
@@ -150,6 +170,7 @@ Die App wartet nicht darauf. Kommt `contentId` vor Etappe 3, wird der MIME-Leser
 | Suche in Alltagssprache, komplett auf dem Gerät | 4 |
 | Zuletzt geöffnete Mails ohne Netz lesen | 5 |
 | Drei Spalten und Tastaturkürzel auf dem iPad | 5 |
+| Vom Balken im Überblick direkt zu den Mails des Monats | 5 |
 | Face ID statt Anmeldung, Inhalte im App-Umschalter verdeckt | 6 |
 
 ### Woran man es merkt
@@ -219,16 +240,16 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 
 | Nr. | Etappe | Fertig, wenn |
 | --- | --- | --- |
-| 0 | **Gerüst und Entwurf:** Workflows, Testdaten, Demo-API, Screenshots aus dem Simulator; Entwurf für Start, Trefferliste, Mail und Ordner | Ein Push liefert grüne Tests auf iOS 26 und 27 und Bilder der leeren App; der Nutzer hat den Entwurf freigegeben |
+| 0 | **Gerüst und Entwurf:** Workflows, Testdaten, Demo-API, Screenshots aus dem Simulator; Entwurf für Start, Trefferliste, Mail, Ordner und Überblick | Ein Push liefert grüne Tests auf iOS 26 und 27 und Bilder der leeren App; der Nutzer hat den Entwurf freigegeben |
 | 1 | **Verbindung:** Adresse und Key eingeben, testen, in der Keychain speichern; Meldungen für 401, 404, leere Kontenliste und HTML statt JSON | Die Kontenliste vom echten Server erscheint auf dem iPhone, und jeder Fehlerfall sagt, was zu tun ist |
 | 2 | **Suche und Ordner:** Trefferliste, Chips, Nachladen, letzte Suchen, Ordner-Tab, Meldung für 429 | Eine bekannte alte Mail wird über die Adresse des Absenders und den Zeitraum gefunden; alle Eingaben aus der Regeltabelle liefern das Erwartete; beim zweiten Start steht die Liste sofort da |
 | 3 | **Mail-Ansicht:** HTML, Bilder, Anhänge mit Vorschau, Teilen, „Im Web öffnen“, Platzhalter für 403 | Newsletter, reine Textmail, Mail mit Logo und Mail mit PDF werden richtig angezeigt, hell und dunkel |
 | 4 | **Suche in Alltagssprache** | 20 deutsche und 10 englische Beispielsätze ergeben auf dem iPhone 15 Pro die erwarteten Chips |
-| 5 | **iPad und Offline:** drei Spalten, Tastaturkürzel, gespeicherte Mails, „Zuletzt geöffnet“ | Eine geöffnete Mail ist im Flugmodus zu finden und lesbar; eine ausgeschaltete API löscht nichts |
+| 5 | **iPad, Offline und Überblick:** drei Spalten, Tastaturkürzel, gespeicherte Mails, „Zuletzt geöffnet“, Überblick mit Verlauf und Konten | Eine geöffnete Mail ist im Flugmodus zu finden und lesbar; eine ausgeschaltete API löscht nichts; die Zahlen im Überblick stimmen mit der Weboberfläche überein |
 | 6 | **Schutz:** Face ID, verdeckter App-Umschalter | Ohne Entsperren ist kein Mail-Inhalt zu sehen, auch nicht im App-Umschalter |
 | 7 | **Veröffentlichung:** App-Icon, Datenschutztext, Store-Texte, Screenshots samt iPhone Duo, Demo-Modus, Review | Die App ist im App Store |
 
-TestFlight läuft ab Etappe 1 mit. Dafür müssen Name und Bundle-ID stehen.
+TestFlight läuft ab Etappe 1 mit. Dafür müssen der Name reserviert und die Bundle-ID angelegt sein.
 
 Für Etappe 4 bekommt die TestFlight-Version eine Testseite, die alle Beispielsätze nacheinander ausführt und das Ergebnis zum Teilen anbietet. Sonst wären bei jeder Änderung 30 Sätze von Hand zu tippen.
 
@@ -238,6 +259,7 @@ Für Etappe 4 bekommt die TestFlight-Version eine Testseite, die alle Beispiels�
 - **HTML-Mails sind der heikelste Teil:** Alte Newsletter haben feste Breiten und eigene Farben. Etappe 3 testet deshalb mit einer Sammlung erfundener Mails in typischen Bauarten.
 - **KI nicht in der CI prüfbar:** Tests decken nur die Umwandlung in Chips ab. Die Beispielsätze laufen auf dem echten Gerät. Hält die Qualität nicht, kommt die Funktion erst in Version 1.1.
 - **Suche nach Personen bleibt schwach**, solange die API keine Namen kennt. Das betrifft normale und KI-Suche gleichermaßen.
+- **Überblick bei großen Archiven:** Gemessen ist nur mit wenigen Mails. Dauert das Zählen auf dem echten Server zu lange, zeigt die App sechs statt zwölf Monate.
 - **Lokales HTTP:** Für IP-Adressen und `.local` gibt es eine Ausnahme (`NSAllowsLocalNetworking`). Namen wie `nas.fritz.box` blockiert iOS vermutlich trotzdem. Das wird in Etappe 1 auf dem Gerät geprüft; bleibt es dabei, nennt die App die IP-Adresse oder HTTPS als Ausweg.
 - **API ändert sich:** Unbekannte Felder werden ignoriert. Die gespeicherten Testdaten zeigen, von welchem Stand die App ausgeht, und lassen sich mit einer neuen Server-Version neu erzeugen.
 
@@ -248,8 +270,9 @@ Für Etappe 4 bekommt die TestFlight-Version eine Testseite, die alle Beispiels�
 - [ ] Nutzer: diesem Nutzer die Postfächer zuweisen, sonst bleibt die Kontenliste leer
 - [ ] Nutzer: als dieser Nutzer anmelden und den Key erstellen
 - [ ] Nutzer: `/api/v1/accounts` mit dem Key über die eigene Domain aufrufen; es muss JSON mit den Konten kommen, keine Anmeldeseite und keine leere Liste
-- [ ] Nutzer: Name wählen und in App Store Connect reservieren (spätestens vor Etappe 1)
-- [ ] Agent: Entwurf der vier Hauptansichten vorlegen; Nutzer: freigeben (in Etappe 0)
+- [ ] Nutzer: Name MailArchi in App Store Connect reservieren (spätestens vor Etappe 1)
+- [x] Entwurf von Start, Trefferliste, Mail und Ordner: gefällt dem Nutzer
+- [ ] Nutzer: Entwurf des Überblicks freigeben
 - [ ] Agent: Text für die Anfrage an Mail-Archiver schreiben; Nutzer: Anfrage stellen (spätestens in Etappe 2)
 - [ ] Agent: Workflows aus recipe2mealie übernehmen; die Zertifikate hinterlegt der Nutzer selbst als Secrets
 
