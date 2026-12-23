@@ -25,7 +25,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 | Quellcode | Öffentlich, MIT |
 | Entwicklung | Ohne eigenen Mac, nur über GitHub Actions |
 | TestFlight | Upload auf Knopfdruck; jeder Push baut, testet und macht Screenshots |
-| iOS-Version | iOS und iPadOS 26 und 27 |
+| iOS-Version | iOS und iPadOS ab 27 |
 | Server | Einer in der Oberfläche, Datenmodell für mehrere vorbereitet |
 | HTTP | Nur für lokale Adressen und mit Warnung, sonst HTTPS |
 | Offline | Zuletzt geöffnete Mails |
@@ -76,7 +76,7 @@ Stand 23. Dezember 2026, Mail-Archiver bei Commit `852a78f`. Das Verhalten der A
 - **Kein bestehender iOS-Client** gefunden. In Diskussion 369 sind iOS-Apps nur ein Beispiel für die gewünschte API.
 - **iOS:** Aktuell ist 27.3. Ab April 2027 verlangt Apple für Uploads das iOS-27-SDK.
 - **iPhone Duo:** Ab April 2027 sind Screenshots dafür Pflicht, wenn die App mit dem SDK 27.1 oder neuer gebaut ist.
-- **Runner:** `xcode-27` ist bei GitHub regulär verfügbar und in öffentlichen Repos kostenlos. Das Image enthält nur Simulatoren für iOS 27, auch das iPhone Duo. Simulatoren für iOS 26 gibt es auf `macos-26`.
+- **Runner:** `xcode-27` ist bei GitHub regulär verfügbar und in öffentlichen Repos kostenlos. Das Image enthält Simulatoren für iOS 27, auch für das iPhone Duo.
 - **KI-Modell:** Apples Foundation Models gibt es ab iOS 26, aber nur auf Geräten mit aktivierter Apple Intelligence. Deutsch wird unterstützt.
 - **Vorlage im eigenen Repo:** recipe2mealie hat bereits CI, TestFlight-Upload mit eigenen Zertifikaten, Demo-API und Anbindung an das lokale KI-Modell. Das wird übernommen. Automatische Screenshots und Tests auf zwei iOS-Versionen gibt es dort nicht, die sind neu.
 - **Repo:** `RainerZufall00/MailArchi` ist angelegt und öffentlich.
@@ -236,7 +236,7 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 
 ## CI und Testdaten
 
-- **Zwei iOS-Versionen:** `xcode-27` baut, testet auf iOS 27 und macht Screenshots von iPhone und iPad, das iPhone Duo folgt in Etappe 7. `macos-26` baut mit Xcode 26 und testet auf iOS 26. Die Tests des Pakets laufen auf Linux und im iOS-27-Job. Mehr Macs belegt ein Push nicht, denn sie sind bei GitHub zeitweise knapp. Funktionen, die es erst in iOS 27 gibt, nutzt Version 1 deshalb nicht.
+- **Ein Mac pro Push:** `xcode-27` baut die App, testet sie auf iOS 27 und macht Screenshots von iPhone und iPad, das iPhone Duo folgt in Etappe 7. Macs sind bei GitHub zeitweise knapp, deshalb gibt es nur diesen einen Job dafür. Die Tests des Pakets laufen dort und vorab auf Linux.
 - **Testdaten:** Das Repo ist öffentlich, echte Mails dürfen nicht hinein. Ein lokaler Mail-Archiver bekommt über `--import-mbox` erfundene Mails, seine Antworten werden als Testdaten gespeichert. Beispiele aus der Anleitung reichen nicht, weil dort die Zeiten falsch stehen. Wie das geht, steht in [tools/fixtures](tools/fixtures/README.md).
 - **Lizenz:** Mail-Archiver steht unter GPL-3, die App unter MIT. Aus dem Server wird kein Code übernommen.
 
@@ -246,7 +246,7 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 
 | Nr. | Etappe | Fertig, wenn |
 | --- | --- | --- |
-| 0 | **Gerüst und Entwurf:** Workflows, Testdaten, Demo-API, Screenshots aus dem Simulator; Entwurf für Start, Trefferliste, Mail, Ordner und Überblick | Ein Push liefert grüne Tests auf iOS 26 und 27 und Bilder der leeren App; der Nutzer hat den Entwurf freigegeben |
+| 0 | **Gerüst und Entwurf:** Workflows, Testdaten, Demo-API, Screenshots aus dem Simulator; Entwurf für Start, Trefferliste, Mail, Ordner und Überblick | Ein Push liefert grüne Tests und Bilder der leeren App; der Nutzer hat den Entwurf freigegeben |
 | 1 | **Verbindung:** Adresse und Key eingeben, testen, in der Keychain speichern; Meldungen für 401, 404, leere Kontenliste und HTML statt JSON | Die Kontenliste vom echten Server erscheint auf dem iPhone, und jeder Fehlerfall sagt, was zu tun ist |
 | 2 | **Suche und Ordner:** Trefferliste, Chips, Nachladen, letzte Suchen, Ordner-Tab, Meldung für 429 | Eine bekannte alte Mail wird über die Adresse des Absenders und den Zeitraum gefunden; alle Eingaben aus der Regeltabelle liefern das Erwartete; beim zweiten Start steht die Liste sofort da |
 | 3 | **Mail-Ansicht:** HTML, Bilder, Anhänge mit Vorschau, Teilen, „Im Web öffnen“, Platzhalter für 403 | Newsletter, reine Textmail, Mail mit Logo und Mail mit PDF werden richtig angezeigt, hell und dunkel |
@@ -303,5 +303,4 @@ Schreibfunktionen, Push, Threads, Widgets, Spotlight, Kurzbefehle, mehrere Serve
 - [iOS-Versionen im Überblick](https://www.macworld.com/article/1659017/ios-versions-list.html)
 - [GitHub: Xcode-27-Runner](https://github.blog/changelog/2026-10-16-xcode-27-runner-image-generally-available/)
 - [GitHub: Inhalt des Images `xcode-27`](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md)
-- [GitHub: Inhalt des Images `macos-26`](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)
 - [GitHub: Abrechnung von Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)

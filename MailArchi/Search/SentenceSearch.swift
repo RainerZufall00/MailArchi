@@ -54,11 +54,7 @@ nonisolated enum SentenceSearch {
         if isFaked { return Parts(sender: "Hellstrom", keywords: ["Rechnung"]) }
         #endif
         // Always the same answer for the same sentence.
-        #if compiler(>=6.4)
         let options = GenerationOptions(samplingMode: .greedy)
-        #else
-        let options = GenerationOptions(sampling: .greedy)
-        #endif
         let session = LanguageModelSession(instructions: instructions)
         return try await session.respond(to: text, generating: Parts.self, options: options).content
     }

@@ -20,10 +20,9 @@ The package has no dependency on Apple's frameworks beyond Foundation, so its te
 
     swift test --package-path Packages/MailArchiKit
 
-The app is built and walked through on iOS 26 and 27 by CI on every push. The pictures are attached to the run as
-`screenshots-ios-…`. On a Mac:
+CI builds the app and walks through it on every push. The pictures are attached to the run as `screenshots`. On a Mac:
 
-    ci_scripts/ui_tests.sh 27
+    ci_scripts/ui_tests.sh
 
 To check the rules against a real Mail-Archiver, see [tools/fixtures/README.md](tools/fixtures/README.md).
 

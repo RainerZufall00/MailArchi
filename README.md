@@ -16,7 +16,7 @@ app only reads.
 - **Overview:** the archive in numbers, month by month.
 - **Face ID** protects the app, and the app switcher shows no content.
 
-German and English, iOS and iPadOS 26 or newer.
+German and English, iOS and iPadOS 27 or newer.
 
 ## What you need
 
@@ -32,7 +32,7 @@ No server at hand? "Try it with sample mails" on the first screen opens a demo a
 
 ## Building
 
-Open `MailArchi.xcodeproj` in Xcode 26 or newer and run it in a simulator. For a real device, copy
+Open `MailArchi.xcodeproj` in Xcode 27.2 or newer and run it in a simulator. For a real device, copy
 `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and enter your team ID.
 
 How the code is organised and tested is explained in [CONTRIBUTING.md](CONTRIBUTING.md).

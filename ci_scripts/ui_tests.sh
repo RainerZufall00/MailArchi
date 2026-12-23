@@ -1,24 +1,19 @@
 #!/bin/bash
 # Builds the app, walks through its demo on an iPhone and an iPad simulator, and saves the pictures to
 # build/screenshots. Also checks that every text of the app has a translation.
-#
-#   ci_scripts/ui_tests.sh 27      with the newest iOS 27 simulators
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-IOS="$1"
 rm -rf build
 mkdir -p build/screenshots
 
-# $1: "iPhone" or "iPad". Prints the ID of the first matching simulator with the wanted iOS version.
+# $1: name of a device. Prints the ID of its simulator with the newest iOS. Not every runtime has every device.
 simulator() {
   xcrun simctl list devices available --json | python3 -c '
-import json, sys
-kind, version = sys.argv[1:]
+import json, re, sys
 devices = json.load(sys.stdin)["devices"]
-runtimes = [r for r in devices if r.split(".")[-1].startswith(f"iOS-{version}-")]
-newest = max(runtimes, key=lambda r: [int(n) for n in r.split("iOS-")[1].split("-")])
-print(next(d["udid"] for d in devices[newest] if d["name"].startswith(kind)))' "$1" "$IOS"
+runtimes = sorted((r for r in devices if "iOS-" in r), key=lambda r: [int(n) for n in re.findall(r"\d+", r)], reverse=True)
+print(next(d["udid"] for r in runtimes for d in devices[r] if d["name"] == sys.argv[1]))' "$1"
 }
 
 XCODEBUILD=(xcodebuild -project MailArchi.xcodeproj -scheme MailArchi -derivedDataPath build/derived
@@ -34,8 +29,8 @@ python3 ci_scripts/check_translations.py build/derived
 
 echo "==> Test"
 DESTINATIONS=()
-for KIND in iPhone iPad; do
-  DESTINATIONS+=(-destination "platform=iOS Simulator,id=$(simulator "$KIND")")
+for DEVICE in "iPhone 18 Pro" "iPad Pro 11-inch (M5)"; do
+  DESTINATIONS+=(-destination "platform=iOS Simulator,id=$(simulator "$DEVICE")")
 done
 STATUS=0
 "${XCODEBUILD[@]}" test-without-building -resultBundlePath build/result.xcresult "${DESTINATIONS[@]}" || STATUS=$?
