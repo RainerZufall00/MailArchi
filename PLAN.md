@@ -1,0 +1,235 @@
+# Plan: iOS-Client für Mail-Archiver
+
+Stand: 23. Dezember 2026
+
+**Status:** Gegen einen laufenden Mail-Archiver geprüft und überarbeitet, vom Nutzer noch nicht bestätigt. Code wird erst geschrieben, wenn dieser Plan bestätigt ist.
+
+## Ziel
+
+Eine kostenlose, quelloffene App für iPhone und iPad, mit der man eine alte Mail aus [Mail-Archiver](https://github.com/s1t5/mail-archiver) unterwegs schnell findet und im Archiv stöbert. Sie liest nur. Gelöscht und wiederhergestellt wird in der Weboberfläche.
+
+## Entscheidungen
+
+### Vom Nutzer entschieden
+
+| Thema | Entscheidung |
+| --- | --- |
+| Zielgruppe | App Store, TestFlight als Zwischenschritt |
+| Schwerpunkt | Alte Mails schnell finden, dazu im Archiv stöbern |
+| Schreibfunktionen | Keine in der App, dauerhaft über die Weboberfläche; kein Fork |
+| Zugriff unterwegs | Kein Thema der App: Sie bekommt eine Server-Adresse, das VPN regelt der Nutzer |
+| Quellcode | Öffentlich, MIT |
+| Entwicklung | Ohne eigenen Mac, nur über GitHub Actions |
+| TestFlight | Upload auf Knopfdruck; jeder Push baut, testet und macht Screenshots |
+| iOS-Version | iOS und iPadOS 26 und 27 |
+| Server | Einer in der Oberfläche, Datenmodell für mehrere vorbereitet |
+| HTTP | Nur für lokale Adressen und mit Warnung, sonst HTTPS |
+| Offline | Zuletzt geöffnete Mails |
+| Startbildschirm | Suchfeld mit den neuesten Mails, Ordner in einem zweiten Tab |
+| Eingebettete Bilder | Automatisch bis etwa 5 MB, darüber auf Knopfdruck |
+| Externe Bilder | Werden immer geladen |
+| Sperre | Face ID ab Werk an, abschaltbar |
+| iPad | Drei Spalten: Ordner, Liste, Mail |
+| iOS-Extras | Nur Teilen und „In Dateien sichern“ |
+| KI | Suche in Alltagssprache ab Version 1, komplett auf dem Gerät |
+
+### Gesetzt, falls kein Widerspruch kommt
+
+- **Oberfläche:** SwiftUI, nur die HTML-Ansicht läuft über WebKit.
+- **API-Key:** einfügen und Verbindung testen, QR-Code später. Der Key gehört einem eigenen Nutzer ohne Admin-Rechte.
+- **Suche:** startet erst nach Bestätigung, damit Limit und Zugriffsprotokoll des Servers geschont werden.
+- **Filter:** Chips für Konto, Ordner, Zeitraum und Richtung. `from:`, `to:`, `subject:` und `body:` funktionieren im Suchfeld.
+- **5-MB-Grenze:** gilt für die ganze Mail samt Anhängen, weil der Server eingebettete Bilder nur zusammen mit ihnen liefert.
+- **Sperre ohne Face ID:** Dann gilt der Gerätecode. Hat das Gerät keinen Code, bleibt die Sperre aus.
+- **iPhone Duo:** kein eigenes Layout. Aufgeklappt greifen die Spalten vom iPad, zugeklappt die iPhone-Ansicht.
+- **Sprachen:** Deutsch und Englisch.
+- **Apple-Review:** Demo-Modus mit erfundenen Mails, kein Server nötig.
+
+### Noch offen
+
+| Thema | Empfehlung | Muss feststehen bis |
+| --- | --- | --- |
+| Name der App | **Postfund**; Untertitel „inoffizieller Client für Mail-Archiver“ | Erster TestFlight-Upload |
+| Anfrage an Mail-Archiver | Drei kleine Erweiterungen der API erbitten, siehe unten | Etappe 2, damit eine Antwort vor Etappe 3 da ist |
+
+Gegen MailAttic spricht [EmailAttic](https://alternativeto.net/software/emailattic/about/), ein bestehendes Mail-Archiv-Programm. MailArchi liegt zu nah an [MailArchiva](https://sourceforge.net/p/openmailarchiva/). Zu Postfund fand eine kurze Suche nichts; App Store und Markenregister sind noch zu prüfen.
+
+### Folgen von „externe Bilder immer laden“
+
+- Archiviert ist nur der Link zum Bild. Beim Öffnen einer Mail sieht der Server des Absenders Zeitpunkt und IP-Adresse. Der Nutzer hat das in Kenntnis dieser Folge so entschieden.
+- Alte Mails verlinken Bilder oft über `http://`. Dafür bekommt nur die Mail-Ansicht eine Ausnahme (`NSAllowsArbitraryLoadsInWebContent`). Verbindungen zum Mail-Archiver bleiben bei HTTPS, außer lokal.
+- Offline fehlen externe Bilder, eingebettete sind da.
+- Der Datenschutztext der App nennt das Verhalten.
+
+## Geprüfte Fakten
+
+Stand 23. Dezember 2026, Mail-Archiver bei Commit `852a78f`. Das Verhalten der API ist an einem laufenden Server mit erfundenen Mails gemessen, nicht nur aus der Anleitung übernommen.
+
+- **Kein bestehender iOS-Client** gefunden. In Diskussion 369 sind iOS-Apps nur ein Beispiel für die gewünschte API.
+- **iOS:** Aktuell ist 27.3. Ab April 2027 verlangt Apple für Uploads das iOS-27-SDK.
+- **iPhone Duo:** Ab April 2027 sind Screenshots dafür Pflicht, wenn die App mit dem SDK 27.1 oder neuer gebaut ist.
+- **Runner:** `xcode-27` ist bei GitHub regulär verfügbar und in öffentlichen Repos kostenlos. Das Image enthält nur Simulatoren für iOS 27, auch das iPhone Duo. Simulatoren für iOS 26 gibt es auf `macos-26`.
+- **KI-Modell:** Apples Foundation Models gibt es ab iOS 26, aber nur auf Geräten mit aktivierter Apple Intelligence. Deutsch wird unterstützt.
+- **Vorlage im eigenen Repo:** recipe2mealie hat bereits CI, TestFlight-Upload mit eigenen Zertifikaten, Demo-API und Anbindung an das lokale KI-Modell. Das wird übernommen. Automatische Screenshots und Tests auf zwei iOS-Versionen gibt es dort nicht, die sind neu.
+- **Repo:** `RainerZufall00/MailArchi` ist angelegt und öffentlich.
+
+## Die API und ihre Fallen
+
+Alle Aufrufe liegen unter `/api/v1`, Anmeldung mit `Authorization: Bearer ma_…`.
+
+| Zweck | Aufruf |
+| --- | --- |
+| Verbindungstest, Konten | `GET /accounts` |
+| Ordner | `GET /accounts/{id}/folders` |
+| Suche | `GET /emails` |
+| Mail | `GET /emails/{id}` |
+| Anhang | `GET /emails/{id}/attachments/{attachmentId}` |
+| Eingebettete Bilder | `GET /emails/{id}/eml` |
+| Mail als Datei | `GET /emails/{id}/raw`, wenn `hasRawMessage` wahr ist, sonst `/eml` |
+
+### Suche
+
+- **`from` und `to` sind Datumsfilter**, keine Adressen. Absender und Empfänger stehen als `from:` und `to:` im Parameter `q`. Beide Daten sind einschließlich.
+- **Alle Wörter müssen vorkommen**, auch „von“ und „der“. Ein ganzer Satz findet deshalb fast nichts. Genau das löst die Suche in Alltagssprache.
+- **Wörter gelten als Wortanfang:** „Rechnung“ findet auch „Rechnungen“, umgekehrt nicht.
+- **Sonderzeichen im Wort zerstören die Suche.** Der Server liest `AW:Rechnung` als unbekanntes Feld und liefert alle Mails. Aus `R&D` macht er `RD` und findet nichts. Anführungszeichen helfen nicht. Deshalb gelten beim Bauen der Anfrage diese Regeln:
+
+| Eingabe | Die App sendet | Regel |
+| --- | --- | --- |
+| `AW:Rechnung`, `R&D`, `Foo(Bar)` | `AW Rechnung`, `R D`, `Foo Bar` | `& \| ! ( ) : *` im Wort werden zu Leerzeichen |
+| `"Termin 10:30"` | `Termin 10 30` | Steckt so ein Zeichen in einem Wort, fallen die Anführungszeichen weg |
+| `subject:AW:Rechnung` | `subject:"AW:Rechnung"` | Werte der vier Felder stehen immer in Anführungszeichen und bleiben unverändert |
+| `https://example.org` | `example.org` | Das `https://` entfällt |
+
+- **Absendernamen fehlen.** Die API liefert und durchsucht nur Adressen: `from:Mustermann` findet „Petra Mustermann“ mit der Adresse `pm77@example.org` nicht. „Telekom“ klappt nur, weil es in der Adresse steht. Die Trefferliste zeigt deshalb Adressen. Bei null Treffern bietet die App an, den Namen als normales Wort zu suchen, denn oft steht er in der Grußformel.
+- **Kein Filter für Anhänge.** Version 1 zeigt eine Büroklammer, filtert aber nicht danach. Sie erscheint auch bei Mails, die nur ein eingebettetes Logo enthalten.
+- **Limits:** 120 Anfragen pro Minute, höchstens 100 Treffer pro Seite. Die App lädt 50 pro Seite. Bei 429 sagt `Retry-After`, wie lange zu warten ist; die Antwort ist reiner Text, kein JSON.
+
+### Zeiten
+
+- **`sentDate` kommt ohne Zeitzone**, etwa `2025-07-01T00:30:00`. Es ist die Ortszeit des Servers (`TimeZone__DisplayTimeZoneId`), nicht UTC, wie die Anleitung sagt. Die App zeigt den Wert unverändert an und rechnet nichts um. Der ISO-8601-Leser von Swift lehnt das Format ab, es braucht einen eigenen.
+- **`receivedDate` ist der Zeitpunkt der Archivierung**, nicht des Empfangs. Die App nutzt nur `sentDate`.
+- **`lastSync` ist UTC**, ebenfalls ohne Kennzeichnung. Der 1. Januar 1970 heißt „noch nie“.
+
+### Bilder, Anhänge und Fehler
+
+- **Eingebettete Bilder:** Der Anhangsliste fehlt die Content-ID, die Zuordnung steht nur in der `.eml`. Diese enthält immer alle Anhänge: Zwei winzige Bilder neben einem PDF von 3 MB ergaben 4,1 MB.
+  - Geladen wird nur, wenn im HTML `cid:` vorkommt.
+  - Die Größe schätzt die App vorab: Summe der Anhänge mal 1,37.
+  - Dafür dient immer `/eml`, nicht `/raw`. Der Server baut sie stets gleich auf, der MIME-Leser bleibt dadurch klein.
+  - Jeder Abruf erzeugt einen Eintrag „Download“ im Protokoll.
+- **404 ist mehrdeutig:** API ausgeschaltet, Mail gelöscht oder kein Zugriff. Bei jedem 404 fragt die App `/accounts` ab. Kommt dort 200, ist nur die Mail weg. Kommt auch dort 404, weist die App auf `Api__Enabled=true` hin.
+- **Leere Kontenliste:** Der Verbindungstest meldet Erfolg, aber dem Nutzer ist kein Postfach zugewiesen. Die App sagt das ausdrücklich.
+- **HTML statt JSON:** Vor dem Server steht eine Anmeldeseite, zum Beispiel vom Reverse Proxy. Die App erkennt das und erklärt es.
+- **403 bei Downloads:** Der Server kann Anhänge und komplette Mails sperren. Dann erscheint ein Platzhalter mit Erklärung.
+
+### Anfrage an Mail-Archiver
+
+Drei kleine Erweiterungen würden die App deutlich vereinfachen. Der Text dafür wird vorbereitet, gestellt wird die Anfrage vom Nutzer.
+
+| Wunsch | Nutzen |
+| --- | --- |
+| `contentId` in der Anhangsliste | Bilder einzeln laden, der MIME-Leser entfällt |
+| Anzeigename des Absenders in Liste und Mail | Trefferliste zeigt „Petra Mustermann“ statt der Adresse |
+| `from:` durchsucht auch den Anzeigenamen | Suche nach Personen funktioniert, auch per KI |
+
+Die App wartet nicht darauf. Kommt `contentId` vor Etappe 3, wird der MIME-Leser nicht gebaut und Bilder erscheinen nur mit einem aktuellen Server.
+
+## Aufbau der App
+
+Ein Xcode-Projekt nach dem Muster von recipe2mealie: eine dünne App und ein Swift-Paket mit der Logik, das für sich getestet wird.
+
+| Baustein | Aufgabe |
+| --- | --- |
+| API-Client | Aufrufe, Zeiten, Fehler, Limits; dazu eine Demo-Variante mit denselben Schnittstellen |
+| Suchanfrage | Wandelt Text, Chips und KI-Ergebnis nach den Regeln oben in genau eine Server-Anfrage um |
+| KI-Suche | Macht aus einem Satz Absender, Stichwörter und Zeitraum |
+| MIME-Leser | Holt eingebettete Bilder aus der `.eml`; entfällt, falls die API `contentId` liefert |
+| Speicher | Key in der Keychain, zuletzt geöffnete Mails verschlüsselt als Dateien |
+| Mail-Ansicht | WebKit ohne JavaScript, externe Bilder werden geladen, Links öffnen in Safari |
+
+### Suche in Alltagssprache
+
+1. Der Nutzer tippt „Rechnung von der Telekom letzten Sommer“ und wählt „Als Satz verstehen“.
+2. Das Modell liefert Felder: Stichwort „Rechnung“, Absender „Telekom“, Zeitraum „letzter Sommer“. Stichwörter kommen in der Grundform, weil „Rechnungen“ keine einzelne „Rechnung“ findet.
+3. Die Datumsgrenzen berechnet Swift-Code, nicht das Modell.
+4. Das Ergebnis erscheint als Chips. Jeder Chip lässt sich ändern oder entfernen.
+5. Findet der Absender-Chip nichts, bietet die App die Suche als normales Wort an.
+
+Ohne Apple Intelligence fehlt nur dieser Knopf, die normale Suche bleibt gleich. Mail-Inhalte bekommt das Modell nie zu sehen, nur den Suchsatz.
+
+### Offline-Speicher
+
+- Gespeichert werden Text, HTML und eingebettete Bilder der zuletzt geöffneten Mails, Anhänge nur, wenn sie geöffnet wurden.
+- Ist der Server nicht erreichbar, zeigt der Startbildschirm statt der neuesten Mails die Liste „Zuletzt geöffnet“.
+- Grenze: 200 Mails oder 250 MB, die ältesten fallen heraus.
+- Vom iCloud-Backup ausgenommen, in den Einstellungen löschbar, beim Abmelden automatisch gelöscht.
+- Eine gespeicherte Mail verschwindet nur, wenn der Server für sie 404 meldet **und** `/accounts` gleichzeitig 200 liefert. Sonst würde eine ausgeschaltete API den Speicher leeren.
+
+### Verwalten über die Weboberfläche
+
+Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safari. Nach der Anmeldung landet der Nutzer wieder bei der Mail und kann sie wiederherstellen. Löschen dürfen nur Admins und Self-Manager, also nicht der Nutzer, dem der API-Key gehört.
+
+## CI und Testdaten
+
+- **Zwei Jobs:** `xcode-27` baut, testet auf iOS 27 und macht Screenshots von iPhone, iPhone Duo und iPad. `macos-26` baut mit Xcode 26 und testet auf iOS 26. Funktionen, die es erst in iOS 27 gibt, nutzt Version 1 deshalb nicht.
+- **Testdaten:** Das Repo ist öffentlich, echte Mails dürfen nicht hinein. Ein lokaler Mail-Archiver bekommt über `--import-mbox` erfundene Mails, seine Antworten werden als Testdaten gespeichert. Beispiele aus der Anleitung reichen nicht, weil dort die Zeiten falsch stehen.
+- **Lizenz:** Mail-Archiver steht unter GPL-3, die App unter MIT. Aus dem Server wird kein Code übernommen.
+
+## Etappen
+
+| Nr. | Etappe | Fertig, wenn |
+| --- | --- | --- |
+| 0 | **Gerüst:** Workflows, Testdaten, Demo-API, Screenshots aus dem Simulator | Ein Push liefert grüne Tests auf iOS 26 und 27 und Bilder der leeren App |
+| 1 | **Verbindung:** Adresse und Key eingeben, testen, in der Keychain speichern; Meldungen für 401, 404, leere Kontenliste und HTML statt JSON | Die Kontenliste vom echten Server erscheint auf dem iPhone, und jeder Fehlerfall sagt, was zu tun ist |
+| 2 | **Suche und Ordner:** Trefferliste, Chips, Nachladen, Ordner-Tab, Meldung für 429 | Eine bekannte alte Mail wird über die Adresse des Absenders und den Zeitraum gefunden; alle Eingaben aus der Regeltabelle liefern das Erwartete |
+| 3 | **Mail-Ansicht:** HTML, Bilder, Anhänge mit Vorschau, Teilen, „Im Web öffnen“, Platzhalter für 403 | Newsletter, reine Textmail, Mail mit Logo und Mail mit PDF werden richtig angezeigt |
+| 4 | **Suche in Alltagssprache** | 20 deutsche und 10 englische Beispielsätze ergeben auf dem iPhone 15 Pro die erwarteten Chips |
+| 5 | **iPad und Offline:** drei Spalten, gespeicherte Mails, „Zuletzt geöffnet“ | Eine geöffnete Mail ist im Flugmodus zu finden und lesbar; eine ausgeschaltete API löscht nichts |
+| 6 | **Schutz:** Face ID, verdeckter App-Umschalter | Ohne Entsperren ist kein Mail-Inhalt zu sehen, auch nicht im App-Umschalter |
+| 7 | **Veröffentlichung:** Datenschutztext, Store-Texte, Screenshots samt iPhone Duo, Demo-Modus, Review | Die App ist im App Store |
+
+TestFlight läuft ab Etappe 1 mit. Dafür müssen Name und Bundle-ID stehen.
+
+Für Etappe 4 bekommt die TestFlight-Version eine Testseite, die alle Beispielsätze nacheinander ausführt und das Ergebnis zum Teilen anbietet. Sonst wären bei jeder Änderung 30 Sätze von Hand zu tippen.
+
+## Risiken
+
+- **Kein Simulator zum Anfassen:** Jede Korrektur braucht einen Build. Deshalb liegt möglichst viel Logik im getesteten Paket, und die Screenshots kommen automatisch.
+- **KI nicht in der CI prüfbar:** Tests decken nur die Umwandlung in Chips ab. Die Beispielsätze laufen auf dem echten Gerät. Hält die Qualität nicht, kommt die Funktion erst in Version 1.1.
+- **Suche nach Personen bleibt schwach**, solange die API keine Namen kennt. Das betrifft normale und KI-Suche gleichermaßen.
+- **Lokales HTTP:** Für IP-Adressen und `.local` gibt es eine Ausnahme (`NSAllowsLocalNetworking`). Namen wie `nas.fritz.box` blockiert iOS vermutlich trotzdem. Das wird in Etappe 1 auf dem Gerät geprüft; bleibt es dabei, nennt die App die IP-Adresse oder HTTPS als Ausweg.
+- **API ändert sich:** Unbekannte Felder werden ignoriert. Die gespeicherten Testdaten zeigen, von welchem Stand die App ausgeht, und lassen sich mit einer neuen Server-Version neu erzeugen.
+
+## Vor dem Bau zu erledigen
+
+- [ ] Nutzer: Plan bestätigen
+- [ ] Nutzer: `Api__Enabled=true` setzen und eigenen Nutzer ohne Admin-Rechte anlegen
+- [ ] Nutzer: diesem Nutzer die Postfächer zuweisen, sonst bleibt die Kontenliste leer
+- [ ] Nutzer: als dieser Nutzer anmelden und den Key erstellen
+- [ ] Nutzer: `/api/v1/accounts` mit dem Key über die eigene Domain aufrufen; es muss JSON mit den Konten kommen, keine Anmeldeseite und keine leere Liste
+- [ ] Nutzer: Name wählen und in App Store Connect reservieren (spätestens vor Etappe 1)
+- [ ] Agent: Text für die Anfrage an Mail-Archiver schreiben; Nutzer: Anfrage stellen (spätestens in Etappe 2)
+- [ ] Agent: Workflows aus recipe2mealie übernehmen; die Zertifikate hinterlegt der Nutzer selbst als Secrets
+
+Der Key gehört nicht in den Chat und nicht ins Repo.
+
+## Nicht in Version 1
+
+Schreibfunktionen, Push, Threads, Widgets, Spotlight, Kurzbefehle, mehrere Server in der Oberfläche, QR-Code, Filter nach Anhängen.
+
+## Quellen
+
+- [API-Anleitung von Mail-Archiver](https://github.com/s1t5/mail-archiver/blob/main/doc/API.md)
+- [Suchsyntax von Mail-Archiver](https://github.com/s1t5/mail-archiver/blob/main/doc/Search.md)
+- [Einstellungen von Mail-Archiver](https://github.com/s1t5/mail-archiver/blob/main/doc/Setup.md)
+- [Diskussion 369 zur API](https://github.com/s1t5/mail-archiver/discussions/369)
+- [recipe2mealie](https://github.com/RainerZufall00/recipe2mealie)
+- [Apple: Anforderungen ab April 2027](https://developer.apple.com/news?id=k1mtkt1k)
+- [Apple: Screenshot-Größen, auch iPhone Duo](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
+- [Apple: Foundation Models](https://developer.apple.com/documentation/foundationmodels.md)
+- [iOS-Versionen im Überblick](https://www.macworld.com/article/1659017/ios-versions-list.html)
+- [GitHub: Xcode-27-Runner](https://github.blog/changelog/2026-10-16-xcode-27-runner-image-generally-available/)
+- [GitHub: Inhalt des Images `xcode-27`](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md)
+- [GitHub: Inhalt des Images `macos-26`](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)
+- [GitHub: Abrechnung von Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
