@@ -93,7 +93,7 @@ enum TourPage: CaseIterable {
         switch self {
         case .welcome: [
             Point("eye", "Die App liest nur. Sie löscht und ändert nichts in deinem Archiv."),
-            Point("square.and.arrow.up.on.square", "Zum Löschen oder Wiederherstellen öffnest du eine Mail direkt in der Weboberfläche.")
+            Point("square.and.arrow.up.on.square", "Zum Löschen oder Wiederherstellen öffnest du die Mail direkt im Web.")
         ]
         case .search: [
             Point("line.3.horizontal.decrease", "Kombiniere Filter für Konto, Zeitraum, Ordner und Richtung."),

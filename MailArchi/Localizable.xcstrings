@@ -3225,18 +3225,18 @@
         }
       }
     },
-    "Zum Löschen oder Wiederherstellen öffnest du eine Mail direkt in der Weboberfläche." : {
+    "Zum Löschen oder Wiederherstellen öffnest du die Mail direkt im Web." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Löschen oder Wiederherstellen öffnest du eine Mail direkt in der Weboberfläche."
+            "value" : "Zum Löschen oder Wiederherstellen öffnest du die Mail direkt im Web."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To delete or restore a mail, open it in the web interface from here."
+            "value" : "To delete or restore a mail, open it on the web right from the app."
           }
         }
       }

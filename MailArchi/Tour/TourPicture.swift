@@ -16,8 +16,8 @@ struct TourPicture: View {
             case .safety: SafetyPicture()
             }
         }
-        .padding(18)
-        .frame(height: 250)
+        .padding(16)
+        .frame(height: 270)
         .frame(maxWidth: .infinity)
         .background(Color.accentSoft, in: .rect(cornerRadius: 32))
         // It is a picture: it doesn't grow with the type, and the text below says the same.
@@ -32,8 +32,8 @@ private struct WelcomePicture: View {
     @State private var isOpen = false
 
     private let stamps: [(address: String, offset: CGSize, angle: Double)] = [
-        ("petra@mailbox.example", CGSize(width: -112, height: -58), -14), ("hellstrom@example.org", CGSize(width: 108, height: -66), 11),
-        ("bahnreise@example.org", CGSize(width: -96, height: 62), 9), ("lindenschule@example.org", CGSize(width: 118, height: 48), -8)
+        ("petra@mailbox.example", CGSize(width: -112, height: -58), -14), ("post@hellstrom.example", CGSize(width: 108, height: -66), 11),
+        ("post@bahnreise.example", CGSize(width: -96, height: 62), 9), ("post@radhaus.example", CGSize(width: 118, height: 48), -8)
     ]
 
     var body: some View {
@@ -93,8 +93,9 @@ private struct SentencePicture: View {
     var body: some View {
         VStack(spacing: 14) {
             Text("„Rechnung von Hellstrom letzten Sommer“")
-                .font(.headline)
-                .multilineTextAlignment(.center)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .modifier(Paper())
             Image(systemName: "sparkles")
                 .font(.title2)
@@ -219,7 +220,7 @@ private struct PictureChip: View {
 private struct Paper: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .padding(14)
+            .padding(12)
             .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 18))
     }
 }

@@ -15,6 +15,7 @@ struct FilterBar: View {
     @Environment(Archive.self) private var archive
     @Binding var request: SearchRequest
     @State private var sheet: Sheet?
+    @State private var position = ScrollPosition(edge: .leading)
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -33,6 +34,9 @@ struct FilterBar: View {
             .padding(.vertical, 6)
         }
         .scrollIndicators(.hidden)
+        .scrollPosition($position)
+        // A new filter moves to the front, maybe out of sight.
+        .onChange(of: request) { withAnimation { position.scrollTo(edge: .leading) } }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .period: PeriodPicker(period: request.period) { period in change { $0.period = period } }

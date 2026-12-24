@@ -88,6 +88,8 @@ struct Card<Content: View>: View {
 private struct Tiles: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// Symbols differ in height, tiles shouldn't.
+    @ScaledMetric(relativeTo: .subheadline) private var symbolHeight = 18
     let overview: Overview
 
     var body: some View {
@@ -114,8 +116,10 @@ private struct Tiles: View {
 
     private func tile(_ title: LocalizedStringKey, symbol: String, value: String, @ViewBuilder detail: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Label { Text(title).foregroundStyle(.secondary) } icon: { Image(systemName: symbol).foregroundStyle(.tint) }
-                .font(.subheadline.weight(.semibold))
+            Label { Text(title).foregroundStyle(.secondary) } icon: {
+                Image(systemName: symbol).foregroundStyle(.tint).frame(height: symbolHeight)
+            }
+            .font(.subheadline.weight(.semibold))
             Text(verbatim: value)
                 .font(.title.bold())
             detail()

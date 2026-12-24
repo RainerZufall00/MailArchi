@@ -92,7 +92,10 @@ struct SearchFieldButton: View {
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.tint(.accentFill).interactive(), in: .capsule)
+        // Like the tab bar below, it must not cover the list.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityLabel("Alte Mails durchsuchen")
+        .accessibilityShowsLargeContentViewer()
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
     }

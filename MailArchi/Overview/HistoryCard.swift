@@ -25,6 +25,13 @@ struct HistoryCard: View {
             .pickerStyle(.segmented)
             .frame(maxWidth: 360)
             header
+            if let selected {
+                let bar = model.bar(for: selected)
+                HStack(spacing: 18) {
+                    legend("Empfangen", color: .chartIncoming, count: bar?.incoming)
+                    legend("Gesendet", color: .chartOutgoing, count: bar?.outgoing)
+                }
+            }
             chart
             pager
         }
@@ -44,12 +51,7 @@ struct HistoryCard: View {
                     if model.isCountingBars { ProgressView().controlSize(.small) }
                 }
                 if let selected {
-                    let bar = model.bar(for: selected)
                     Text(selected.label).font(.subheadline).foregroundStyle(.secondary)
-                    HStack(spacing: 14) {
-                        legend("Empfangen", color: .chartIncoming, count: bar?.incoming)
-                        legend("Gesendet", color: .chartOutgoing, count: bar?.outgoing)
-                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,29 +82,45 @@ struct HistoryCard: View {
 
     // MARK: Chart
 
+    /// Everything a bar shows. A chart only draws again when its data changes, not when a model it reads does.
+    private struct Bar: Identifiable {
+        let period: Period
+        let incoming: Int
+        let outgoing: Int
+        let isSelected: Bool
+        var id: Period { period }
+        var start: Date { period.start ?? .distantPast }
+        var opacity: Double { isSelected ? 1 : 0.5 }
+    }
+
+    private var bars: [Bar] {
+        model.periods.map { period in
+            let bar = model.bar(for: period)
+            return Bar(period: period, incoming: bar?.incoming ?? 0, outgoing: bar?.outgoing ?? 0, isSelected: period == selected)
+        }
+    }
+
     private var chart: some View {
         let isWide = horizontalSizeClass == .regular
         let unit = model.range.unit.component
         let format = Date.FormatStyle(timeZone: .gmt)
         let axisFormat = model.range.unit == .year ? format.year() : format.month(isWide ? .abbreviated : .narrow)
-        return Chart(model.periods, id: \.self) { period in
-            let bar = model.bar(for: period)
-            let start = period.start ?? .distantPast
-            BarMark(x: .value("Zeitraum", start, unit: unit, calendar: MailDate.calendar), y: .value("Mails", bar?.incoming ?? 0),
+        return Chart(bars) { bar in
+            BarMark(x: .value("Zeitraum", bar.start, unit: unit, calendar: MailDate.calendar), y: .value("Mails", bar.incoming),
                     width: .ratio(isWide ? 0.45 : 0.6))
                 .foregroundStyle(Color.chartIncoming)
-                .opacity(period == selected ? 1 : 0.5)
+                .opacity(bar.opacity)
                 .cornerRadius(3)
-                .accessibilityLabel(period.label)
-                .accessibilityValue(Text("\(bar?.incoming ?? 0) empfangen"))
+                .accessibilityLabel(bar.period.label)
+                .accessibilityValue(Text("\(bar.incoming) empfangen"))
             // Bars at the same place are stacked.
-            BarMark(x: .value("Zeitraum", start, unit: unit, calendar: MailDate.calendar), y: .value("Mails", bar?.outgoing ?? 0),
+            BarMark(x: .value("Zeitraum", bar.start, unit: unit, calendar: MailDate.calendar), y: .value("Mails", bar.outgoing),
                     width: .ratio(isWide ? 0.45 : 0.6))
                 .foregroundStyle(Color.chartOutgoing)
-                .opacity(period == selected ? 1 : 0.5)
+                .opacity(bar.opacity)
                 .cornerRadius(3)
-                .accessibilityLabel(period.label)
-                .accessibilityValue(Text("\(bar?.outgoing ?? 0) gesendet"))
+                .accessibilityLabel(bar.period.label)
+                .accessibilityValue(Text("\(bar.outgoing) gesendet"))
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: unit, calendar: MailDate.calendar)) { _ in

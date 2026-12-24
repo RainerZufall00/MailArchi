@@ -58,8 +58,8 @@ for result in glob.glob("build/results/*.xcresult"):
                 continue
             name = re.sub(r"_\d+_[0-9A-F-]{36}(?=\.)", "", file["suggestedHumanReadableName"])
             shutil.copy(f"{folder}/{file['exportedFileName']}", f"build/screenshots/{name}")
-            # Pictures always come in portrait, but the iPad lies on its side.
-            if name.startswith("ipad"):
+            # Pictures always come in portrait, but the iPad lies on its side, except where the name says otherwise.
+            if name.startswith("ipad") and "hochkant" not in name:
                 subprocess.run(["sips", "--rotate", "270", f"build/screenshots/{name}"], stdout=subprocess.DEVNULL, check=True)
 PYTHON
 exit $STATUS

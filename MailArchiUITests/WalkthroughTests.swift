@@ -82,6 +82,8 @@ final class WalkthroughTests: XCTestCase {
     func testOrder() throws {
         launch()
         XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20))
+        // On the iPhone, the last filter is beyond the edge of the screen.
+        if !isPad { app.buttons["Zeitraum"].swipeLeft() }
         app.buttons["Sortierung"].tap()
         app.buttons["Älteste zuerst"].tap()
         XCTAssert(element("Älteste zuerst entfernen").waitForExistence(timeout: 10))
