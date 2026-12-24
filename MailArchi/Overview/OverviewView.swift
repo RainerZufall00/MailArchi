@@ -129,7 +129,8 @@ private struct Tiles: View {
         .lineLimit(1)
         .minimumScaleFactor(0.6)
         .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // A long value shrinks, its tile shouldn't.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
         .accessibilityElement(children: .combine)
     }

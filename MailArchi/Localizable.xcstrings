@@ -569,6 +569,22 @@
         }
       }
     },
+    "Apples Sprachmodell läuft auf deinem Gerät. Es sieht nur den Satz, keine Mails." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Sprachmodell läuft auf deinem Gerät. Es sieht nur den Satz, keine Mails."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s language model runs on your device. It only sees the sentence, no mails."
+          }
+        }
+      }
+    },
     "Archiv" : {
       "localizations" : {
         "de" : {
@@ -933,22 +949,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leave the demo"
-          }
-        }
-      }
-    },
-    "Den Satz wertet das Sprachmodell von Apple auf deinem Gerät aus. Es bekommt keine Mails zu sehen." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den Satz wertet das Sprachmodell von Apple auf deinem Gerät aus. Es bekommt keine Mails zu sehen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple’s language model reads the sentence on your device. It never gets to see any mails."
           }
         }
       }

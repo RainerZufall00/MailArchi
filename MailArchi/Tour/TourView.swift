@@ -103,7 +103,7 @@ enum TourPage: CaseIterable {
         case .sentences: [
             Point("sparkles", "Schreib ins Suchfeld, was du suchst, und tippe auf „Als Satz verstehen“."),
             Point("slider.horizontal.3", "Daraus werden Filter, die du einzeln ändern oder entfernen kannst."),
-            Point("lock", "Den Satz wertet das Sprachmodell von Apple auf deinem Gerät aus. Es bekommt keine Mails zu sehen.")
+            Point("lock", "Apples Sprachmodell läuft auf deinem Gerät. Es sieht nur den Satz, keine Mails.")
         ]
         case .reading: [
             Point("paperclip", "Anhänge öffnen sich direkt in der App. E-Rechnungen erscheinen als lesbares PDF."),
