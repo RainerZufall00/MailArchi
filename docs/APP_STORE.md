@@ -1,0 +1,91 @@
+# App Store
+
+What App Store Connect asks for, ready to paste. Limits: name and subtitle 30 characters, keywords 100, promotional
+text 170.
+
+## Deutsch
+
+**Name:** MailArchi
+
+**Untertitel:** Client für Mail-Archiver
+
+**Werbetext:** Finde alte Mails aus deinem eigenen Mail-Archiver, auch unterwegs. Schnell, übersichtlich und ohne Umweg über den Browser.
+
+**Schlüsselwörter:** archiv,email,imap,selfhosted,homelab,suche,backup,postfach,offline,anhang,rechnung
+
+**Beschreibung:**
+
+MailArchi durchsucht dein eigenes Mail-Archiv auf iPhone und iPad. Du brauchst dafür einen Server mit der freien Software Mail-Archiver. Die App liest nur: Sie löscht und ändert nichts.
+
+FINDEN
+• Suche nach Wörtern, Absender, Zeitraum, Ordner und Konto. Jeder Filter lässt sich einzeln ändern oder entfernen.
+• Suche in Alltagssprache: Aus „Rechnung von den Stadtwerken letzten Sommer“ werden Absender, Stichwort und Zeitraum. Das erledigt dein Gerät selbst. Nötig ist Apple Intelligence.
+
+LESEN
+• Newsletter, einfache Mails und Anhänge in einer aufgeräumten Ansicht, hell und dunkel.
+• Die zuletzt geöffneten Mails bleiben ohne Internet lesbar.
+• Drei Spalten auf dem iPad.
+
+ÜBERBLICK
+• Dein Archiv in Zahlen: Mails pro Monat, empfangen, gesendet und je Konto.
+
+PRIVAT
+• Die App spricht nur mit deinem Server. Keine Werbung, keine Statistik, kein Benutzerkonto beim Entwickler.
+• Face ID, Touch ID oder der Gerätecode schützen dein Archiv.
+• Verlinkte Bilder in Mails kommen wie in anderen Mail-Apps vom Server des Absenders.
+
+Ohne Server kannst du die App mit erfundenen Beispielmails ausprobieren.
+
+MailArchi ist kostenlos und quelloffen. Die App ist ein inoffizieller Client und gehört nicht zum Projekt Mail-Archiver.
+
+## English
+
+**Name:** MailArchi
+
+**Subtitle:** Client for Mail-Archiver
+
+**Promotional text:** Find old mails from your own Mail-Archiver, wherever you are. Fast, tidy and without a detour through the browser.
+
+**Keywords:** archive,email,imap,selfhosted,homelab,search,backup,mailbox,offline,attachment,invoice
+
+**Description:**
+
+MailArchi searches your own mail archive on iPhone and iPad. It needs a server that runs the free software Mail-Archiver. The app only reads: it never deletes or changes anything.
+
+FIND
+• Search by words, sender, dates, folder and account. Every filter can be changed or removed on its own.
+• Search in plain language: “invoice from the power company last summer” becomes sender, keyword and dates. Your device does this by itself. It needs Apple Intelligence.
+
+READ
+• Newsletters, plain mails and attachments in a tidy view, light and dark.
+• The mails you opened last stay readable without a connection.
+• Three columns on the iPad.
+
+OVERVIEW
+• Your archive in numbers: mails per month, received, sent and by account.
+
+PRIVATE
+• The app only talks to your server. No ads, no analytics, no account with the developer.
+• Face ID, Touch ID or the passcode protect your archive.
+• As in other mail apps, linked images in mails come from the sender's server.
+
+Without a server, you can try the app with invented sample mails.
+
+MailArchi is free and open source. It is an unofficial client and not part of the Mail-Archiver project.
+
+## Both languages
+
+- **Category:** Productivity
+- **Support URL:** https://github.com/RainerZufall00/MailArchi/issues
+- **Privacy policy:** https://github.com/RainerZufall00/MailArchi/blob/main/docs/PRIVACY.md (needs a `main` branch)
+- **App privacy:** "Data Not Collected". The developer receives nothing. The app only contacts the user's own server and,
+  for images in mails, the servers these are linked from.
+- **Encryption:** only what iOS provides. `ITSAppUsesNonExemptEncryption` is already set to NO.
+
+## Notes for the review
+
+> MailArchi is a read-only client for Mail-Archiver, an open source mail archive that people run on their own server.
+> No account is needed for the review: on the first screen, tap "Try it with sample mails" ("Mit Beispielmails
+> ausprobieren"). All features work there with invented mails, except "Open on the web", which needs a server.
+> The sample mails are in German. Search in plain language needs a device with Apple Intelligence: type "Rechnung von
+> Hellstrom letztes Jahr" (invoice from Hellstrom last year) and tap "Understand as a sentence".

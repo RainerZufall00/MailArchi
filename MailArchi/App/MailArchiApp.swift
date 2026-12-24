@@ -20,6 +20,7 @@ struct MailArchiApp: App {
 
 struct RootView: View {
     @Environment(Session.self) private var session
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -30,6 +31,9 @@ struct RootView: View {
             } else {
                 ConnectView()
             }
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { session.restore() }
         }
         // The demo contains nothing worth protecting.
         .modifier(LockCover(isActive: session.archive.map { !$0.isDemo } ?? false))

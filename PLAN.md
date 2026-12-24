@@ -16,7 +16,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 
 | Thema | Entscheidung |
 | --- | --- |
-| Name | MailArchi, Untertitel „inoffizieller Client für Mail-Archiver“ |
+| Name | MailArchi, Untertitel „Client für Mail-Archiver“ (höchstens 30 Zeichen); „inoffiziell“ steht in der Beschreibung |
 | Zielgruppe | App Store, TestFlight als Zwischenschritt |
 | Schwerpunkt | Alte Mails schnell finden, dazu im Archiv stöbern |
 | Anmutung | Nativ und hübsch, mit echten Vorteilen gegenüber der Weboberfläche; keine umgebaute PWA. Der Entwurf mit Briefmarken-Kürzeln und Petrol gefällt |
@@ -242,7 +242,7 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 
 ## Etappen
 
-**Stand 23. Dezember 2026:** Etappe 0 ist fertig. Etappe 1 bis 6 sind geschrieben, und ein Test tippt sich auf iPhone und iPad durch alle Ansichten der Demo. Es fehlen die Prüfungen mit dem echten Server und auf dem Gerät: Verbindung, Satzsuche, Flugmodus und Face ID. Aus Etappe 7 gibt es App-Icon, Datenschutztext und Demo-Modus.
+**Stand 24. Dezember 2026:** Etappe 0 ist fertig. Etappe 1 bis 6 sind geschrieben, und ein Test tippt sich auf iPhone und iPad durch alle Ansichten der Demo. Es fehlen die Prüfungen mit dem echten Server und auf dem Gerät: Verbindung, Satzsuche, Flugmodus und Face ID. Aus Etappe 7 gibt es App-Icon, Datenschutztext, [Store-Texte](docs/APP_STORE.md) und Demo-Modus.
 
 | Nr. | Etappe | Fertig, wenn |
 | --- | --- | --- |

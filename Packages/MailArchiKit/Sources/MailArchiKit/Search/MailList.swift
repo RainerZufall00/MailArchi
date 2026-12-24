@@ -15,6 +15,8 @@ public final class MailList {
     public private(set) var mails: [MailSummary] = []
     public private(set) var total = 0
     public private(set) var phase = Phase.loading
+    /// Whether `phase` is about more mails at the end of the list, and not about the list as a whole.
+    public private(set) var isAtEnd = false
 
     private let api: any ArchiveAPI
     private let pageSize: Int
@@ -47,18 +49,23 @@ public final class MailList {
 
     /// Loads the first page again. Shown mails stay until the new ones are there.
     public func reload() async {
-        phase = .loading
         await load(page: 1)
     }
 
     /// Call it when a row appears. Loads the next page shortly before the end of the list is reached.
     public func loadMore(after mail: MailSummary) async {
         guard hasMore, mails.suffix(10).contains(where: { $0.id == mail.id }) else { return }
-        phase = .loading
+        await loadNextPage()
+    }
+
+    /// Also continues after a failure.
+    public func loadNextPage() async {
         await load(page: nextPage)
     }
 
     private func load(page: Int) async {
+        phase = .loading
+        isAtEnd = page > 1
         do {
             let answer = try await api.search(request, page: page, pageSize: pageSize)
             // Mails archived in the meantime move others to the next page, which would show them twice.

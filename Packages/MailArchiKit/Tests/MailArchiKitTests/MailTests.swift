@@ -63,6 +63,11 @@ struct MailTests {
         #expect(MailHTML.isDesigned(html) == isDesigned)
     }
 
+    @Test func isAsHighAsItsContent() {
+        let page = MailHTML.document(for: "<style>body { height: 100% !important; padding: 20px }</style>")
+        #expect(page.contains("html:root body { height: auto !important"))
+    }
+
     @Test func blocksEverythingButImages() {
         let page = MailHTML.document(for: "<p>Hallo</p>")
         #expect(page.contains("default-src 'none'; img-src http: https: data:"))

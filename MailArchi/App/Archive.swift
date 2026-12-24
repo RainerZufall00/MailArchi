@@ -20,6 +20,7 @@ final class Archive: Identifiable {
     private(set) var recentSearches: [SearchRequest] = []
     /// Mails that can be read without a connection, the one opened last first.
     private(set) var recentMails: [MailSummary] = []
+    private var lastRefresh: Date?
 
     var isDemo: Bool { address == nil }
 
@@ -53,7 +54,14 @@ final class Archive: Identifiable {
         await refresh()
     }
 
+    /// The app is back at the front. After a longer break the list is out of date, and so is its "today".
+    func refreshAfterBreak() async {
+        guard let lastRefresh, lastRefresh.timeIntervalSinceNow < -3600 || !Calendar.current.isDateInToday(lastRefresh) else { return }
+        await refresh()
+    }
+
     func refresh() async {
+        lastRefresh = .now
         recentMails = await store.recentMails()
         await newest.reload()
         guard newest.phase == .ready else { return }

@@ -62,10 +62,10 @@ struct ResultsView: View {
 
     @ViewBuilder
     private func content(of list: MailList) -> some View {
-        if case .failed(let error) = list.phase {
+        if case .failed(let error) = list.phase, !list.isAtEnd {
             ProblemRow(explanation: error.explanation) { await reload() }
         }
-        if isStart, list.phase == .failed(.unreachable), !archive.recentMails.isEmpty {
+        if isStart, list.phase == .failed(.unreachable), !list.isAtEnd, !archive.recentMails.isEmpty {
             Section("Zuletzt geöffnet") {
                 ForEach(archive.recentMails) { row(for: $0, in: list) }
             }
@@ -87,8 +87,12 @@ struct ResultsView: View {
                     section.title.text
                 }
             }
-            if list.phase == .loading, list.mails.count < list.total {
-                ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
+            if list.isAtEnd {
+                switch list.phase {
+                case .loading: ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
+                case .failed(let error): ProblemRow(explanation: error.explanation) { await list.loadNextPage() }
+                case .ready: EmptyView()
+                }
             }
         }
     }
@@ -188,7 +192,7 @@ struct MailRow: View {
     }
 }
 
-/// An error above a list that may still show older mails.
+/// An error above a list that may still show older mails, or at its end.
 private struct ProblemRow: View {
     let explanation: Explanation
     let retry: () async -> Void

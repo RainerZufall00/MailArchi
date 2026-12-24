@@ -50,7 +50,7 @@ final class AppLock {
         }
     }
 
-    /// The user has just entered the key and needs no second proof.
+    /// For someone who is just entering the key and needs no second proof.
     func skip() {
         isLocked = false
     }

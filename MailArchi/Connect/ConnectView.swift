@@ -6,6 +6,7 @@ struct ConnectView: View {
     private enum Field { case address, key }
 
     @Environment(Session.self) private var session
+    @Environment(AppLock.self) private var lock
     @State private var address = ""
     @State private var key = ""
     @State private var problem: Session.ConnectionProblem?
@@ -103,6 +104,7 @@ struct ConnectView: View {
         guard !address.isEmpty, !key.isEmpty, !isConnecting else { return }
         focus = nil
         isConnecting = true
+        lock.skip()
         Task {
             defer { isConnecting = false }
             do throws(Session.ConnectionProblem) {

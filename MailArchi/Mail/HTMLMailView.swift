@@ -39,18 +39,28 @@ private struct MailWebView: UIViewRepresentable {
     func updateUIView(_ view: WKWebView, context: Context) {
         context.coordinator.height = $height
         context.coordinator.openURL = openURL
-        guard context.coordinator.document != document else { return }
-        context.coordinator.document = document
-        view.loadHTMLString(document, baseURL: nil)
+        context.coordinator.show(document, in: view)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
-        var document: String?
         var height: Binding<CGFloat>?
         var openURL: OpenURLAction?
+        private var document: String?
+        // Limits for mails that would otherwise keep the device busy forever: by crashing the web process, or by
+        // always being a little higher than the space they get.
+        private var remainingReloads = 0
+        private var remainingFits = 0
         private var observations: [NSKeyValueObservation] = []
+
+        func show(_ document: String, in view: WKWebView) {
+            guard document != self.document else { return }
+            self.document = document
+            remainingReloads = 3
+            remainingFits = 200
+            view.loadHTMLString(document, baseURL: nil)
+        }
 
         func observe(_ scrollView: UIScrollView) {
             observations = [
@@ -66,7 +76,9 @@ private struct MailWebView: UIViewRepresentable {
 
         private func fit(_ scrollView: UIScrollView) {
             let newHeight = scrollView.contentSize.height
-            guard let height, !Self.isZoomed(scrollView), newHeight > 0, abs(newHeight - height.wrappedValue) > 0.5 else { return }
+            guard let height, remainingFits > 0, !Self.isZoomed(scrollView), newHeight > 0,
+                  abs(newHeight - height.wrappedValue) > 0.5 else { return }
+            remainingFits -= 1
             // The size changes while SwiftUI is laying out, when state must not be changed.
             Task { height.wrappedValue = newHeight }
         }
@@ -83,6 +95,13 @@ private struct MailWebView: UIViewRepresentable {
                 openURL?(url)
             }
             return .cancel
+        }
+
+        /// iOS may stop the web process while the app is in the background, which leaves an empty page.
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            guard let document, remainingReloads > 0 else { return }
+            remainingReloads -= 1
+            webView.loadHTMLString(document, baseURL: nil)
         }
     }
 }

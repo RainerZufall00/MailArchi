@@ -172,6 +172,25 @@ struct MailListTests {
         #expect(!list.hasMore)
     }
 
+    @Test func continuesAfterAFailureAtTheEnd() async {
+        let api = FakeAPI { _, page throws(ArchiveError) in
+            guard page == 1 else { throw .unreachable }
+            return MailPage(items: [summary(2)], totalItems: 2)
+        }
+        let list = MailList(SearchRequest(), api: api)
+        await list.reload()
+        #expect(!list.isAtEnd)
+        await list.loadMore(after: list.mails[0])
+        #expect(list.phase == .failed(.unreachable))
+        #expect(list.isAtEnd)
+        #expect(list.mails.map(\.id) == [2])
+
+        await api.setAnswer { _, page in MailPage(items: [summary(3 - page)], totalItems: 2) }
+        await list.loadNextPage()
+        #expect(list.phase == .ready)
+        #expect(list.mails.map(\.id) == [2, 1])
+    }
+
     @Test func loadsOnlyOnce() async {
         let api = FakeAPI()
         let list = MailList(SearchRequest(), api: api)

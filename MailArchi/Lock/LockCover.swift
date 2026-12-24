@@ -15,7 +15,9 @@ struct LockCover: ViewModifier {
         content
             .background(SceneReader { cover.scene = $0 })
             .onChange(of: isCovered, initial: true) { cover.show(isCovered, lock: lock) }
-            .onChange(of: isActive) { if isActive { lock.skip() } }
+            .onChange(of: isActive) {
+                if isActive, scenePhase == .active { Task { await lock.activate() } }
+            }
             .onChange(of: scenePhase, initial: true) {
                 switch scenePhase {
                 case .background: lock.lock()

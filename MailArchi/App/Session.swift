@@ -27,9 +27,18 @@ final class Session {
     init() {
         if ProcessInfo.processInfo.arguments.contains("-demo") {
             openDemo()
-        } else if let server = Self.loadServers().first, let key = Keychain.key(for: server.id) {
-            archive = Archive(server: server, key: key)
+        } else {
+            restore()
         }
+    }
+
+    /// Opens the archive of the last visit.
+    ///
+    /// iOS sometimes prepares apps while the device is locked, when the key can't be read. So this is called again
+    /// as soon as the app is visible. Otherwise it would look as if the user had signed out.
+    func restore() {
+        guard archive == nil, let server = Self.loadServers().first, let key = Keychain.key(for: server.id) else { return }
+        archive = Archive(server: server, key: key)
     }
 
     func connect(to address: String, key: String) async throws(ConnectionProblem) {

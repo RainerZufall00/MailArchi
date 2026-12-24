@@ -5,6 +5,7 @@ import SwiftUI
 struct ArchiveView: View {
     @Environment(Archive.self) private var archive
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -15,6 +16,9 @@ struct ArchiveView: View {
             }
         }
         .task { await archive.start() }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { Task { await archive.refreshAfterBreak() } }
+        }
     }
 }
 

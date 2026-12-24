@@ -9,11 +9,14 @@ struct MailView: View {
     let open: OpenMail
     let show: (OpenMail) -> Void
 
-    @State private var model: MailModel?
+    @State private var loaded: MailModel?
     @State private var previewedFile: URL?
     @State private var sharedFile: SharedFile?
     @State private var isPreparingShare = false
     @State private var problem: Explanation?
+
+    /// Nil for a moment after a step to the next mail, so its header never stands above the text of the last one.
+    private var model: MailModel? { loaded?.id == open.mail.id ? loaded : nil }
 
     var body: some View {
         ScrollView {
@@ -36,7 +39,7 @@ struct MailView: View {
         .toolbar { toolbar }
         .task(id: open.mail.id) {
             let model = MailModel(id: open.mail.id, api: archive.api, store: archive.store)
-            self.model = model
+            loaded = model
             await model.load()
         }
         .quickLookPreview($previewedFile)

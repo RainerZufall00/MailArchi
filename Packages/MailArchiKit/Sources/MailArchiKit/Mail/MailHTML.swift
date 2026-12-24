@@ -10,6 +10,8 @@ public enum MailHTML {
             ? "html { background: #fff; color-scheme: light }"
             : ":root { color-scheme: light dark } img { max-width: 100%; height: auto }"
         // Mails bring their own <html> and <body>. HTML parsers merge those into the ones around them.
+        // The app makes the page as high as its content. With "height: 100%" and a padding, which many newsletters have,
+        // the content would then be higher than the page again, and so on forever.
         return """
             <!DOCTYPE html>
             <html><head>
@@ -19,6 +21,7 @@ public enum MailHTML {
             <meta name="viewport" content="width=device-width">
             <style>
             body { margin: 0; font: -apple-system-body; overflow-wrap: break-word; -webkit-text-size-adjust: 100% }
+            html:root, html:root body { height: auto !important; min-height: 0 !important }
             \(style)
             </style>
             </head><body>
