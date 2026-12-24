@@ -152,7 +152,13 @@ final class WalkthroughTests: XCTestCase {
     func testEnglish() throws {
         look = "english"
         launch(language: "en")
-        lookAround(overview: "Mails per month")
+        lookAround(ticket: "Your ticket to Lindau", invoice: "Your invoice", overview: "Mails per month")
+    }
+
+    func testOtherLanguagesGetEnglish() throws {
+        launch(language: "fr")
+        XCTAssert(element("Your ticket to Lindau").waitForExistence(timeout: 20))
+        XCTAssert(element("Dates").exists)
     }
 
     // MARK: Helpers
@@ -163,11 +169,12 @@ final class WalkthroughTests: XCTestCase {
         app.launch()
     }
 
-    private func lookAround(overview: String = "Mails pro Monat") {
-        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20))
+    private func lookAround(ticket: String = "Ihre Fahrkarte nach Lindau", invoice: String = "Ihre Rechnung",
+                            overview: String = "Mails pro Monat") {
+        XCTAssert(element(ticket).waitForExistence(timeout: 20))
         takePicture("start")
-        element("Ihre Rechnung").tap()
-        XCTAssert(app.webViews.staticTexts["Ihre Rechnung"].waitForExistence(timeout: 20))
+        element(invoice).tap()
+        XCTAssert(app.webViews.staticTexts[invoice].waitForExistence(timeout: 20))
         takePicture("mail-html")
         if !isPad { app.navigationBars.buttons.element(boundBy: 0).tap() }
         openOverview()

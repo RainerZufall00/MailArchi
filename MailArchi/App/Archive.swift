@@ -32,7 +32,9 @@ final class Archive: Identifiable {
     static func demo() -> Archive {
         let directory = URL.temporaryDirectory.appending(path: "Demo")
         try? FileManager.default.removeItem(at: directory)
-        return Archive(id: UUID(), address: nil, api: DemoArchive(), directory: directory)
+        // The language the app is shown in, which isn't always the one of the device.
+        let isGerman = Bundle.main.preferredLocalizations.first == "de"
+        return Archive(id: UUID(), address: nil, api: DemoArchive(language: isGerman ? .german : .english), directory: directory)
     }
 
     private init(id: UUID, address: ServerAddress?, api: any ArchiveAPI, directory: URL) {

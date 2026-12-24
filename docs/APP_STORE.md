@@ -77,7 +77,7 @@ MailArchi is free and open source. It is an unofficial client and not part of th
 
 - **Category:** Productivity
 - **Support URL:** https://github.com/RainerZufall00/MailArchi/issues
-- **Privacy policy:** https://github.com/RainerZufall00/MailArchi/blob/main/docs/PRIVACY.md (needs a `main` branch)
+- **Privacy policy:** https://github.com/RainerZufall00/MailArchi/blob/main/docs/PRIVACY.md
 - **App privacy:** "Data Not Collected". The developer receives nothing. The app only contacts the user's own server and,
   for images in mails, the servers these are linked from.
 - **Encryption:** only what iOS provides. `ITSAppUsesNonExemptEncryption` is already set to NO.
@@ -87,5 +87,5 @@ MailArchi is free and open source. It is an unofficial client and not part of th
 > MailArchi is a read-only client for Mail-Archiver, an open source mail archive that people run on their own server.
 > No account is needed for the review: on the first screen, tap "Try it with sample mails" ("Mit Beispielmails
 > ausprobieren"). All features work there with invented mails, except "Open on the web", which needs a server.
-> The sample mails are in German. Search in plain language needs a device with Apple Intelligence: type "Rechnung von
-> Hellstrom letztes Jahr" (invoice from Hellstrom last year) and tap "Understand as a sentence".
+> Search in plain language needs a device with Apple Intelligence: type "invoice from Hellstrom last year" and tap
+> "Understand as a sentence".

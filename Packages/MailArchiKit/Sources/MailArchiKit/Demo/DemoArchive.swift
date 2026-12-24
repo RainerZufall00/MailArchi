@@ -5,18 +5,27 @@ import Foundation
 /// Used by the demo mode, by Apple's reviewers and for the automatic screenshots. All dates are relative
 /// to today, so the archive never looks abandoned.
 public struct DemoArchive: ArchiveAPI {
-    private let now: MailDate
+    /// The language the mails are written in.
+    public enum Language: CaseIterable, Sendable {
+        case german, english
+
+        func pick(_ german: String, _ english: String) -> String {
+            self == .german ? german : english
+        }
+    }
+
+    private let language: Language
     private let mails: [MailDetail]
 
-    public init(now: MailDate = .now()) {
-        self.now = now
-        mails = DemoMails.all(now: now).sorted { $0.sentDate > $1.sentDate }
+    public init(language: Language, now: MailDate = .now()) {
+        self.language = language
+        mails = DemoMails.all(in: language, now: now).sorted { $0.sentDate > $1.sentDate }
     }
 
     public func accounts() -> [MailAccount] {
         let synced = Date.now.addingTimeInterval(-12 * 60)
-        return [MailAccount(id: 1, name: "Privat", emailAddress: "jo@example.org", lastSync: synced),
-                MailAccount(id: 2, name: "Verein", emailAddress: "kasse@ruderclub.example", lastSync: synced)]
+        return [MailAccount(id: 1, name: language.pick("Privat", "Personal"), emailAddress: "jo@example.org", lastSync: synced),
+                MailAccount(id: 2, name: language.pick("Verein", "Club"), emailAddress: "kasse@ruderclub.example", lastSync: synced)]
     }
 
     public func folders(of accountId: Int) -> [FolderNode] {
@@ -49,7 +58,7 @@ public struct DemoArchive: ArchiveAPI {
 
     public func attachment(_ attachmentId: Int, of mailId: Int) throws(ArchiveError) -> Data {
         guard let attachment = try mail(mailId).attachments.first(where: { $0.id == attachmentId }) else { throw .mailGone }
-        return attachment.contentType == "image/png" ? DemoMails.logo : DemoMails.pdf
+        return attachment.contentType == "image/png" ? DemoMails.logo : DemoMails.pdf(in: language)
     }
 
     public func message(_ id: Int, original: Bool) throws(ArchiveError) -> Data {

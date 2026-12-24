@@ -3,7 +3,7 @@ import Testing
 @testable import MailArchiKit
 
 struct DemoTests {
-    private let demo = DemoArchive(now: wallClock("2026-12-23T18:00:00"))
+    private let demo = DemoArchive(language: .german, now: wallClock("2026-12-23T18:00:00"))
 
     @Test func searchesLikeTheServer() {
         let request = SearchRequest(text: "Rechnung", sender: "hellstrom", period: period("2026-06-01", "2026-08-31"))
@@ -18,12 +18,25 @@ struct DemoTests {
         for month in OverviewModel.lastMonths(until: wallClock("2026-12-23")) {
             #expect(demo.search(SearchRequest(period: Period(.month, around: month)), page: 1, pageSize: 1).totalItems > 0)
         }
-        let early = DemoArchive(now: wallClock("2026-12-23T00:05:00"))
+        let early = DemoArchive(language: .german, now: wallClock("2026-12-23T00:05:00"))
         #expect(early.search(SearchRequest(), page: 1, pageSize: 1).items[0].sentDate < wallClock("2026-12-23T00:05:00"))
     }
 
     @Test func foldersStartWithTheInbox() {
         #expect(demo.folders(of: 1).map(\.name) == ["INBOX", "Familie", "Gesendet", "Rechnungen", "Reisen", "Schule"])
+    }
+
+    @Test func isTheSameInBothLanguages() {
+        let english = DemoArchive(language: .english, now: wallClock("2026-12-23T18:00:00"))
+        #expect(english.stats() == demo.stats())
+        #expect(english.folders(of: 1).map(\.name) == ["INBOX", "Family", "Invoices", "School", "Sent", "Travel"])
+        for (german, translated) in [("Rechnung", "invoice"), ("Garantie", "warranty")] {
+            let found = english.search(SearchRequest(text: translated), page: 1, pageSize: 1).totalItems
+            #expect(found > 0)
+            #expect(found == demo.search(SearchRequest(text: german), page: 1, pageSize: 1).totalItems)
+        }
+        let sent = SearchRequest(direction: .outgoing)
+        #expect(english.search(sent, page: 1, pageSize: 1).totalItems == demo.search(sent, page: 1, pageSize: 1).totalItems)
     }
 
     @Test func invoiceShowsItsLogo() throws {
@@ -35,8 +48,9 @@ struct DemoTests {
     }
 
     /// Preview shows an empty page if a keyword sticks to the next one or the table points to the wrong places.
-    @Test func attachmentIsAValidPDF() throws {
-        let file = String(decoding: DemoMails.pdf, as: UTF8.self)
+    @Test(arguments: DemoArchive.Language.allCases)
+    func attachmentIsAValidPDF(language: DemoArchive.Language) throws {
+        let file = String(decoding: DemoMails.pdf(in: language), as: UTF8.self)
         #expect(file.contains("\nendstream\nendobj\n"))
         let offsets = file.matches(of: /(\d{10}) 00000 n/).compactMap { Int($0.output.1) }
         #expect(offsets.count == 5)
