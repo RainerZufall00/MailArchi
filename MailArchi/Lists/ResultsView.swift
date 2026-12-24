@@ -42,7 +42,7 @@ struct ResultsView: View {
     /// The folder's name, if the request shows a folder and nothing else filters it.
     private var folderName: String? {
         guard let folder = request.folder,
-              request == SearchRequest(accountId: request.accountId, folder: folder) else { return nil }
+              request == SearchRequest(accountId: request.accountId, folder: folder, order: request.order) else { return nil }
         return folder.split(separator: "/").last.map { FolderName.display(String($0)) }
     }
 
@@ -55,7 +55,7 @@ struct ResultsView: View {
 
     private var subtitle: Text {
         guard folderName != nil, let list, list.phase == .ready else { return Text(verbatim: "") }
-        return Text("\(list.total) Mails, neueste zuerst")
+        return Text("\(list.total) Mails")
     }
 
     // MARK: Content
@@ -67,7 +67,7 @@ struct ResultsView: View {
         }
         if isStart, list.phase == .failed(.unreachable), !list.isAtEnd, !archive.recentMails.isEmpty {
             Section("Zuletzt geöffnet") {
-                ForEach(archive.recentMails) { row(for: $0, in: list) }
+                ForEach(archive.recentMails) { row(for: $0, in: list, hasDateAbove: false) }
             }
         } else if list.mails.isEmpty {
             switch list.phase {
@@ -76,16 +76,12 @@ struct ResultsView: View {
             case .failed: EmptyView()
             }
         } else {
-            ForEach(list.mails.sections()) { section in
-                Section {
-                    ForEach(section.mails) { mail in
-                        row(for: mail, in: list)
-                            // A task of its own, because `task` would be cancelled when the row scrolls away.
-                            .onAppear { Task { await list.loadMore(after: mail) } }
-                    }
-                } header: {
-                    section.title.text
+            if list.request.isSortedByDate {
+                ForEach(list.mails.sections()) { section in
+                    Section { rows(for: section.mails, in: list) } header: { section.title.text }
                 }
+            } else {
+                Section { rows(for: list.mails, in: list, haveDateAbove: false) }
             }
             if list.isAtEnd {
                 switch list.phase {
@@ -97,10 +93,18 @@ struct ResultsView: View {
         }
     }
 
-    private func row(for mail: MailSummary, in list: MailList) -> some View {
+    private func rows(for mails: [MailSummary], in list: MailList, haveDateAbove: Bool = true) -> some View {
+        ForEach(mails) { mail in
+            row(for: mail, in: list, hasDateAbove: haveDateAbove)
+                // A task of its own, because `task` would be cancelled when the row scrolls away.
+                .onAppear { Task { await list.loadMore(after: mail) } }
+        }
+    }
+
+    private func row(for mail: MailSummary, in list: MailList, hasDateAbove: Bool) -> some View {
         let isSelected = selection?.wrappedValue?.mail.id == mail.id
         return NavigationLink(value: OpenMail(mail: mail, list: list)) {
-            MailRow(mail: mail)
+            MailRow(mail: mail, hasDateAbove: hasDateAbove)
                 // Not the white that lists use on their own, strong selection.
                 .foregroundStyle(Color(.label), Color(.secondaryLabel))
         }
@@ -148,6 +152,8 @@ struct ResultsView: View {
 struct MailRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let mail: MailSummary
+    /// Whether a section header says the month.
+    var hasDateAbove = true
 
     var body: some View {
         // With very large type, a date next to the subject would leave no room for it.
@@ -185,7 +191,7 @@ struct MailRow: View {
     }
 
     private var date: some View {
-        Text(mail.sentDate.short())
+        Text(hasDateAbove ? mail.sentDate.short() : mail.sentDate.numeric)
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .monospacedDigit()

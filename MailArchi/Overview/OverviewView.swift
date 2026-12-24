@@ -1,177 +1,211 @@
-import Charts
 import MailArchiKit
 import SwiftUI
 
-/// The archive in numbers.
+/// The archive in numbers. Everything that stands for mails leads to them.
 struct OverviewView: View {
     @Environment(Archive.self) private var archive
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onShow: (SearchRequest) -> Void
 
     var body: some View {
         let model = archive.overview
-        List {
-            if let error = model.error {
-                Section {
-                    Label { Text(error.explanation.title) } icon: { Image(systemName: error.explanation.symbol) }
-                        .font(.headline)
-                    Text(error.explanation.advice).foregroundStyle(.secondary)
-                }
-            }
-            if let overview = model.overview {
-                Section {
-                    Totals(overview: overview)
-                        .listRowBackground(Color.clear)
-                        // The row has round corners, which would cut into the text without some space below.
-                        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 16, trailing: 4))
-                }
-                Section {
-                    MonthChart(months: overview.months, onShow: onShow)
-                }
-                Section("Konten") {
-                    ForEach(overview.accounts) { AccountRow(entry: $0) }
-                }
-            } else if model.isLoading {
-                Label { Text("Mails werden gezählt …") } icon: { ProgressView() }
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
-            }
-        }
-        .listStyle(.insetGrouped)
-        .navigationTitle("Überblick")
-        .refreshable { await model.load(everything: true) }
-        .task { await model.load() }
-    }
-}
-
-private struct Totals: View {
-    let overview: Overview
-    @ScaledMetric(relativeTo: .largeTitle) private var headlineSize = 54
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            // One line on the iPad.
-            HStack(alignment: .lastTextBaseline, spacing: 48) {
-                headline.layoutPriority(1)
-                HStack(spacing: 24) { details }
-            }
-            VStack(alignment: .leading, spacing: 12) {
-                headline
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 12) { details }
-                    VStack(alignment: .leading, spacing: 8) { details }
-                }
-            }
-        }
-    }
-
-    private var headline: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) { headlineTexts }
-            VStack(alignment: .leading) { headlineTexts }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder
-    private var headlineTexts: some View {
-        Text(overview.stats.emails, format: .number)
-            .font(.system(size: headlineSize, weight: .bold))
-            .fixedSize()
-        Text("Mails im Archiv")
-            .foregroundStyle(.secondary)
-            .fixedSize()
-    }
-
-    @ViewBuilder
-    private var details: some View {
-        detail(overview.incoming, "empfangen")
-        detail(overview.outgoing, "gesendet")
-        detail(overview.stats.attachments, "Anhänge")
-    }
-
-    private func detail(_ count: Int, _ label: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(count, format: .number).font(.title3.weight(.semibold))
-            Text(label).font(.subheadline).foregroundStyle(.secondary)
-        }
-        .fixedSize()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Mails per month. A tap on a bar shows its number and leads to its mails.
-private struct MonthChart: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    let months: [Overview.Month]
-    let onShow: (SearchRequest) -> Void
-    @State private var tapped: Date?
-
-    /// The current month until another one is tapped.
-    private var selected: Overview.Month? {
-        tapped.flatMap { date in months.last { $0.start <= date } } ?? months.last
-    }
-
-    var body: some View {
-        let header = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout())
-        VStack(alignment: .leading, spacing: 14) {
-            header {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Mails pro Monat")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    if let selected {
-                        HStack(alignment: .firstTextBaseline, spacing: 7) {
-                            Text(selected.count, format: .number)
-                                .font(.title2.bold())
-                                .contentTransition(.numericText())
-                            Text(selected.period.label)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
+        ScrollView {
+            VStack(spacing: 16) {
+                if let explanation = model.error?.explanation {
+                    Card {
+                        Label { Text(explanation.title) } icon: { Image(systemName: explanation.symbol) }
+                            .font(.headline)
+                        Text(explanation.advice).foregroundStyle(.secondary)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if let selected {
-                    Button("Mails zeigen") { onShow(SearchRequest(period: selected.period)) }
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.capsule)
-                        .tint(.accentColor)
-                        .fontWeight(.semibold)
+                if let overview = model.overview {
+                    Tiles(overview: overview)
+                    charts(model)
+                    AccountsCard(overview: overview, onShow: onShow)
+                    if let bytes = overview.stats.databaseBytes {
+                        Text("Datenbank: \(bytes.formatted(.byteCount(style: .memory)))")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                } else if model.isLoading {
+                    Label { Text("Mails werden gezählt …") } icon: { ProgressView() }
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 40)
                 }
             }
-            chart
+            .padding(.horizontal)
+            .padding(.bottom)
+            .frame(maxWidth: .infinity)
         }
-        .padding(.vertical, 6)
-        .sensoryFeedback(.selection, trigger: selected?.start)
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("Überblick")
+        .refreshable {
+            await model.load(everything: true)
+            await model.loadBars(everything: true)
+        }
+        .task { await model.load() }
     }
 
-    private var chart: some View {
-        let isWide = horizontalSizeClass == .regular
-        return Chart(months) { month in
-            BarMark(x: .value("Monat", month.start, unit: .month, calendar: MailDate.calendar), y: .value("Mails", month.count),
-                    width: .ratio(isWide ? 0.45 : 0.6))
-                .cornerRadius(4)
-                .foregroundStyle(month.id == selected?.id ? Color.accentColor : Color.chartBar)
-                .accessibilityLabel(month.period.label)
-                .accessibilityValue(Text("\(month.count) Mails"))
+    /// Next to each other where there is room, as on the website.
+    @ViewBuilder
+    private func charts(_ model: OverviewModel) -> some View {
+        let history = HistoryCard(model: model, onShow: onShow)
+        let senders = SendersCard(model: model, onShow: onShow)
+        let stack = VStack(spacing: 16) {
+            history
+            senders
         }
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .month, calendar: MailDate.calendar)) { _ in
-                AxisValueLabel(format: Date.FormatStyle(timeZone: .gmt).month(isWide ? .abbreviated : .narrow), centered: true)
+        if dynamicTypeSize.isAccessibilitySize {
+            stack
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    history.frame(minWidth: 400, idealWidth: 400, maxWidth: .infinity)
+                    senders.frame(width: 320)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                stack
             }
         }
-        .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
-        .chartGesture { chart in
-            SpatialTapGesture().onEnded { tap in
-                withAnimation(.snappy) { tapped = chart.value(atX: tap.location.x) }
+    }
+}
+
+/// The white box around each part.
+struct Card<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) { content }
+            .padding(16)
+            // As high as its neighbour, if there is one.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
+    }
+}
+
+// MARK: - Tiles
+
+private struct Tiles: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    let overview: Overview
+
+    var body: some View {
+        let count = dynamicTypeSize.isAccessibilitySize ? 1 : horizontalSizeClass == .regular ? 4 : 2
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: count), spacing: 12) {
+            tile("Mails", symbol: "envelope", value: overview.stats.emails.formatted()) {
+                HStack(spacing: 10) {
+                    direction(overview.incoming, symbol: "arrow.down.left", label: "Empfangen")
+                    direction(overview.outgoing, symbol: "arrow.up.right", label: "Gesendet")
+                }
+            }
+            tile("Anhänge", symbol: "paperclip", value: overview.stats.attachments.formatted()) {
+                let average = Double(overview.stats.attachments) / Double(max(1, overview.stats.emails))
+                Text("\(average.formatted(.number.precision(.fractionLength(1)))) pro Mail")
+            }
+            tile("Konten", symbol: "person.crop.circle", value: overview.accounts.count.formatted()) {
+                Text("\(overview.domains) Domains")
+            }
+            tile("Älteste Mail", symbol: "clock.arrow.circlepath", value: overview.oldest?.shortMonth ?? "–") {
+                Text(verbatim: overview.oldest?.formatted(.relative(presentation: .named)) ?? " ")
             }
         }
-        .frame(height: isWide ? 320 : 170)
+    }
+
+    private func tile(_ title: LocalizedStringKey, symbol: String, value: String, @ViewBuilder detail: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Label { Text(title).foregroundStyle(.secondary) } icon: { Image(systemName: symbol).foregroundStyle(.tint) }
+                .font(.subheadline.weight(.semibold))
+            Text(verbatim: value)
+                .font(.title.bold())
+            detail()
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func direction(_ count: Int, symbol: String, label: LocalizedStringKey) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: symbol).imageScale(.small).accessibilityLabel(label)
+            Text(count, format: .number)
+        }
+    }
+}
+
+// MARK: - Senders
+
+private struct SendersCard: View {
+    let model: OverviewModel
+    let onShow: (SearchRequest) -> Void
+
+    var body: some View {
+        Card {
+            Text("Häufigste Absender").font(.headline)
+            if let top = model.topSenders {
+                ForEach(top.senders) { sender in
+                    Button { onShow(SearchRequest(sender: sender.address)) } label: {
+                        SenderRow(sender: sender, highest: top.senders[0].count)
+                    }
+                    .buttonStyle(.plain)
+                }
+                Text("Gezählt in den neuesten \(top.sample) empfangenen Mails")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else if model.isLoading {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+private struct SenderRow: View {
+    let sender: TopSenders.Sender
+    let highest: Int
+
+    var body: some View {
+        HStack(spacing: 12) {
+            StampView(address: sender.address, size: 34)
+            VStack(spacing: 5) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(sender.address)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(sender.count, format: .number)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                .font(.subheadline)
+                ProgressView(value: Double(sender.count), total: Double(highest))
+                    .tint(.chartIncoming)
+                    .accessibilityHidden(true)
+            }
+        }
+        .contentShape(.rect)
+    }
+}
+
+// MARK: - Accounts
+
+private struct AccountsCard: View {
+    let overview: Overview
+    let onShow: (SearchRequest) -> Void
+
+    var body: some View {
+        Card {
+            Text("Konten").font(.headline)
+            ForEach(overview.accounts) { entry in
+                Button { onShow(SearchRequest(accountId: entry.account.id)) } label: { AccountRow(entry: entry) }
+                    .buttonStyle(.plain)
+                if entry.id != overview.accounts.last?.id { Divider() }
+            }
+        }
     }
 }
 
@@ -180,8 +214,8 @@ private struct AccountRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(entry.account.name).font(.headline)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.account.name).font(.body.weight(.semibold))
                 Text(entry.account.emailAddress)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -189,9 +223,14 @@ private struct AccountRow: View {
                     .minimumScaleFactor(0.8)
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 1) {
+            VStack(alignment: .trailing, spacing: 2) {
                 Text(entry.count, format: .number).monospacedDigit()
-                Group {
+                HStack(spacing: 4) {
+                    if entry.account.isLate() {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel("Abgleich überfällig")
+                    }
                     if let synced = entry.account.lastSynced {
                         Text("Stand \(synced.formatted(.relative(presentation: .named)))")
                     } else {
@@ -202,6 +241,7 @@ private struct AccountRow: View {
                 .foregroundStyle(.secondary)
             }
         }
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 }

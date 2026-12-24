@@ -157,6 +157,9 @@ private struct SearchSuggestions: View {
     private var tips: some View {
         Section("So findest du mehr") {
             Text("Alle Wörter müssen in der Mail vorkommen. „Rechnung“ findet auch „Rechnungen“.")
+            if SentenceSearch.isAvailable {
+                Text("Oder schreib einen ganzen Satz: „Rechnung von Hellstrom letzten Sommer“.")
+            }
             Text("**from:** und **to:** suchen in der Adresse, **subject:** und **body:** in Betreff und Text.")
         }
         .foregroundStyle(.secondary)

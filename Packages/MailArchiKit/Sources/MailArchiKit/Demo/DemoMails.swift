@@ -38,8 +38,16 @@ enum DemoMails {
                                       isOutgoing: folder == sent, hasAttachments: !attachments.isEmpty, folderName: folder)
             mails.append(MailDetail(summary: summary, textBody: text, htmlBody: html, attachments: attachments.enumerated().map {
                 MailAttachment(id: id * 10 + $0.offset, fileName: $0.element.name, contentType: $0.element.type,
-                               size: $0.element.type == "image/png" ? logo.count : pdf(in: language).count)
+                               size: size(ofType: $0.element.type))
             }))
+        }
+
+        private func size(ofType type: String) -> Int {
+            switch type {
+            case "image/png": logo.count
+            case "text/xml": invoiceXML.count
+            default: pdf(in: language).count
+            }
         }
 
         mutating func addInvoice(daysAgo: Int, text: String) {
@@ -95,6 +103,11 @@ enum DemoMails {
                     <p>Your parcel is on its way.</p><p>Delivery <b>tomorrow between 10 am and noon</b>.</p>
                     <p><a href="https://paketbote.example/verfolgen">Track your parcel</a></p>
                     """))
+            add(language.pick("E-Rechnung für Ihr Fahrrad", "E-invoice for your bicycle"), from: "werkstatt@radhaus.example",
+                daysAgo: 2, at: 16, 40, folder: invoices,
+                text: language.pick("Ihr Fahrrad ist fertig. Die Rechnung liegt als XRechnung bei.",
+                                    "Your bicycle is ready. The invoice is attached as an e-invoice."),
+                attachments: [("xrechnung.xml", "text/xml")])
             add(language.pick("Elternabend am Dienstag", "Parents' evening on Tuesday"), from: "sekretariat@lindenschule.example",
                 daysAgo: 4, at: 10, 0, folder: school,
                 text: language.pick("""
@@ -227,6 +240,12 @@ enum DemoMails {
 
     /// The word "hellstrom" as a small picture.
     static let logo = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAPQAAABICAQAAABrLhB7AAADiElEQVR42u2d25qrIAyFod88Rd8rPCR5SOeitS0awkEO1q7l3R6GQP4EIupsezfQL+gGFwA0BNAQQEMADQE0BNBQK9DeLOLVW7JdX9QCKgDNcMOvgLbGTbDtknbdpJFdeI/mSXnNDVpAKMYggAZoCKAhgP5C+WEnBgA9VYSM/gUtvzXdG7IZoK+9PwP0UxzEv/94pEBZGeODxxA0IEf97uFHzC41C5eHJcoYzxEfpP0fthBk7+9B0wa0M8aQIbFjW7H7sXhuvSRbpVuQmqE2aEkJh1ulPxtAfvfjNge1caiSD2Rrjz7T/pd/e2fnLxFHcZg2EuOk9LeoAVKfV7m5shxeNTjpGT3oyCy7sIhXESn/x22R8SHqW+WA5UGELmdjd0+flq6Y7etyhx6GsNpDCWYn+GC/dtrsPA+3DZ9fburFmHu5LWef2y4y7jkN7lrvkriwsnHCqGOzsR+XvtGkAPhNvyz25YXQ4sgCrPtfI+RzQduXcRaXXFIn6cSyrnW96yNW5H9pU/LVbA1cUfW/VxXZ/y5BiOpur1wCNEWnxh3vYalwzEfDygc56AqsH13X0nPhNvfRnJ1bcw4rqGLMtTv4480Xt0Hti/zni60eavF3qdMuLroNrIUcP23QHM9Dwr1BRpflEw/P6HBhNd1yecyq0XxlvM0w2nHqsXOqflpLIjq3z64F+vMOk86cX98LWs6t/g/2nXIbtPzeM6rxoEeJJ+/aAD1wj0ytLFBH0BwcK26v3pXwsTtWgD7t8m2/plAE6IPSn1cBdTPQfIK8jn+SB9Adb6/mLeN2ynEjnzs5rpPRYSVuJ4QYQHdU/DgG31UPKsZm74s8PAz1DYPmpkY70G7a3asvRtBrwygJfPetoLkCwKi1gw/3UOMDr9gYvtXdOka0fPxIg3I6/jZZv5B0Z83nN2gS3+rUAZH4yv++WPLPS/rSIN1rusUjpGiDjhSnsjDOdYT+1acXLPuit9TWUVH0xUnTzP9SDx+jtXf9zcb1vGlJtoi7p7zPNWhqWvBmwjZSrWv9pmdhldz1mfPP+Y31ew2fGIkWgLZH1c3CcUXJz49XBttPCGKT506Fmz7D1vPP3gptp7/Av/1miE3PP3H1sBXay7H2mQetR7j3AM88VrL4rxZwYAIBNATQEEBDAA0BNATQEEBDAA3QEEBDAA0BNATQEEBDAA0BNATQEEADNHQt/QMLQkuXkucQnwAAAABJRU5ErkJggg==") ?? Data()
+
+    /// The beginning of an e-invoice, enough to show what people get to see without the PDF.
+    static let invoiceXML = Data("""
+        <?xml version="1.0" encoding="UTF-8"?>
+        <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"><ID>2026-118</ID></Invoice>
+        """.utf8)
 
     /// One page with a heading and a line of text.
     static func pdf(in language: DemoArchive.Language) -> Data {

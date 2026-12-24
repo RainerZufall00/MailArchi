@@ -151,3 +151,37 @@ struct MailModelTests {
         await store.removeAll()
     }
 }
+
+struct InvoiceTests {
+    private let store = OfflineStore(directory: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    private let xml = MailAttachment(id: 7, fileName: "Rechnung.XML", contentType: "application/octet-stream", size: 3)
+
+    @Test @MainActor func showsAnInvoiceAsPDF() async throws {
+        let api = FakeAPI()
+        await api.setInvoice(Data("pdf".utf8))
+        await api.setFile(Data("xml".utf8))
+        let model = MailModel(id: 1, api: api, store: store)
+        let file = try await model.readableFile(for: xml)
+        #expect(file.lastPathComponent == "Rechnung.pdf")
+        #expect(try Data(contentsOf: file) == Data("pdf".utf8))
+        // Kept on the device, and the original is still there for sharing.
+        _ = try await model.readableFile(for: xml)
+        #expect(await api.invoiceRequests == 1)
+        #expect(try await model.file(for: xml).lastPathComponent == "Rechnung.XML")
+        await store.removeAll()
+    }
+
+    @Test @MainActor func showsOtherFilesAsTheyAre() async throws {
+        let api = FakeAPI()
+        await api.setFile(Data("xml".utf8))
+        let model = MailModel(id: 1, api: api, store: store)
+        #expect(try await model.readableFile(for: xml).lastPathComponent == "Rechnung.XML")
+        // Asked once. After that, the file is known to be no invoice.
+        _ = try await model.readableFile(for: xml)
+        #expect(await api.invoiceRequests == 1)
+        let picture = MailAttachment(id: 8, fileName: "xml.png", contentType: "image/png", size: 3)
+        #expect(try await model.readableFile(for: picture).lastPathComponent == "xml.png")
+        #expect(await api.invoiceRequests == 1)
+        await store.removeAll()
+    }
+}

@@ -11,6 +11,76 @@
         }
       }
     },
+    "%@ pro Mail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per mail"
+          }
+        }
+      }
+    },
+    "%lld Domains" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Domain"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Domains"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld domain"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld domains"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld empfangen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld received"
+          }
+        }
+      }
+    },
+    "%lld gesendet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sent"
+          }
+        }
+      }
+    },
     "%lld Mails" : {
       "localizations" : {
         "de" : {
@@ -44,46 +114,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld mails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld Mails, neueste zuerst" : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Mail"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Mails, neueste zuerst"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mail"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mails, newest first"
                 }
               }
             }
@@ -183,12 +213,32 @@
         }
       }
     },
+    "Abgleich überfällig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync overdue"
+          }
+        }
+      }
+    },
     "Abmelden" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign out"
+          }
+        }
+      }
+    },
+    "Absender A–Z" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sender A–Z"
           }
         }
       }
@@ -278,7 +328,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "attachments"
+            "value" : "Attachments"
           }
         }
       }
@@ -343,6 +393,26 @@
         }
       }
     },
+    "Bereit. Schreib einen Satz ins Suchfeld und tippe auf „Als Satz verstehen“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready. Write a sentence in the search field and tap “Understand as a sentence”."
+          }
+        }
+      }
+    },
+    "Betreff A–Z" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subject A–Z"
+          }
+        }
+      }
+    },
     "Bilder im Text laden (%@)" : {
       "localizations" : {
         "en" : {
@@ -393,6 +463,16 @@
         }
       }
     },
+    "Blindkopie an %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blind copy to %@"
+          }
+        }
+      }
+    },
     "Damit nur du dein Mail-Archiv öffnen kannst." : {
       "localizations" : {
         "en" : {
@@ -409,6 +489,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "That isn’t a valid address"
+          }
+        }
+      }
+    },
+    "Das Sprachmodell von Apple kann deine Sprache noch nicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s language model doesn’t know your language yet."
+          }
+        }
+      }
+    },
+    "Datenbank: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Database: %@"
           }
         }
       }
@@ -663,6 +763,16 @@
         }
       }
     },
+    "Dieses Gerät unterstützt Apple Intelligence nicht. Die normale Suche funktioniert trotzdem." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device doesn’t support Apple Intelligence. The normal search works all the same."
+          }
+        }
+      }
+    },
     "Dieses Jahr" : {
       "localizations" : {
         "en" : {
@@ -719,16 +829,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Received"
-          }
-        }
-      }
-    },
-    "empfangen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "received"
           }
         }
       }
@@ -803,6 +903,16 @@
         }
       }
     },
+    "Früher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier"
+          }
+        }
+      }
+    },
     "Genau diese Wörter suchen" : {
       "localizations" : {
         "en" : {
@@ -819,16 +929,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sent"
-          }
-        }
-      }
-    },
-    "gesendet" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sent"
           }
         }
       }
@@ -863,6 +963,16 @@
         }
       }
     },
+    "Gezählt in den neuesten %lld empfangenen Mails" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted in the newest %lld received mails"
+          }
+        }
+      }
+    },
     "Gib die Adresse so ein wie im Browser, zum Beispiel archiv.example.org." : {
       "localizations" : {
         "en" : {
@@ -893,6 +1003,16 @@
         }
       }
     },
+    "Häufigste Absender" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top senders"
+          }
+        }
+      }
+    },
     "Im Web öffnen" : {
       "localizations" : {
         "en" : {
@@ -903,12 +1023,32 @@
         }
       }
     },
+    "iOS lädt das Sprachmodell noch. Das kann nach dem Einschalten von Apple Intelligence eine Weile dauern." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS is still downloading the language model. That can take a while after turning on Apple Intelligence."
+          }
+        }
+      }
+    },
     "iOS vertraut dem Zertifikat nicht oder verlangt HTTPS. Im lokalen Netz hilft oft die IP-Adresse statt des Namens." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOS doesn’t trust the certificate or requires HTTPS. On a local network, the IP address often works better than the name."
+          }
+        }
+      }
+    },
+    "Jahre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Years"
           }
         }
       }
@@ -1043,12 +1183,12 @@
         }
       }
     },
-    "Mails im Archiv" : {
+    "Mails pro Jahr" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mails in the archive"
+            "value" : "Mails per year"
           }
         }
       }
@@ -1103,12 +1243,12 @@
         }
       }
     },
-    "Monat" : {
+    "Monate" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Month"
+            "value" : "Months"
           }
         }
       }
@@ -1143,6 +1283,16 @@
         }
       }
     },
+    "Oder schreib einen ganzen Satz: „Rechnung von Hellstrom letzten Sommer“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or write a whole sentence: “invoice from Hellstrom last summer”."
+          }
+        }
+      }
+    },
     "Offline-Speicher" : {
       "localizations" : {
         "en" : {
@@ -1169,6 +1319,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folders"
+          }
+        }
+      }
+    },
+    "Original teilen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the original"
           }
         }
       }
@@ -1223,6 +1383,16 @@
         }
       }
     },
+    "Schalte dafür in den iOS-Einstellungen Apple Intelligence ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Apple Intelligence in the iOS settings to use it."
+          }
+        }
+      }
+    },
     "Server" : {
       "localizations" : {
         "en" : {
@@ -1269,6 +1439,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How to find more"
+          }
+        }
+      }
+    },
+    "Sortierung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order"
+          }
+        }
+      }
+    },
+    "Später" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
           }
         }
       }
@@ -1499,6 +1689,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opened recently"
+          }
+        }
+      }
+    },
+    "Älteste Mail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oldest mail"
+          }
+        }
+      }
+    },
+    "Älteste zuerst" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oldest first"
           }
         }
       }

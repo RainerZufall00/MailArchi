@@ -9,6 +9,8 @@ public protocol ArchiveAPI: Sendable {
     func search(_ request: SearchRequest, page: Int, pageSize: Int) async throws(ArchiveError) -> MailPage
     func mail(_ id: Int) async throws(ArchiveError) -> MailDetail
     func attachment(_ attachmentId: Int, of mailId: Int) async throws(ArchiveError) -> Data
+    /// The e-invoice in an XML attachment as a PDF. Fails with `mailGone` if the attachment is no invoice.
+    func invoice(_ attachmentId: Int, of mailId: Int) async throws(ArchiveError) -> Data
     /// The mail as a file: the original if the server kept it, otherwise rebuilt from the archive.
     func message(_ id: Int, original: Bool) async throws(ArchiveError) -> Data
 }

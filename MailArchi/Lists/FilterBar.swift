@@ -4,7 +4,7 @@ import SwiftUI
 /// Everything a search consists of, each part on its own and removable.
 struct FilterBar: View {
     private enum Filter: CaseIterable {
-        case account, period, folder, direction
+        case account, period, folder, direction, order
     }
 
     private enum Sheet: Identifiable {
@@ -63,6 +63,7 @@ struct FilterBar: View {
         case .period: request.period != nil
         case .folder: request.folder != nil
         case .direction: request.direction != nil
+        case .order: request.order != nil
         }
     }
 
@@ -102,6 +103,13 @@ struct FilterBar: View {
                  remove: request.direction == nil ? nil : { change { $0.direction = nil } }) {
                 Button("Empfangen") { change { $0.direction = .incoming } }
                 Button("Gesendet") { change { $0.direction = .outgoing } }
+            }
+        case .order:
+            Chip(request.order.map { Text($0.label) } ?? Text("Sortierung"), symbol: "arrow.up.arrow.down",
+                 remove: request.order == nil ? nil : { change { $0.order = nil } }) {
+                ForEach(MailOrder.allCases, id: \.self) { order in
+                    Button(order.label) { change { $0.order = order } }
+                }
             }
         }
     }

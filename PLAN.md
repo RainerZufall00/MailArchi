@@ -57,7 +57,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 
 | Thema | Empfehlung | Muss feststehen bis |
 | --- | --- | --- |
-| Anfrage an Mail-Archiver | Vier kleine Erweiterungen der API erbitten; der Text liegt in [docs/upstream-request.md](docs/upstream-request.md) | Jederzeit, die App wartet nicht darauf |
+| Anfrage an Mail-Archiver | Fünf kleine Erweiterungen der API erbitten; der Text liegt in [docs/upstream-request.md](docs/upstream-request.md) | Jederzeit, die App wartet nicht darauf |
 | Bundle-ID | `de.mailarchi.app`, änderbar in `Config/Base.xcconfig` | Erster TestFlight-Upload, danach ist sie fest |
 
 Die Nähe des Namens zu Mail-Archiver ist gewollt, der Nutzer hat ihn geprüft. Ob er im App Store frei ist, zeigt erst die Reservierung in App Store Connect.
@@ -112,6 +112,8 @@ Alle Aufrufe liegen unter `/api/v1`, Anmeldung mit `Authorization: Bearer ma_…
 | `???` | nichts | Bleibt kein Wort übrig, fragt die App den Server nicht. Er würde alle Mails liefern |
 
 - **Absendernamen fehlen.** Die API liefert und durchsucht nur Adressen: `from:Mustermann` findet „Petra Mustermann“ mit der Adresse `pm77@example.org` nicht. „Telekom“ klappt nur, weil es in der Adresse steht. Die Trefferliste zeigt deshalb Adressen. Bei null Treffern bietet die App an, den Namen als normales Wort zu suchen, denn oft steht er in der Grußformel.
+- **E-Rechnungen:** Aus einer XRechnung (XML) macht der Server mit `…/attachments/{id}/invoice-pdf` ein PDF. Die App zeigt es beim Antippen und fällt bei 404 auf die XML-Datei zurück. Das Original lässt sich weiterhin teilen.
+- **Sortierung:** `sortBy` und `sortOrder`. Die App bietet neben „neueste zuerst“ auch älteste zuerst, Absender und Betreff an.
 - **Kein Filter für Anhänge.** Version 1 zeigt eine Büroklammer, filtert aber nicht danach. Sie erscheint auch bei Mails, die nur ein eingebettetes Logo enthalten.
 - **Ordner:** Der Filter schließt Unterordner immer ein, die Zahl eines Ordners in `/folders` zählt sie nicht mit. Die App addiert sie, damit Ordner und Trefferliste dieselbe Zahl zeigen.
 - **Limits:** 120 Anfragen pro Minute, höchstens 100 Treffer pro Seite. Die App lädt 50 pro Seite. Bei 429 sagt `Retry-After`, wie lange zu warten ist; die Antwort ist reiner Text, kein JSON.
@@ -142,24 +144,28 @@ Einen Aufruf für das ganze Dashboard gibt es nicht. Die App setzt es zusammen, 
 | --- | --- |
 | Mails, Anhänge, Zahl der Konten | `GET /stats`, bezogen auf die Postfächer des Nutzers |
 | Empfangen und gesendet | `GET /emails?direction=outgoing&pageSize=1`, Feld `totalItems`; der Rest ist empfangen |
-| Mails pro Monat | je Monat ein `GET /emails` mit `from`, `to` und `pageSize=1` |
+| Mails pro Monat oder Jahr | je Balken zwei `GET /emails` mit `from`, `to`, `direction` und `pageSize=1` |
+| Älteste Mail | `GET /emails?sortBy=sentDate&sortOrder=asc&pageSize=1` ab 1990, weil kaputte Mails oft das Datum 1970 tragen |
+| Häufigste Absender | aus den neuesten 1.000 empfangenen Mails gezählt, das sind höchstens zehn Seiten der Trefferliste |
 | Mails je Konto | je Konto ein `GET /emails` mit `accountId` und `pageSize=1` |
 | Name, Adresse und Stand je Konto | `GET /accounts` |
 
-- **Nicht verfügbar:** Häufigste Absender, Speicher je Konto und Warnungen zum Abgleich. Die Diagrammdaten der Weboberfläche (`/Home/ChartData`) verlangen deren Anmeldung, der Key reicht nicht. Die Größe der Datenbank sehen nur Admins.
-- **Jede Zählung steht als Suche im Zugriffsprotokoll.** Beim ersten Öffnen sind das mit zwei Konten 15 Einträge. Deshalb lädt die App den Überblick erst beim Öffnen des Tabs und merkt sich vergangene Monate einen Tag lang. Ziehen zum Aktualisieren lädt alles neu.
-- **Antippen:** Ein Monat zeigt seine Zahl, „Mails zeigen“ öffnet die Trefferliste mit diesem Zeitraum.
+- **Abgleich überfällig:** Ist ein aktives Konto länger als 24 Stunden nicht abgeglichen, warnt die App. Importierte Konten sind ausgenommen.
+- **Nicht verfügbar:** Absender aus dem ganzen Archiv, Speicher je Konto und Anhänge getrennt nach Richtung. Die Diagrammdaten der Weboberfläche (`/Home/ChartData`) verlangen deren Anmeldung, der Key reicht nicht. Die Größe der Datenbank sehen nur Admins.
+- **Jede Zählung steht als Suche im Zugriffsprotokoll.** Beim ersten Öffnen sind das mit zwei Konten bis zu 38 Einträge. Deshalb lädt die App den Überblick erst beim Öffnen des Tabs und merkt sich vergangene Zeiträume und die Absender einen Tag lang. Ziehen zum Aktualisieren lädt alles neu.
+- **Antippen:** Ein Balken zeigt seine Zahlen, „Mails zeigen“ öffnet die Trefferliste mit diesem Zeitraum. Absender und Konten führen ebenfalls zu ihren Mails.
 
 ### Anfrage an Mail-Archiver
 
-Vier kleine Erweiterungen würden die App deutlich vereinfachen. Der Text liegt in [docs/upstream-request.md](docs/upstream-request.md), gestellt wird die Anfrage vom Nutzer.
+Fünf kleine Erweiterungen würden die App deutlich vereinfachen. Der Text liegt in [docs/upstream-request.md](docs/upstream-request.md), gestellt wird die Anfrage vom Nutzer.
 
 | Wunsch | Nutzen |
 | --- | --- |
 | `contentId` in der Anhangsliste | Bilder einzeln laden, der MIME-Leser entfällt |
 | Anzeigename des Absenders in Liste und Mail | Trefferliste zeigt „Petra Mustermann“ statt der Adresse |
 | `from:` durchsucht auch den Anzeigenamen | Suche nach Personen funktioniert, auch per KI |
-| Diagrammdaten des Dashboards über die API | Häufigste Absender im Überblick, ein Aufruf statt vieler Zählungen |
+| Diagrammdaten des Dashboards über die API | Häufigste Absender aus dem ganzen Archiv, ein Aufruf statt vieler Zählungen |
+| Filter `hasAttachments` | Nur Mails mit Anhang suchen |
 
 Die App wartet nicht darauf. Der MIME-Leser ist gebaut und könnte mit `contentId` später entfallen.
 
@@ -265,7 +271,7 @@ Für Etappe 4 bekommt die TestFlight-Version eine Testseite, die alle Beispiels�
 - **HTML-Mails sind der heikelste Teil:** Alte Newsletter haben feste Breiten und eigene Farben. Etappe 3 testet deshalb mit einer Sammlung erfundener Mails in typischen Bauarten.
 - **KI nicht in der CI prüfbar:** Tests decken nur die Umwandlung in Chips ab. Die Beispielsätze laufen auf dem echten Gerät. Hält die Qualität nicht, kommt die Funktion erst in Version 1.1.
 - **Suche nach Personen bleibt schwach**, solange die API keine Namen kennt. Das betrifft normale und KI-Suche gleichermaßen.
-- **Überblick bei großen Archiven:** Gemessen ist nur mit wenigen Mails. Dauert das Zählen auf dem echten Server zu lange, zeigt die App sechs statt zwölf Monate.
+- **Überblick bei großen Archiven:** Gemessen ist nur mit wenigen Mails. Dauert das Zählen auf dem echten Server zu lange, zeigt die App sechs statt zwölf Monate und zählt weniger Absender.
 - **Lokales HTTP:** Für IP-Adressen und `.local` gibt es eine Ausnahme (`NSAllowsLocalNetworking`). Namen wie `nas.fritz.box` blockiert iOS vermutlich trotzdem. Das wird in Etappe 1 auf dem Gerät geprüft; bleibt es dabei, nennt die App die IP-Adresse oder HTTPS als Ausweg.
 - **API ändert sich:** Unbekannte Felder werden ignoriert. Die gespeicherten Testdaten zeigen, von welchem Stand die App ausgeht, und lassen sich mit einer neuen Server-Version neu erzeugen.
 

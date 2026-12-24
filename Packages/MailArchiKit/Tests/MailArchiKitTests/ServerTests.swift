@@ -172,6 +172,35 @@ struct LiveServerTests {
         await #expect(throws: ArchiveError.mailGone) { try await client.mail(999_999) }
     }
 
+    @Test(.enabled(if: isAvailable), arguments: [
+        (MailOrder.oldest, "Der Garten im März"), (.sender, "Re: Wochenende am See"), (.subject, "")
+    ])
+    func sorts(order: MailOrder, first: String) async throws {
+        #expect(try await client().search(SearchRequest(order: order), page: 1, pageSize: 1).items.first?.subject == first)
+    }
+
+    @Test(.enabled(if: isAvailable)) func readsInvoices() async throws {
+        let client = try client()
+        let found = try await client.search(SearchRequest(folder: "Werkstatt"), page: 1, pageSize: 1)
+        let mail = try await client.mail(try #require(found.items.first).id)
+        let invoice = try #require(mail.attachments.first { $0.fileName == "xrechnung.xml" })
+        let other = try #require(mail.attachments.first { $0.fileName == "notizen.xml" })
+        #expect(try await client.invoice(invoice.id, of: mail.id).starts(with: Data("%PDF".utf8)))
+        await #expect(throws: ArchiveError.mailGone) { try await client.invoice(other.id, of: mail.id) }
+    }
+
+    @Test(.enabled(if: isAvailable)) @MainActor func countsTheOverview() async throws {
+        let model = OverviewModel(api: try client(), store: nil)
+        await model.load()
+        await model.loadBars(today: wallClock("2025-12-23"))
+        let overview = try #require(model.overview)
+        #expect(overview.outgoing == 1)
+        #expect(overview.oldest == wallClock("2025-03-03").date)
+        #expect(model.topSenders?.sample == overview.incoming)
+        #expect(model.periods.compactMap(model.bar).map(\.total).reduce(0, +) == overview.stats.emails)
+        #expect(!model.canGoBack)
+    }
+
     @Test(.enabled(if: isAvailable)) func rejectsWrongKeys() async throws {
         let client = ArchiveClient(address: try client().address, key: "ma_falsch")
         await #expect(throws: ArchiveError.keyRejected) { try await client.accounts() }

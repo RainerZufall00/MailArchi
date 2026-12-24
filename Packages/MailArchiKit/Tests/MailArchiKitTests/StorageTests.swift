@@ -71,41 +71,136 @@ struct OfflineStoreTests {
 @MainActor
 struct OverviewTests {
     private let today = wallClock("2026-12-23")
+    private let morning = Date(timeIntervalSince1970: 1_800_000_000)
 
-    @Test func countsTwelveMonths() async throws {
-        let api = FakeAPI { request, _ in MailPage(items: [], totalItems: request.direction == .outgoing ? 30 : 5) }
+    @Test func countsTheArchive() async throws {
+        let api = FakeAPI { request, _ in
+            request.order == .oldest ? MailPage(items: [summary(1, sent: "2019-03-04")], totalItems: 90)
+                : MailPage(items: [], totalItems: request.direction == .outgoing ? 30 : 5)
+        }
         let model = OverviewModel(api: api, store: nil)
-        await model.load(today: today)
+        await model.load()
         let overview = try #require(model.overview)
-        #expect(overview.months.count == 12)
-        #expect(overview.months.first?.period == period("2026-01-01", "2026-01-31"))
-        #expect(overview.months.last?.period == period("2026-12-01", "2026-12-31"))
         #expect(overview.incoming == 70)
         #expect(overview.accounts.map(\.count) == [5, 5])
-        // Sent mails, two accounts, twelve months. Each one is an entry in the server's access log.
-        #expect(await api.searches.count == 15)
+        #expect(overview.domains == 1)
+        #expect(overview.oldest == wallClock("2019-03-04").date)
+        // Sent mails, the oldest one, two accounts, one page of senders. Each one is an entry in the server's access log.
+        #expect(await api.searches.count == 5)
     }
 
-    @Test func countsPastMonthsOncePerDay() async throws {
+    @Test func countsBothDirectionsPerMonth() async {
+        let api = FakeAPI { request, _ in MailPage(items: [], totalItems: request.direction == .outgoing ? 3 : 5) }
+        let model = OverviewModel(api: api, store: nil)
+        await model.loadBars(today: today)
+        #expect(model.periods.count == 12)
+        #expect(model.periods.first == period("2026-01-01", "2026-01-31"))
+        #expect(model.periods.last == period("2026-12-01", "2026-12-31"))
+        #expect(model.bar(for: model.periods[0])?.incoming == 5)
+        #expect(model.bar(for: model.periods[0])?.outgoing == 3)
+        #expect(await api.searches.count == 24)
+    }
+
+    @Test func countsThePastOncePerDay() async {
         let api = FakeAPI()
         let model = OverviewModel(api: api, store: nil)
-        let morning = Date(timeIntervalSince1970: 1_800_000_000)
-        await model.load(now: morning, today: today)
-        await model.load(now: morning.addingTimeInterval(3600), today: today)
-        #expect(await api.searches.count == 15 + 4)
-        await model.load(now: morning.addingTimeInterval(25 * 3600), today: today)
-        #expect(await api.searches.count == 15 + 4 + 15)
-        await model.load(everything: true, now: morning.addingTimeInterval(26 * 3600), today: today)
-        #expect(await api.searches.count == 15 + 4 + 15 + 15)
+        await model.loadBars(now: morning, today: today)
+        // Only the current month.
+        await model.loadBars(now: morning.addingTimeInterval(3600), today: today)
+        #expect(await api.searches.count == 24 + 2)
+        await model.loadBars(now: morning.addingTimeInterval(25 * 3600), today: today)
+        #expect(await api.searches.count == 24 + 2 + 24)
+        await model.loadBars(everything: true, now: morning.addingTimeInterval(26 * 3600), today: today)
+        #expect(await api.searches.count == 24 + 2 + 24 + 24)
+    }
+
+    @Test func goesBackAsFarAsThereAreMails() async {
+        let api = FakeAPI { request, _ in
+            MailPage(items: request.order == .oldest ? [summary(1, sent: "2024-06-10")] : [], totalItems: 1)
+        }
+        let model = OverviewModel(api: api, store: nil)
+        await model.load()
+        await model.loadBars(today: today)
+        #expect(model.canGoBack)
+        model.range.offset = 2
+        let searches = await api.searches.count
+        await model.loadBars(today: today)
+        #expect(model.periods.first == period("2024-01-01", "2024-01-31"))
+        #expect(!model.canGoBack)
+        #expect(model.bar(for: model.periods[0])?.total == 0)
+        // January to May are before the first mail, so nobody has to ask.
+        #expect(await api.searches.count == searches + 7 * 2)
+
+        model.range = ChartRange(.year)
+        #expect(model.periods.count == 10)
+        #expect(model.periods.last == period("2026-01-01", "2026-12-31"))
+        #expect(!model.canGoBack)
+    }
+
+    @Test func findsTheTopSenders() async throws {
+        let api = FakeAPI { request, page in
+            guard request.direction == .incoming, request.period == nil else { return MailPage(items: [], totalItems: 0) }
+            let mails = (0..<100).map { summary(page * 100 + $0, from: $0 < 60 ? "News@Example.org" : $0 < 90 ? "b@example.org" : "\($0)@example.org") }
+            return MailPage(items: mails, totalItems: 160_000)
+        }
+        let model = OverviewModel(api: api, store: nil)
+        await model.load(now: morning)
+        let top = try #require(model.topSenders)
+        #expect(top.sample == 1000)
+        #expect(top.senders.count == 5)
+        #expect(top.senders.prefix(3).map(\.address) == ["news@example.org", "b@example.org", "90@example.org"])
+        #expect(top.senders[0].count == 600)
+        let searches = await api.searches.count
+        await model.load(now: morning.addingTimeInterval(3600))
+        #expect(await api.searches.count == searches + 4)
     }
 
     @Test func keepsOldNumbersWhenTheServerIsAway() async {
         let api = FakeAPI()
         let model = OverviewModel(api: api, store: nil)
-        await model.load(today: today)
+        await model.load()
+        await model.loadBars(today: today)
         await api.setAnswer { _, _ throws(ArchiveError) in throw .unreachable }
-        await model.load(today: today)
+        await model.load()
+        await model.loadBars(today: today)
         #expect(model.overview != nil)
+        #expect(model.bar(for: model.periods[0]) != nil)
         #expect(model.error == .unreachable)
+    }
+
+    @Test func remembersTheNumbers() async {
+        let store = OfflineStore(directory: URL.temporaryDirectory.appending(path: UUID().uuidString))
+        let first = OverviewModel(api: FakeAPI(), store: store)
+        await first.load(now: morning)
+        await first.loadBars(now: morning, today: today)
+        let api = FakeAPI()
+        let second = OverviewModel(api: api, store: store)
+        await second.loadBars(now: morning.addingTimeInterval(60), today: today)
+        #expect(second.overview?.accounts.map(\.id) == [1, 2])
+        #expect(await api.searches.count == 2)
+        await store.removeAll()
+    }
+}
+
+struct AccountTests {
+    @Test func noticesLateAccounts() throws {
+        func account(_ hours: Double, isEnabled: Bool = true, provider: String = "IMAP") -> MailAccount {
+            var account = MailAccount(id: 1, name: "", emailAddress: "", isEnabled: isEnabled, lastSync: .now.addingTimeInterval(-hours * 3600))
+            account.provider = provider
+            return account
+        }
+        #expect(!account(23).isLate())
+        #expect(account(25).isLate())
+        #expect(!account(25, isEnabled: false).isLate())
+        #expect(!account(25, provider: "IMPORT").isLate())
+        // Never fetched, which the list says anyway.
+        #expect(!MailAccount(id: 1, name: "", emailAddress: "", lastSync: Date(timeIntervalSince1970: 0)).isLate())
+    }
+
+    @Test func databaseSizeIsOnlyForAdmins() throws {
+        let stats: ArchiveStats = try decodedFixture("stats.json")
+        #expect(stats.databaseBytes == nil)
+        let admin = try ArchiveJSON.decoder.decode(ArchiveStats.self, from: Data(#"{"emails":1,"attachments":0,"databaseSizeInMB":"5432.5"}"#.utf8))
+        #expect(admin.databaseBytes == 5_696_389_120)
     }
 }

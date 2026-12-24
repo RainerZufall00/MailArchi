@@ -53,6 +53,26 @@ final class WalkthroughTests: XCTestCase {
         takePicture("anhang")
     }
 
+    func testInvoice() throws {
+        launch()
+        XCTAssert(element("E-Rechnung für Ihr Fahrrad").waitForExistence(timeout: 20))
+        element("E-Rechnung für Ihr Fahrrad").tap()
+        XCTAssert(element("xrechnung.xml").waitForExistence(timeout: 10))
+        element("xrechnung.xml").tap()
+        _ = element("Beispieldokument").waitForExistence(timeout: 20)
+        takePicture("e-rechnung")
+    }
+
+    func testOrder() throws {
+        launch()
+        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20))
+        app.buttons["Sortierung"].tap()
+        app.buttons["Älteste zuerst"].tap()
+        XCTAssert(element("Älteste zuerst entfernen").waitForExistence(timeout: 10))
+        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForNonExistence(timeout: 10))
+        takePicture("aelteste")
+    }
+
     func testPlainMailAndNeighbors() throws {
         launch()
         let mail = element("Feiertage bei uns")
@@ -123,6 +143,13 @@ final class WalkthroughTests: XCTestCase {
         openOverview()
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
         takePicture("ueberblick")
+        app.buttons["Jahre"].tap()
+        XCTAssert(element("Mails pro Jahr").waitForExistence(timeout: 10))
+        takePicture("ueberblick-jahre")
+        app.swipeUp()
+        XCTAssert(element("Häufigste Absender").exists)
+        takePicture("ueberblick-unten")
+        app.swipeDown()
         element("Mails zeigen").tap()
         XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 10))
     }

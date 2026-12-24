@@ -13,6 +13,11 @@ extension MailDate {
         date.formatted(Date.FormatStyle(date: .long, time: .shortened, timeZone: .gmt))
     }
 
+    /// "31.08.26"
+    var numeric: String {
+        date.formatted(wallClock.day(.twoDigits).month(.twoDigits).year(.twoDigits))
+    }
+
     /// As short as the section header above allows: the time for today and yesterday, otherwise the day.
     func short(now: MailDate = .now()) -> String {
         let days = MailDate.calendar.dateComponents([.day], from: startOfDay, to: now.startOfDay).day ?? 0
@@ -20,6 +25,14 @@ extension MailDate {
             ? date.formatted(wallClock.hour().minute())
             : date.formatted(wallClock.day(.twoDigits).month(.twoDigits))
     }
+}
+
+extension Date {
+    /// "Dez. 2026"
+    var shortMonth: String { formatted(wallClock.month(.abbreviated).year()) }
+
+    /// "2026"
+    var year: String { formatted(wallClock.year()) }
 }
 
 extension Period {
@@ -56,10 +69,20 @@ extension MailSummary {
     }
 }
 
+extension MailOrder {
+    var label: String {
+        switch self {
+        case .oldest: String(localized: "Älteste zuerst")
+        case .sender: String(localized: "Absender A–Z")
+        case .subject: String(localized: "Betreff A–Z")
+        }
+    }
+}
+
 extension SearchRequest {
     /// One line for the list of recent searches.
     var label: String {
-        [text, sender, folder.map(FolderName.display), period?.label].compactMap(\.self).filter { !$0.isEmpty }
+        [text, sender, folder.map(FolderName.display), period?.label, order?.label].compactMap(\.self).filter { !$0.isEmpty }
             .joined(separator: " · ")
     }
 }

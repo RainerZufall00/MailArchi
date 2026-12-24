@@ -4,6 +4,20 @@ public enum MailDirection: String, Codable, Hashable, Sendable, CaseIterable {
     case incoming, outgoing
 }
 
+/// How a list is sorted, if not by the newest mail first.
+public enum MailOrder: String, Codable, Hashable, Sendable, CaseIterable {
+    case oldest, sender, subject
+
+    /// The server's name for the field. Everything here goes up: the first day, the first letter.
+    var field: String {
+        switch self {
+        case .oldest: "sentDate"
+        case .sender: "from"
+        case .subject: "subject"
+        }
+    }
+}
+
 /// One search: the text and all filters. An empty request lists the newest mails.
 public struct SearchRequest: Codable, Hashable, Sendable {
     /// What the user typed. May contain `from:`, `to:`, `subject:` and `body:`.
@@ -15,16 +29,22 @@ public struct SearchRequest: Codable, Hashable, Sendable {
     /// Full path of a folder. The server includes its subfolders.
     public var folder: String?
     public var direction: MailDirection?
+    /// Nil starts with the newest mail.
+    public var order: MailOrder?
 
     public init(text: String = "", sender: String? = nil, period: Period? = nil, accountId: Int? = nil,
-                folder: String? = nil, direction: MailDirection? = nil) {
+                folder: String? = nil, direction: MailDirection? = nil, order: MailOrder? = nil) {
         self.text = text
         self.sender = sender
         self.period = period
         self.accountId = accountId
         self.folder = folder
         self.direction = direction
+        self.order = order
     }
+
+    /// Whether the mails come in the order of their dates.
+    public var isSortedByDate: Bool { order == nil || order == .oldest }
 
     /// False if the user typed something, but nothing the server could search for, like `???`.
     public var isSearchable: Bool {
@@ -53,6 +73,8 @@ public struct SearchRequest: Codable, Hashable, Sendable {
             ("accountId", accountId.map(String.init)),
             ("folder", folder),
             ("direction", direction?.rawValue),
+            ("sortBy", order?.field),
+            ("sortOrder", order == nil ? nil : "asc"),
             ("page", String(page)),
             ("pageSize", String(pageSize))
         ]

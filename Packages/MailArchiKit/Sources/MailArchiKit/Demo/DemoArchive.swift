@@ -24,8 +24,9 @@ public struct DemoArchive: ArchiveAPI {
 
     public func accounts() -> [MailAccount] {
         let synced = Date.now.addingTimeInterval(-12 * 60)
+        let late = Date.now.addingTimeInterval(-49 * 60 * 60)
         return [MailAccount(id: 1, name: language.pick("Privat", "Personal"), emailAddress: "jo@example.org", lastSync: synced),
-                MailAccount(id: 2, name: language.pick("Verein", "Club"), emailAddress: "kasse@ruderclub.example", lastSync: synced)]
+                MailAccount(id: 2, name: language.pick("Verein", "Club"), emailAddress: "kasse@ruderclub.example", lastSync: late)]
     }
 
     public func folders(of accountId: Int) -> [FolderNode] {
@@ -47,7 +48,13 @@ public struct DemoArchive: ArchiveAPI {
 
     public func search(_ request: SearchRequest, page: Int, pageSize: Int) -> MailPage {
         guard request.isSearchable else { return MailPage(items: [], totalItems: 0) }
-        let found = mails.filter { matches($0, request) }
+        var found = mails.filter { matches($0, request) }
+        switch request.order {
+        case nil: break
+        case .oldest: found.reverse()
+        case .sender: found.sort { $0.from < $1.from }
+        case .subject: found.sort { $0.subject < $1.subject }
+        }
         return MailPage(items: found.dropFirst((page - 1) * pageSize).prefix(pageSize).map(\.summary), totalItems: found.count)
     }
 
@@ -58,7 +65,15 @@ public struct DemoArchive: ArchiveAPI {
 
     public func attachment(_ attachmentId: Int, of mailId: Int) throws(ArchiveError) -> Data {
         guard let attachment = try mail(mailId).attachments.first(where: { $0.id == attachmentId }) else { throw .mailGone }
-        return attachment.contentType == "image/png" ? DemoMails.logo : DemoMails.pdf(in: language)
+        return switch attachment.contentType {
+        case "image/png": DemoMails.logo
+        case "text/xml": DemoMails.invoiceXML
+        default: DemoMails.pdf(in: language)
+        }
+    }
+
+    public func invoice(_ attachmentId: Int, of mailId: Int) throws(ArchiveError) -> Data {
+        DemoMails.pdf(in: language)
     }
 
     public func message(_ id: Int, original: Bool) throws(ArchiveError) -> Data {

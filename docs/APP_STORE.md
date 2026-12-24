@@ -23,11 +23,12 @@ FINDEN
 
 LESEN
 • Newsletter, einfache Mails und Anhänge in einer aufgeräumten Ansicht, hell und dunkel.
+• E-Rechnungen (XRechnung) erscheinen als lesbares PDF.
 • Die zuletzt geöffneten Mails bleiben ohne Internet lesbar.
 • Drei Spalten auf dem iPad.
 
 ÜBERBLICK
-• Dein Archiv in Zahlen: Mails pro Monat, empfangen, gesendet und je Konto.
+• Dein Archiv in Zahlen: Mails pro Monat und Jahr, empfangen und gesendet, häufigste Absender und der Stand jedes Kontos.
 
 PRIVAT
 • Die App spricht nur mit deinem Server. Keine Werbung, keine Statistik, kein Benutzerkonto beim Entwickler.
@@ -58,11 +59,12 @@ FIND
 
 READ
 • Newsletters, plain mails and attachments in a tidy view, light and dark.
+• E-invoices (XRechnung) appear as a readable PDF.
 • The mails you opened last stay readable without a connection.
 • Three columns on the iPad.
 
 OVERVIEW
-• Your archive in numbers: mails per month, received, sent and by account.
+• Your archive in numbers: mails per month and year, received and sent, top senders and the state of each account.
 
 PRIVATE
 • The app only talks to your server. No ads, no analytics, no account with the developer.

@@ -32,11 +32,24 @@ nonisolated enum SentenceSearch {
         "offer from Miller about the roof" → sender "Miller", keywords ["offer", "roof"]
         """
 
-    static var isAvailable: Bool {
+    static var isAvailable: Bool { obstacle == nil }
+
+    /// Why this device can't do it, and what helps. Nil if it can.
+    static var obstacle: LocalizedStringResource? {
         #if DEBUG
-        if isFaked { return true }
+        if isFaked { return nil }
         #endif
-        return SystemLanguageModel.default.availability == .available && SystemLanguageModel.default.supportsLocale()
+        let model = SystemLanguageModel.default
+        switch model.availability {
+        case .available:
+            return model.supportsLocale() ? nil : "Das Sprachmodell von Apple kann deine Sprache noch nicht."
+        case .unavailable(.appleIntelligenceNotEnabled):
+            return "Schalte dafür in den iOS-Einstellungen Apple Intelligence ein."
+        case .unavailable(.modelNotReady):
+            return "iOS lädt das Sprachmodell noch. Das kann nach dem Einschalten von Apple Intelligence eine Weile dauern."
+        case .unavailable:
+            return "Dieses Gerät unterstützt Apple Intelligence nicht. Die normale Suche funktioniert trotzdem."
+        }
     }
 
     static func request(for sentence: String, now: MailDate = .now()) async throws -> SearchRequest {

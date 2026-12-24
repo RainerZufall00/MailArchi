@@ -47,6 +47,10 @@ public struct ArchiveClient: ArchiveAPI {
         try await data("emails/\(mailId)/attachments/\(attachmentId)")
     }
 
+    public func invoice(_ attachmentId: Int, of mailId: Int) async throws(ArchiveError) -> Data {
+        try await data("emails/\(mailId)/attachments/\(attachmentId)/invoice-pdf")
+    }
+
     public func message(_ id: Int, original: Bool) async throws(ArchiveError) -> Data {
         try await data("emails/\(id)/\(original ? "raw" : "eml")")
     }

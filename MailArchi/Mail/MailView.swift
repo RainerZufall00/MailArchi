@@ -21,9 +21,9 @@ struct MailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                MailHeader(mail: open.mail, cc: model?.mail?.cc ?? "")
+                MailHeader(mail: open.mail, cc: model?.mail?.cc ?? "", bcc: model?.mail?.bcc ?? "")
                 if let model {
-                    AttachmentList(model: model, previewedFile: $previewedFile, problem: $problem)
+                    AttachmentList(model: model, previewedFile: $previewedFile, sharedFile: $sharedFile, problem: $problem)
                     MissingImages(model: model)
                     MailBody(model: model)
                 }
@@ -121,6 +121,7 @@ struct MailView: View {
 private struct MailHeader: View {
     let mail: MailSummary
     let cc: String
+    let bcc: String
     @State private var showsAllRecipients = false
 
     var body: some View {
@@ -145,6 +146,10 @@ private struct MailHeader: View {
                             Text("Kopie an \(cc)")
                                 .lineLimit(showsAllRecipients ? nil : 1)
                         }
+                        if !bcc.isEmpty {
+                            Text("Blindkopie an \(bcc)")
+                                .lineLimit(showsAllRecipients ? nil : 1)
+                        }
                         Text(mail.sentDate.full)
                         Text(FolderName.display(mail.folderName))
                     }
@@ -165,12 +170,13 @@ private struct MailHeader: View {
 private struct AttachmentList: View {
     let model: MailModel
     @Binding var previewedFile: URL?
+    @Binding var sharedFile: SharedFile?
     @Binding var problem: Explanation?
     @State private var loading: MailAttachment.ID?
 
     var body: some View {
         ForEach(model.attachments) { attachment in
-            Button { open(attachment) } label: {
+            Button { load(attachment) { previewedFile = $0 } } label: {
                 HStack(spacing: 13) {
                     FileIcon(name: attachment.fileName)
                     VStack(alignment: .leading, spacing: 1) {
@@ -196,15 +202,21 @@ private struct AttachmentList: View {
             }
             .buttonStyle(.plain)
             .disabled(loading != nil)
+            .contextMenu {
+                // The preview may have been a PDF made from it.
+                Button("Original teilen", systemImage: "square.and.arrow.up") {
+                    load(attachment, asSent: true) { sharedFile = SharedFile(url: $0) }
+                }
+            }
         }
     }
 
-    private func open(_ attachment: MailAttachment) {
+    private func load(_ attachment: MailAttachment, asSent: Bool = false, then use: @escaping (URL) -> Void) {
         loading = attachment.id
         Task {
             defer { loading = nil }
             do throws(ArchiveError) {
-                previewedFile = try await model.file(for: attachment)
+                use(try await asSent ? model.file(for: attachment) : model.readableFile(for: attachment))
             } catch {
                 problem = error.explanation
             }

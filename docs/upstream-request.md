@@ -5,10 +5,10 @@ commit `852a78f`.
 
 ---
 
-**API: four small additions that would help clients**
+**API: five small additions that would help clients**
 
 Hi, and thank you for the API! I'm building a free, open-source iOS client
-([MailArchi](https://github.com/RainerZufall00/MailArchi), read-only), and it already works well. Four things can't be
+([MailArchi](https://github.com/RainerZufall00/MailArchi), read-only), and it already works well. Five things can't be
 solved in a client. In the order in which they would help:
 
 1. **`contentId` in the attachment list of `GET /emails/{id}`.** HTML mails refer to inline images as `cid:…`, but the
@@ -19,8 +19,10 @@ solved in a client. In the order in which they would help:
 3. **`from:` and `to:` also searching the display name.** `from:Mustermann` finds nothing if the name isn't part of the
    address.
 4. **The numbers of the dashboard**, for example as `GET /stats/history`: mails per month and top senders. A client can
-   count the months with one search each, but every count is an entry in the access log, and top senders aren't
-   available at all.
+   count the months with one search each, but every count is an entry in the access log, and top senders can only be
+   counted in a sample.
+5. **A filter for mails with attachments**, for example `hasAttachments=true` in `GET /emails`. The list says which
+   mails have some, but a client can't search for them.
 
 One note on the documentation: `sentDate` is described as UTC, but the API returns the server's local time
 (`TimeZone__DisplayTimeZoneId`) without an offset. Adding the offset, or a sentence in `API.md`, would spare others the

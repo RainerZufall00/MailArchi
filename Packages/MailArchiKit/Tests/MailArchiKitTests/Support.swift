@@ -58,7 +58,22 @@ actor FakeAPI: ArchiveAPI {
         guard let stored else { throw failure }
         return stored.mail
     }
-    func attachment(_ attachmentId: Int, of mailId: Int) async throws(ArchiveError) -> Data { throw .downloadsDisabled }
+    /// What every attachment contains. Nil if downloads are blocked.
+    var file: Data?
+    func setFile(_ file: Data?) { self.file = file }
+    func attachment(_ attachmentId: Int, of mailId: Int) async throws(ArchiveError) -> Data {
+        guard let file else { throw .downloadsDisabled }
+        return file
+    }
+    /// Nil if the attachment is no e-invoice.
+    var invoice: Data?
+    private(set) var invoiceRequests = 0
+    func setInvoice(_ invoice: Data?) { self.invoice = invoice }
+    func invoice(_ attachmentId: Int, of mailId: Int) async throws(ArchiveError) -> Data {
+        invoiceRequests += 1
+        guard let invoice else { throw .mailGone }
+        return invoice
+    }
     func message(_ id: Int, original: Bool) async throws(ArchiveError) -> Data {
         messageRequests.append(original)
         guard let stored, !stored.message.isEmpty else { throw .downloadsDisabled }

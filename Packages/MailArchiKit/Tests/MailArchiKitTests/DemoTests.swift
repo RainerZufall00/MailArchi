@@ -15,8 +15,8 @@ struct DemoTests {
     }
 
     @Test func hasMailsForEveryMonthButNoneFromTheFuture() {
-        for month in OverviewModel.lastMonths(until: wallClock("2026-12-23")) {
-            #expect(demo.search(SearchRequest(period: Period(.month, around: month)), page: 1, pageSize: 1).totalItems > 0)
+        for month in ChartRange().periods(until: wallClock("2026-12-23")) {
+            #expect(demo.search(SearchRequest(period: month), page: 1, pageSize: 1).totalItems > 0)
         }
         let early = DemoArchive(language: .german, now: wallClock("2026-12-23T00:05:00"))
         #expect(early.search(SearchRequest(), page: 1, pageSize: 1).items[0].sentDate < wallClock("2026-12-23T00:05:00"))

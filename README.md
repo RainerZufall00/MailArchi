@@ -13,7 +13,7 @@ app only reads.
   Apple's language model does this on the device and never sees a mail. Needs Apple Intelligence.
 - **Read** newsletters, plain mails and attachments in native views. No JavaScript runs in mails.
 - **Offline:** the last 200 mails you opened stay readable, encrypted on the device.
-- **Overview:** the archive in numbers, month by month.
+- **Overview:** the archive in numbers, by month and year, with top senders and the state of each account.
 - **Face ID** protects the app, and the app switcher shows no content.
 
 German and English, iOS and iPadOS 27 or newer.

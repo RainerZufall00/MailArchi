@@ -6,6 +6,8 @@ public struct MailAccount: Codable, Identifiable, Hashable, Sendable {
     public var name: String
     public var emailAddress: String
     public var isEnabled: Bool
+    /// "IMPORT" for mails from a file. Nothing is fetched for those.
+    var provider: String?
     /// When the server last fetched mails. Use `lastSynced`, which knows about "never".
     var lastSync: Date
 
@@ -20,6 +22,12 @@ public struct MailAccount: Codable, Identifiable, Hashable, Sendable {
     /// When the server last fetched mails, or nil if it never did. The server sends 1 January 1970 for that.
     public var lastSynced: Date? {
         lastSync.timeIntervalSince1970 > 0 ? lastSync : nil
+    }
+
+    /// Whether new mails should have arrived in the last 24 hours, but the server hasn't looked for any.
+    public func isLate(now: Date = .now) -> Bool {
+        guard isEnabled, provider != "IMPORT", let lastSynced else { return false }
+        return now.timeIntervalSince(lastSynced) > 24 * 60 * 60
     }
 }
 
@@ -71,6 +79,12 @@ extension [FolderNode] {
 public struct ArchiveStats: Codable, Hashable, Sendable {
     public var emails: Int
     public var attachments: Int
+    /// Empty unless the key belongs to an admin.
+    var databaseSizeInMB: String?
+
+    public var databaseBytes: Int? {
+        databaseSizeInMB.flatMap(Double.init).map { Int($0 * 1_048_576) }
+    }
 
     public init(emails: Int, attachments: Int) {
         self.emails = emails
@@ -132,6 +146,11 @@ public struct MailAttachment: Codable, Identifiable, Hashable, Sendable {
         self.contentType = contentType
         self.size = size
     }
+
+    /// E-invoices are XML files, but not every XML file is one.
+    public var isXML: Bool {
+        fileName.lowercased().hasSuffix(".xml") || ["application/xml", "text/xml"].contains(contentType.lowercased())
+    }
 }
 
 public struct MailDetail: Codable, Identifiable, Hashable, Sendable {
@@ -141,6 +160,8 @@ public struct MailDetail: Codable, Identifiable, Hashable, Sendable {
     public var from: String
     public var to: String
     public var cc: String
+    /// Only known for mails sent from the archived account. Missing in mails stored by the first version.
+    public var bcc: String?
     public var sentDate: MailDate
     public var isOutgoing: Bool
     public var hasAttachments: Bool
@@ -151,7 +172,7 @@ public struct MailDetail: Codable, Identifiable, Hashable, Sendable {
     /// Whether the server kept the mail exactly as it was received.
     public var hasRawMessage: Bool
 
-    public init(summary: MailSummary, cc: String = "", textBody: String? = nil, htmlBody: String? = nil,
+    public init(summary: MailSummary, cc: String = "", bcc: String? = nil, textBody: String? = nil, htmlBody: String? = nil,
                 attachments: [MailAttachment] = [], hasRawMessage: Bool = false) {
         id = summary.id
         accountId = summary.accountId
@@ -159,6 +180,7 @@ public struct MailDetail: Codable, Identifiable, Hashable, Sendable {
         from = summary.from
         to = summary.to
         self.cc = cc
+        self.bcc = bcc
         sentDate = summary.sentDate
         isOutgoing = summary.isOutgoing
         hasAttachments = summary.hasAttachments

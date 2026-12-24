@@ -37,6 +37,7 @@ private struct SettingsView: View {
                 server
                 if !archive.isDemo { protection }
                 storage
+                sentenceSearch
                 about
             }
             .navigationTitle("Einstellungen")
@@ -96,14 +97,28 @@ private struct SettingsView: View {
         }
     }
 
+    private var sentenceSearch: some View {
+        Section("Suche in Alltagssprache") {
+            if let obstacle = SentenceSearch.obstacle {
+                Label { Text(obstacle) } icon: { Image(systemName: "sparkles").foregroundStyle(.secondary) }
+            } else {
+                Label {
+                    Text("Bereit. Schreib einen Satz ins Suchfeld und tippe auf „Als Satz verstehen“.")
+                } icon: {
+                    Image(systemName: "sparkles").foregroundStyle(.tint)
+                }
+                if isTestVersion {
+                    NavigationLink("Satzsuche testen") { SentenceTestView() }
+                }
+            }
+        }
+    }
+
     private var about: some View {
         Section {
             NavigationLink("Datenschutz") { PrivacyView() }
             if let project = URL(string: "https://github.com/RainerZufall00/MailArchi") {
                 Link("Quellcode und Feedback auf GitHub", destination: project)
-            }
-            if isTestVersion, SentenceSearch.isAvailable {
-                NavigationLink("Satzsuche testen") { SentenceTestView() }
             }
             LabeledContent("Version", value: Self.version)
         } footer: {

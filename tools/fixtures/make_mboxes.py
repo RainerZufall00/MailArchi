@@ -68,6 +68,26 @@ NEWSLETTER = """<html><head><style>td { font-family: Georgia, serif }</style></h
 INVOICE = """<p>Guten Tag,</p><p>wir buchen <b>78,40&nbsp;€</b> am 14. September ab.</p>
 <p><img src="cid:logo@hellstrom.example" alt="Hellstrom"></p>"""
 
+E_INVOICE = b"""<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+ xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+ xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+<cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>
+<cbc:ID>2025-118</cbc:ID><cbc:IssueDate>2025-12-01</cbc:IssueDate><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+<cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:RegistrationName>Radhaus</cbc:RegistrationName>
+</cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty>
+<cac:AccountingCustomerParty><cac:Party><cac:PartyLegalEntity><cbc:RegistrationName>Jo Beispiel</cbc:RegistrationName>
+</cac:PartyLegalEntity></cac:Party></cac:AccountingCustomerParty>
+<cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount currencyID="EUR">50.00</cbc:TaxExclusiveAmount>
+<cbc:TaxInclusiveAmount currencyID="EUR">59.50</cbc:TaxInclusiveAmount>
+<cbc:PayableAmount currencyID="EUR">59.50</cbc:PayableAmount></cac:LegalMonetaryTotal>
+<cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:InvoicedQuantity unitCode="C62">1</cbc:InvoicedQuantity>
+<cbc:LineExtensionAmount currencyID="EUR">50.00</cbc:LineExtensionAmount><cac:Item><cbc:Name>Inspektion</cbc:Name></cac:Item>
+<cac:Price><cbc:PriceAmount currencyID="EUR">50.00</cbc:PriceAmount></cac:Price></cac:InvoiceLine>
+</Invoice>
+"""
+
 FOLDERS = {
     "INBOX": [
         mail(1, "Petra Mustermann <pm77@mailbox.example>", ME, "Wochenende am See", at(2025, 7, 11, 16, 20),
@@ -91,6 +111,11 @@ FOLDERS = {
              files=[("Rechnung_2025-08.pdf", "application/pdf", PDF)]),
         mail(8, "Hellstrom <rechnung@hellstrom.example>", ME, "Ihre Rechnungen für Juli", at(2025, 7, 31, 15, 30),
              "Wir buchen 81,10 € am 14. August ab."),
+    ],
+    "Werkstatt": [
+        mail(10, "Radhaus <werkstatt@radhaus.example>", ME, "Ihr Fahrrad ist fertig", at(2025, 12, 1, 10, 0),
+             "Die Unterlagen liegen bei.", files=[("xrechnung.xml", "application/xml", E_INVOICE),
+                                                    ("notizen.xml", "application/xml", b"<notizen/>")]),
     ],
     "Gesendet": [
         mail(9, ME, "Petra Mustermann <pm77@mailbox.example>", "Re: Wochenende am See", at(2025, 7, 11, 18, 0),

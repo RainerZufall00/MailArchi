@@ -77,7 +77,27 @@ public final class MailModel {
         }
     }
 
-    /// The attachment as a file, for previews and sharing.
+    /// The attachment as a file people can read: an e-invoice becomes a PDF.
+    public func readableFile(for attachment: MailAttachment) async throws(ArchiveError) -> URL {
+        if attachment.isXML, let pdf = try await invoice(in: attachment) { return pdf }
+        return try await file(for: attachment)
+    }
+
+    /// Nil if the attachment is no e-invoice, or if the server doesn't know how to read them.
+    private func invoice(in attachment: MailAttachment) async throws(ArchiveError) -> URL? {
+        let name = attachment.fileName.replacing(#/\.xml$/#.ignoresCase(), with: "") + ".pdf"
+        let pdf = MailAttachment(id: attachment.id, fileName: name, contentType: "application/pdf", size: 0)
+        if let file = await store.attachment(pdf, of: id) { return file }
+        // An XML file that is already here was no invoice the last time.
+        if await store.attachment(attachment, of: id) != nil { return nil }
+        do {
+            return try await save(try await api.invoice(attachment.id, of: id), as: pdf)
+        } catch .mailGone, .serverFailed {
+            return nil
+        }
+    }
+
+    /// The attachment as it was sent.
     public func file(for attachment: MailAttachment) async throws(ArchiveError) -> URL {
         if let file = await store.attachment(attachment, of: id) { return file }
         return try await save(try await api.attachment(attachment.id, of: id), as: attachment)

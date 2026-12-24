@@ -32,6 +32,7 @@ struct SearchRequestTests {
         let request = SearchRequest()
         #expect(request.isSearchable)
         #expect(request.queryItems(page: 1, pageSize: 50).map(\.name) == ["page", "pageSize"])
+        #expect(SearchRequest(order: .sender).queryItems(page: 1, pageSize: 50).prefix(2).map(\.value) == ["from", "asc"])
     }
 
     @Test func unreadableTextIsNoRequestForEverything() {
