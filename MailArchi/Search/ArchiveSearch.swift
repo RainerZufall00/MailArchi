@@ -64,21 +64,36 @@ struct ArchiveSearch: ViewModifier {
     }
 }
 
-/// Looks like the search field. It stands above the tab bar, where the system has no place for a real one.
+/// Leads to the search. It stands above the tab bar, where the system has no place for a real search field, and in
+/// colour, because it is what the app is for.
 struct SearchFieldButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Label("Alte Mails durchsuchen", systemImage: "magnifyingglass")
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                .padding(.horizontal, 16)
-                .contentShape(.capsule)
+            HStack(spacing: 14) {
+                Image(systemName: "magnifyingglass").font(.title3.weight(.semibold))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Alte Mails durchsuchen").font(.headline)
+                    if SentenceSearch.isAvailable {
+                        Text("Auch mit ganzen Sätzen").font(.footnote)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if SentenceSearch.isAvailable {
+                    Image(systemName: "sparkles").font(.title3)
+                }
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 9)
+            .frame(minHeight: 56)
+            .contentShape(.capsule)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .padding(.horizontal, 28)
+        .glassEffect(.regular.tint(.accentFill).interactive(), in: .capsule)
+        .accessibilityLabel("Alte Mails durchsuchen")
+        .padding(.horizontal, 20)
         .padding(.bottom, 8)
     }
 }
@@ -97,6 +112,14 @@ private struct SearchSuggestions: View {
     var body: some View {
         List {
             if exactRequest.text.isEmpty {
+                if SentenceSearch.isAvailable {
+                    Label {
+                        Text("Schreib einen ganzen Satz, zum Beispiel: „Rechnung von Hellstrom letzten Sommer“")
+                    } icon: {
+                        Image(systemName: "sparkles").foregroundStyle(.tint)
+                    }
+                    .listRowSeparator(.hidden)
+                }
                 if archive.recentSearches.isEmpty {
                     tips
                 } else {
@@ -144,6 +167,7 @@ private struct SearchSuggestions: View {
                 .padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
+            .tint(.accentFill)
             .buttonBorderShape(.roundedRectangle(radius: 22))
             .disabled(isThinking)
             if hasFailed {
@@ -157,9 +181,6 @@ private struct SearchSuggestions: View {
     private var tips: some View {
         Section("So findest du mehr") {
             Text("Alle Wörter müssen in der Mail vorkommen. „Rechnung“ findet auch „Rechnungen“.")
-            if SentenceSearch.isAvailable {
-                Text("Oder schreib einen ganzen Satz: „Rechnung von Hellstrom letzten Sommer“.")
-            }
             Text("**from:** und **to:** suchen in der Adresse, **subject:** und **body:** in Betreff und Text.")
         }
         .foregroundStyle(.secondary)

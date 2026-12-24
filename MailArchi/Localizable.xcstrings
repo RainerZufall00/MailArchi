@@ -373,6 +373,16 @@
         }
       }
     },
+    "Auch mit ganzen Sätzen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whole sentences work, too"
+          }
+        }
+      }
+    },
     "Beim Öffnen fragt die App nach Face ID, Touch ID oder dem Gerätecode." : {
       "localizations" : {
         "en" : {
@@ -1283,16 +1293,6 @@
         }
       }
     },
-    "Oder schreib einen ganzen Satz: „Rechnung von Hellstrom letzten Sommer“." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Or write a whole sentence: “invoice from Hellstrom last summer”."
-          }
-        }
-      }
-    },
     "Offline-Speicher" : {
       "localizations" : {
         "en" : {
@@ -1389,6 +1389,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on Apple Intelligence in the iOS settings to use it."
+          }
+        }
+      }
+    },
+    "Schreib einen ganzen Satz, zum Beispiel: „Rechnung von Hellstrom letzten Sommer“" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a whole sentence, for example: “invoice from Hellstrom last summer”"
           }
         }
       }

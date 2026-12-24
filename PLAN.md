@@ -29,7 +29,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 | Server | Einer in der Oberfläche, Datenmodell für mehrere vorbereitet |
 | HTTP | Nur für lokale Adressen und mit Warnung, sonst HTTPS |
 | Offline | Zuletzt geöffnete Mails |
-| Startbildschirm | Neueste Mails, Suchfeld unten über der Tab-Leiste; weitere Tabs für Ordner und Überblick |
+| Startbildschirm | Neueste Mails, farbiges Suchfeld unten über der Tab-Leiste mit Hinweis auf die Satzsuche; weitere Tabs für Ordner und Überblick |
 | Überblick | Zahlen und Verlauf des Archivs wie im Dashboard der Weboberfläche, soweit die API sie hergibt |
 | Eingebettete Bilder | Automatisch bis etwa 5 MB, darüber auf Knopfdruck |
 | Externe Bilder | Werden immer geladen |
