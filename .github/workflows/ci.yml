@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       store:
-        description: 'App Store: only take the pictures for it, in German and English'
-        type: boolean
-        default: false
+        description: 'App Store: only take the pictures for it. "all" or the name of a device, such as "iPhone Duo"'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -55,8 +55,16 @@ jobs:
       - name: Test MailArchiKit
         run: swift test --package-path Packages/MailArchiKit
 
+      - name: Probe the iPhone Duo
+        if: inputs.store
+        run: bash ci_scripts/duo_probe.sh || true
+
       - name: Build and walk through the demo
-        run: ci_scripts/ui_tests.sh ${{ inputs.store && 'store' || '' }}
+        env:
+          STORE: ${{ inputs.store }}
+        run: |
+          trap 'cp probe/* build/screenshots/ || true' EXIT
+          ci_scripts/ui_tests.sh ${STORE:+store "$STORE"}
 
       - name: Keep the screenshots
         if: always()

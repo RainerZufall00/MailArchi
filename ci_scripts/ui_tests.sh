@@ -2,8 +2,9 @@
 # Builds the app, walks through its demo on an iPhone and an iPad simulator, and saves the pictures to
 # build/screenshots. Also checks that every text of the app has a translation.
 #
-#     ci_scripts/ui_tests.sh          runs all tests
-#     ci_scripts/ui_tests.sh store    only takes the pictures for tools/store, in German and English. Needs Xcode 27.3.
+#     ci_scripts/ui_tests.sh              runs all tests
+#     ci_scripts/ui_tests.sh store all    only takes the pictures for tools/store, in German and English. Needs
+#                                         Xcode 27.3. With the name of a device instead of "all": only on that one.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -12,6 +13,7 @@ mkdir -p build/screenshots
 
 if [ "${1:-}" = store ]; then
   DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)" "iPhone Duo") LANGUAGES=(de_DE en_GB) TESTS=-only-testing:MailArchiUITests/StoreTests
+  [ "${2:-all}" = all ] || DEVICES=("$2")
 else
   DEVICES=("iPhone 18 Pro" "iPad Pro 11-inch (M5)") LANGUAGES=("") TESTS=-skip-testing:MailArchiUITests/StoreTests
 fi
