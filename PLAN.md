@@ -29,7 +29,8 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 | Server | Einer in der Oberfläche, Datenmodell für mehrere vorbereitet |
 | HTTP | Nur für lokale Adressen und mit Warnung, sonst HTTPS |
 | Offline | Zuletzt geöffnete Mails |
-| Startbildschirm | Neueste Mails, farbiges Suchfeld unten über der Tab-Leiste mit Hinweis auf die Satzsuche; weitere Tabs für Ordner und Überblick |
+| Hauptseite | Der Überblick, auf dem iPhone mit farbigem Suchfeld unten und Hinweis auf die Satzsuche |
+| Postfächer | Liegen auf jedem Gerät ganz links: Überblick, neueste Mails und die Ordner je Konto. Konten lassen sich einklappen, die App merkt es sich. Auf dem iPhone wischt man wie in Apple Mail nach rechts dorthin, Tabs gibt es keine |
 | Erster Start | Kurze Tour mit allen Funktionen, überspringbar und in den Einstellungen wieder aufrufbar |
 | Überblick | Zahlen und Verlauf des Archivs wie im Dashboard der Weboberfläche, soweit die API sie hergibt |
 | Eingebettete Bilder | Automatisch bis etwa 5 MB, darüber auf Knopfdruck |
@@ -42,7 +43,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 ### Gesetzt, falls kein Widerspruch kommt
 
 - **Oberfläche:** SwiftUI mit den Bedienelementen des Systems. Nur der Inhalt von HTML-Mails läuft über WebKit; Kopfzeile, Anhänge und reine Textmails sind nativ.
-- **Suchfeld:** Auf dem iPhone sitzt es auch beim Tippen und in der Trefferliste unten. Auf dem iPad steht es oben in der Seitenleiste.
+- **Suchfeld:** Auf dem iPhone sitzt es überall unten, auch beim Tippen, in Mail-Listen und bei den Postfächern. Auf dem iPad steht es oben in der Seitenleiste.
 - **Entwurf zuerst:** Die Hauptansichten wurden als Bilder abgestimmt, bevor sie gebaut wurden.
 - **API-Key:** einfügen und Verbindung testen, QR-Code später. Der Key gehört einem eigenen Nutzer ohne Admin-Rechte. In der App heißt er „API-Schlüssel“ wie in der Weboberfläche.
 - **Suchwörter nach der Suche:** Sie wandern aus dem Suchfeld in die Chips. Das Feld ist danach leer für die nächste Suche, und jeder Teil lässt sich einzeln entfernen.
@@ -153,8 +154,8 @@ Einen Aufruf für das ganze Dashboard gibt es nicht. Die App setzt es zusammen, 
 
 - **Abgleich überfällig:** Ist ein aktives Konto länger als 24 Stunden nicht abgeglichen, warnt die App. Importierte Konten sind ausgenommen.
 - **Nicht verfügbar:** Absender aus dem ganzen Archiv, Speicher je Konto und Anhänge getrennt nach Richtung. Die Diagrammdaten der Weboberfläche (`/Home/ChartData`) verlangen deren Anmeldung, der Key reicht nicht. Die Größe der Datenbank sehen nur Admins.
-- **Jede Zählung steht als Suche im Zugriffsprotokoll.** Beim ersten Öffnen sind das mit zwei Konten bis zu 38 Einträge. Deshalb lädt die App den Überblick erst beim Öffnen des Tabs und merkt sich vergangene Zeiträume und die Absender einen Tag lang. Ziehen zum Aktualisieren lädt alles neu.
-- **Antippen:** Ein Balken zeigt seine Zahlen, „Mails zeigen“ öffnet die Trefferliste mit diesem Zeitraum. Absender und Konten führen ebenfalls zu ihren Mails.
+- **Jede Zählung steht als Suche im Zugriffsprotokoll.** Beim ersten Öffnen sind das mit zwei Konten bis zu 38 Einträge. Der Überblick ist die Hauptseite und wird oft geöffnet. Deshalb merkt sich die App vergangene Zeiträume und die Absender einen Tag lang, alles andere eine Stunde. Ziehen zum Aktualisieren lädt alles neu.
+- **Antippen:** Die Kachel „Mails“ führt zu den neuesten Mails. Ein Balken zeigt seine Zahlen, „Mails zeigen“ öffnet die Trefferliste mit diesem Zeitraum. Absender und Konten führen ebenfalls zu ihren Mails.
 
 ### Anfrage an Mail-Archiver
 
@@ -186,7 +187,7 @@ Die App wartet nicht darauf. Der MIME-Leser ist gebaut und könnte mit `contentI
 
 ### Woran man es merkt
 
-- **Navigation:** Tab-Leiste, Titel, Suchfeld und Menüs kommen vom System und übernehmen damit das aktuelle iOS-Design. Zurückwischen funktioniert überall, die Liste bleibt an ihrer Stelle.
+- **Navigation:** Seitenleiste, Titel, Suchfeld und Menüs kommen vom System und übernehmen damit das aktuelle iOS-Design. Zurückwischen funktioniert überall, die Liste bleibt an ihrer Stelle.
 - **Gesten:** Zum Aktualisieren ziehen, langes Drücken auf eine Mail zeigt ein Menü mit Teilen und „Im Web öffnen“.
 - **Suchen:** Beim Tippen erscheinen die letzten Suchen vom Gerät. Der Server wird erst nach der Bestätigung gefragt.
 - **Warten:** Platzhalter in Form der Liste statt eines leeren Bildschirms. Leere Ergebnisse und Fehler haben eigene Ansichten mit einem nächsten Schritt.
@@ -233,7 +234,7 @@ Ohne Apple Intelligence fehlt nur dieser Knopf, die normale Suche bleibt gleich.
 ### Offline-Speicher
 
 - Gespeichert werden Text, HTML und eingebettete Bilder der zuletzt geöffneten Mails, Anhänge nur, wenn sie geöffnet wurden.
-- Ist der Server nicht erreichbar, zeigt der Startbildschirm statt der neuesten Mails die Liste „Zuletzt geöffnet“.
+- Ist der Server nicht erreichbar, steht unter „Neueste Mails“ die Liste „Zuletzt geöffnet“. Der Überblick zeigt die letzten Zahlen und einen Knopf dorthin.
 - Grenze: 200 Mails oder 250 MB, die ältesten fallen heraus.
 - Dazu kommen die zuletzt geladene Liste und die letzten Suchen.
 - Alles ist vom iCloud-Backup ausgenommen, in den Einstellungen löschbar, beim Abmelden automatisch gelöscht.
@@ -257,7 +258,7 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 | --- | --- | --- |
 | 0 | **Gerüst und Entwurf:** Workflows, Testdaten, Demo-API, Screenshots aus dem Simulator; Entwurf für Start, Trefferliste, Mail, Ordner und Überblick | Ein Push liefert grüne Tests und Bilder der leeren App; der Nutzer hat den Entwurf freigegeben |
 | 1 | **Verbindung:** Adresse und Key eingeben, testen, in der Keychain speichern; Meldungen für 401, 404, leere Kontenliste und HTML statt JSON | Die Kontenliste vom echten Server erscheint auf dem iPhone, und jeder Fehlerfall sagt, was zu tun ist |
-| 2 | **Suche und Ordner:** Trefferliste, Chips, Nachladen, letzte Suchen, Ordner-Tab, Meldung für 429 | Eine bekannte alte Mail wird über die Adresse des Absenders und den Zeitraum gefunden; alle Eingaben aus der Regeltabelle liefern das Erwartete; beim zweiten Start steht die Liste sofort da |
+| 2 | **Suche und Ordner:** Trefferliste, Chips, Nachladen, letzte Suchen, Postfachliste, Meldung für 429 | Eine bekannte alte Mail wird über die Adresse des Absenders und den Zeitraum gefunden; alle Eingaben aus der Regeltabelle liefern das Erwartete; beim zweiten Start steht die Liste sofort da |
 | 3 | **Mail-Ansicht:** HTML, Bilder, Anhänge mit Vorschau, Teilen, „Im Web öffnen“, Platzhalter für 403 | Newsletter, reine Textmail, Mail mit Logo und Mail mit PDF werden richtig angezeigt, hell und dunkel |
 | 4 | **Suche in Alltagssprache** | 21 deutsche und 10 englische Beispielsätze ergeben auf dem iPhone 15 Pro die erwarteten Chips |
 | 5 | **iPad, Offline und Überblick:** drei Spalten, Tastaturkürzel, gespeicherte Mails, „Zuletzt geöffnet“, Überblick mit Verlauf und Konten | Eine geöffnete Mail ist im Flugmodus zu finden und lesbar; eine ausgeschaltete API löscht nichts; die Zahlen im Überblick stimmen mit der Weboberfläche überein |

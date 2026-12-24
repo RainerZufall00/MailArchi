@@ -3,8 +3,9 @@ import Observation
 
 /// Counts the mails for the overview.
 ///
-/// Every count is a search, and with it an entry in the server's access log. So the past is counted once a day,
-/// and one search follows the other: a big archive takes a moment for each, and the server has other work, too.
+/// Every count is a search, and with it an entry in the server's access log. So the past is counted once a day and
+/// the present once an hour, however often the user comes back to the overview. One search follows the other: a big
+/// archive takes a moment for each, and the server has other work, too.
 @MainActor
 @Observable
 public final class OverviewModel {
@@ -21,12 +22,15 @@ public final class OverviewModel {
     private var barsError: ArchiveError?
     private var counted: [Period: MailBar] = [:]
     private var today = MailDate.now()
+    /// When everything but the bars was brought up to date.
+    private var loaded: Date?
 
     @ObservationIgnored private var restoring: Task<Void, Never>?
     private let api: any ArchiveAPI
     private let store: OfflineStore?
 
-    private static let countsStayFresh: TimeInterval = 24 * 60 * 60
+    private static let hour: TimeInterval = 60 * 60
+    private static let day = 24 * hour
     /// The server sends 100 mails per page at most.
     private static let samplePages = 10
     /// Broken mails claim to be from 1970 or 1980.
@@ -51,19 +55,21 @@ public final class OverviewModel {
 
     // MARK: Loading
 
-    /// Shows the last known numbers at once and brings them up to date.
+    /// Shows the last known numbers at once and brings them up to date if they are old.
     public func load(everything: Bool = false, now: Date = .now) async {
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
         await restore()
+        guard everything || overviewError != nil || !isFresh(loaded, for: Self.hour, now: now) else { return }
         do {
             overview = try await countOverview()
-            await save()
-            if everything || !isFresh(topSenders?.counted, now: now) {
-                topSenders = try await countSenders(now: now)
+            if everything || !isFresh(topSenders?.counted, for: Self.day, now: now) {
                 await save()
+                topSenders = try await countSenders(now: now)
             }
+            loaded = now
+            await save()
             overviewError = nil
         } catch {
             if !Task.isCancelled { overviewError = error }
@@ -80,8 +86,8 @@ public final class OverviewModel {
         do {
             for period in periods {
                 // The current month and year still grow.
-                let isOver = !period.contains(today)
-                if !everything, isOver, isFresh(counted[period]?.counted, now: now) { continue }
+                let lifetime = period.contains(today) ? Self.hour : Self.day
+                if !everything, isFresh(counted[period]?.counted, for: lifetime, now: now) { continue }
                 counted[period] = try await count(period, now: now)
             }
             barsError = nil
@@ -130,8 +136,8 @@ public final class OverviewModel {
         return TopSenders(senders: Array(senders.prefix(5)), sample: sample, counted: now)
     }
 
-    private func isFresh(_ counted: Date?, now: Date) -> Bool {
-        counted.map { now.timeIntervalSince($0) < Self.countsStayFresh } ?? false
+    private func isFresh(_ counted: Date?, for lifetime: TimeInterval, now: Date) -> Bool {
+        counted.map { now.timeIntervalSince($0) < lifetime } ?? false
     }
 
     // MARK: Storage
@@ -140,6 +146,7 @@ public final class OverviewModel {
         var overview: Overview?
         var topSenders: TopSenders?
         var bars: [MailBar]
+        var loaded: Date?
     }
 
     /// Only once, also if two callers ask at the same time.
@@ -149,6 +156,7 @@ public final class OverviewModel {
                 guard let stored: Stored = await store?.value(.overview) else { return }
                 overview = stored.overview
                 topSenders = stored.topSenders
+                loaded = stored.loaded
                 counted = Dictionary(stored.bars.map { ($0.period, $0) }) { $1 }
             }
         }
@@ -156,6 +164,7 @@ public final class OverviewModel {
     }
 
     private func save() async {
-        await store?.save(Stored(overview: overview, topSenders: topSenders, bars: Array(counted.values)), as: .overview)
+        await store?.save(Stored(overview: overview, topSenders: topSenders, bars: Array(counted.values), loaded: loaded),
+                          as: .overview)
     }
 }

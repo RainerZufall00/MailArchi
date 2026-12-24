@@ -14,7 +14,7 @@ extension View {
 
 struct ArchiveSearch: ViewModifier {
     enum Placement {
-        /// Within reach of the thumb, on the iPhone. Only for screens without a tab bar, which would cover it.
+        /// Within reach of the thumb, on the iPhone.
         case bottom
         case sidebar
     }
@@ -64,8 +64,8 @@ struct ArchiveSearch: ViewModifier {
     }
 }
 
-/// Leads to the search. It stands above the tab bar, where the system has no place for a real search field, and in
-/// colour, because it is what the app is for.
+/// Leads to the search. It stands on the overview in colour, because finding mails is what the app is for. A real
+/// search field is always grey.
 struct SearchFieldButton: View {
     let action: () -> Void
 
@@ -92,7 +92,7 @@ struct SearchFieldButton: View {
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.tint(.accentFill).interactive(), in: .capsule)
-        // Like the tab bar below, it must not cover the list.
+        // It must not cover the numbers.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityLabel("Alte Mails durchsuchen")
         .accessibilityShowsLargeContentViewer()

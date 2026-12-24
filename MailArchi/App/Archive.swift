@@ -9,7 +9,7 @@ final class Archive: Identifiable {
     let address: ServerAddress?
     let api: any ArchiveAPI
     let store: OfflineStore
-    /// The list on the start screen.
+    /// The newest mails of all accounts.
     let newest: MailList
     let overview: OverviewModel
 
@@ -19,6 +19,8 @@ final class Archive: Identifiable {
     private(set) var folderProblem: ArchiveError?
     /// The folders whose subfolders are visible, by account.
     var unfoldedFolders: [MailAccount.ID: Set<FolderNode.ID>] = [:]
+    /// The accounts whose folders are hidden.
+    private(set) var foldedAccounts: Set<MailAccount.ID> = []
     private(set) var recentSearches: [SearchRequest] = []
     /// Mails that can be read without a connection, the one opened last first.
     private(set) var recentMails: [MailSummary] = []
@@ -55,13 +57,16 @@ final class Archive: Identifiable {
         newest.prefill(await store.value(.newestMails) ?? [])
         accounts = await store.value(.accounts) ?? []
         recentSearches = await store.value(.recentSearches) ?? []
+        foldedAccounts = await store.value(.foldedAccounts) ?? []
         await refresh()
     }
 
-    /// The app is back at the front. After a longer break the list is out of date, and so is its "today".
+    /// The app is back at the front. After a longer break everything is out of date, and so is the "today" of the list.
     func refreshAfterBreak() async {
         guard let lastRefresh, lastRefresh.timeIntervalSinceNow < -3600 || !Calendar.current.isDateInToday(lastRefresh) else { return }
         await refresh()
+        await overview.load()
+        await overview.loadBars()
     }
 
     func refresh() async {
@@ -90,6 +95,12 @@ final class Archive: Identifiable {
         } catch {
             folderProblem = error
         }
+    }
+
+    func fold(_ account: MailAccount.ID, _ isFolded: Bool) {
+        if isFolded { foldedAccounts.insert(account) } else { foldedAccounts.remove(account) }
+        let accounts = foldedAccounts
+        Task { await store.save(accounts, as: .foldedAccounts) }
     }
 
     // MARK: Recent searches

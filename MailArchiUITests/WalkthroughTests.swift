@@ -35,13 +35,13 @@ final class WalkthroughTests: DemoTestCase {
         // The explanation has moved the button below the edge of the screen.
         app.swipeUp()
         element("Mit Beispielmails ausprobieren").tap()
-        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 10))
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 10))
     }
 
     func testReading() throws {
         launch()
-        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20))
-        takePicture("start")
+        openNewest()
+        takePicture("neueste")
 
         element("Ihre Rechnung").tap()
         XCTAssert(element("Rechnung.pdf").waitForExistence(timeout: 10))
@@ -57,7 +57,7 @@ final class WalkthroughTests: DemoTestCase {
 
     func testInvoice() throws {
         launch()
-        XCTAssert(element("E-Rechnung für Ihr Fahrrad").waitForExistence(timeout: 20))
+        openNewest()
         element("E-Rechnung für Ihr Fahrrad").tap()
         XCTAssert(element("xrechnung.xml").waitForExistence(timeout: 10))
         element("xrechnung.xml").tap()
@@ -67,7 +67,7 @@ final class WalkthroughTests: DemoTestCase {
 
     func testOrder() throws {
         launch()
-        XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20))
+        openNewest()
         // On the iPhone, the last filter is beyond the edge of the screen.
         if !isPad { app.buttons["Zeitraum"].swipeLeft() }
         app.buttons["Sortierung"].tap()
@@ -79,9 +79,8 @@ final class WalkthroughTests: DemoTestCase {
 
     func testPlainMailAndNeighbors() throws {
         launch()
-        let mail = element("Feiertage bei uns")
-        XCTAssert(mail.waitForExistence(timeout: 20))
-        mail.tap()
+        openNewest()
+        element("Feiertage bei uns").tap()
         XCTAssert(element("Braucht ihr noch Stühle").waitForExistence(timeout: 10))
         takePicture("mail-text")
         app.buttons["Vorherige Mail"].tap()
@@ -119,14 +118,25 @@ final class WalkthroughTests: DemoTestCase {
 
     func testFolders() throws {
         launch()
-        if !isPad { openTab("Ordner") }
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
+        if !isPad {
+            // The mailboxes lie to the left of everything.
+            let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5))
+            edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        }
         XCTAssert(element("Familie").waitForExistence(timeout: 20))
-        takePicture("ordner")
+        takePicture("postfaecher")
+
+        account("Privat", "Ausgeklappt").tap()
+        XCTAssert(element("Familie").waitForNonExistence(timeout: 10))
+        takePicture("postfaecher-eingeklappt")
+        account("Privat", "Eingeklappt").tap()
+        XCTAssert(element("Familie").waitForExistence(timeout: 10))
 
         // A folder with subfolders opens like any other, only its arrow unfolds it.
         element("Rechnungen").tap()
         XCTAssert(element("Rechnungen entfernen").waitForExistence(timeout: 10))
-        if !isPad { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        if !isPad { goBack() }
         unfold("Rechnungen")
         XCTAssert(element("Strom").waitForExistence(timeout: 10))
         takePicture("ordner-offen")
@@ -138,7 +148,6 @@ final class WalkthroughTests: DemoTestCase {
 
     func testOverview() throws {
         launch()
-        openOverview()
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
         takePicture("ueberblick")
         app.buttons["Jahre"].tap()
@@ -150,13 +159,17 @@ final class WalkthroughTests: DemoTestCase {
         app.swipeDown()
         element("Mails zeigen").tap()
         XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 10))
+
+        if isPad { openMailbox("Überblick") } else { goBack() }
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mails' AND label CONTAINS 'Empfangen'")).firstMatch.tap()
+        XCTAssert(app.navigationBars["Neueste Mails"].waitForExistence(timeout: 10))
     }
 
     /// The overview has two columns, everything else three. The way back must not end on an empty screen.
     func testOverviewInPortrait() throws {
         try XCTSkipUnless(isPad)
         launch()
-        openOverview()
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
         XCUIDevice.shared.orientation = .portrait
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
         takePicture("ueberblick-hochkant")
@@ -171,8 +184,8 @@ final class WalkthroughTests: DemoTestCase {
     func testTurningKeepsThePlace() throws {
         try XCTSkipIf(isPad, "Always has columns")
         launch()
+        openNewest()
         let row = element("Ihre Fahrkarte nach Lindau")
-        XCTAssert(row.waitForExistence(timeout: 20))
         element("Ihre Rechnung").tap()
         let mail = app.webViews.staticTexts["Ihre Rechnung"]
         XCTAssert(mail.waitForExistence(timeout: 20))
@@ -188,10 +201,10 @@ final class WalkthroughTests: DemoTestCase {
         XCTAssert(row.waitForNonExistence(timeout: 10), "The mail covers the list")
         XCTAssert(element("Re: Feiertage bei uns?").exists)
         takePicture("mail-nach-drehen")
-        app.navigationBars.buttons.firstMatch.tap()
+        goBack()
         XCTAssert(row.waitForExistence(timeout: 10))
 
-        openOverview()
+        openMailbox("Überblick")
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
@@ -205,7 +218,6 @@ final class WalkthroughTests: DemoTestCase {
         try XCTSkipUnless(isPad)
         look = "large"
         launch(arguments: largeType)
-        openOverview()
         XCTAssert(element("Familie").waitForExistence(timeout: 20))
         let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.85))
         bottom.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.3)))
@@ -244,30 +256,44 @@ final class WalkthroughTests: DemoTestCase {
     func testEnglish() throws {
         look = "english"
         launch(language: "en")
-        lookAround(ticket: "Your ticket to Lindau", invoice: "Your invoice", tab: "Overview", overview: "Mails per month")
+        lookAround(overview: "Mails per month", newest: "Newest mails", ticket: "Your ticket to Lindau", invoice: "Your invoice")
     }
 
     func testOtherLanguagesGetEnglish() throws {
         launch(language: "fr")
-        XCTAssert(element("Your ticket to Lindau").waitForExistence(timeout: 20))
-        XCTAssert(element("Dates").exists)
+        XCTAssert(element("Mails per month").waitForExistence(timeout: 20))
+        XCTAssert(element("Received").exists)
     }
 
     // MARK: Helpers
 
     private let largeType = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
 
-    private func lookAround(ticket: String = "Ihre Fahrkarte nach Lindau", invoice: String = "Ihre Rechnung",
-                            tab: String = "Überblick", overview: String = "Mails pro Monat") {
+    private func openNewest(_ label: String = "Neueste Mails", ticket: String = "Ihre Fahrkarte nach Lindau") {
+        openMailbox(label)
         XCTAssert(element(ticket).waitForExistence(timeout: 20))
-        takePicture("start")
+    }
+
+    private func lookAround(overview: String = "Mails pro Monat", newest: String = "Neueste Mails",
+                            ticket: String = "Ihre Fahrkarte nach Lindau", invoice: String = "Ihre Rechnung") {
+        XCTAssert(element(overview).waitForExistence(timeout: 20))
+        takePicture("ueberblick")
+        openNewest(newest, ticket: ticket)
+        takePicture("neueste")
         element(invoice).tap()
         XCTAssert(app.webViews.staticTexts[invoice].waitForExistence(timeout: 20))
         takePicture("mail-html")
-        if !isPad { app.navigationBars.buttons.element(boundBy: 0).tap() }
-        openOverview(tab)
-        XCTAssert(element(overview).waitForExistence(timeout: 20))
-        takePicture("ueberblick")
+        // The iPad shows them next to the mail.
+        if isPad { return }
+        goBack()
+        goBack()
+        XCTAssert(app.cells.firstMatch.waitForExistence(timeout: 10))
+        takePicture("postfaecher")
+    }
+
+    /// The header of an account in the mailboxes. The overview has an entry with the same name.
+    private func account(_ name: String, _ state: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND value == %@", name, state)).firstMatch
     }
 
     private func showTour() {

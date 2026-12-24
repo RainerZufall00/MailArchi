@@ -46,11 +46,11 @@ const texts = {
 
 /// Picture, look and text, in the order for the store. Half of them are light, half are dark.
 const panels = {
-  iphone: [['start', 'light', 'start'], ['sentence', 'dark', 'sentence'], ['results', 'light', 'results'], ['mail', 'dark', 'mail'],
-    ['overview', 'light', 'overview'], ['folders', 'dark', 'folders'], ['start', 'both', 'readOnly']],
+  iphone: [['newest', 'light', 'start'], ['sentence', 'dark', 'sentence'], ['results', 'light', 'results'], ['mail', 'dark', 'mail'],
+    ['overview', 'light', 'overview'], ['folders', 'dark', 'folders'], ['newest', 'both', 'readOnly']],
   ipad: [['mail', 'light', 'columns'], ['overview', 'dark', 'overview'], ['results', 'light', 'results'], ['mail', 'both', 'readOnly']],
   'duo-inner': [['mail', 'light', 'unfolded'], ['overview', 'dark', 'overview'], ['results', 'light', 'results'], ['mail', 'both', 'readOnly']],
-  'duo-outer': [['start', 'light', 'start'], ['sentence', 'dark', 'sentence'], ['overview', 'light', 'overview'], ['folders', 'dark', 'folders']],
+  'duo-outer': [['newest', 'light', 'start'], ['sentence', 'dark', 'sentence'], ['overview', 'light', 'overview'], ['folders', 'dark', 'folders']],
 };
 
 function fileURL(file) {

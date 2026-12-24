@@ -235,6 +235,7 @@ private struct PeriodPicker: View {
 }
 
 private struct FolderPicker: View {
+    @Environment(Archive.self) private var archive
     @Environment(\.dismiss) private var dismiss
     let onPick: (SearchRequest) -> Void
     @State private var picked: SearchRequest?
@@ -249,7 +250,7 @@ private struct FolderPicker: View {
                 onPick(picked)
                 dismiss()
             }
-            .loadsFolders()
+            .task { await archive.loadFolders() }
             .navigationTitle("Ordner")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

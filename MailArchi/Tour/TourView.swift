@@ -98,7 +98,7 @@ enum TourPage: CaseIterable {
         case .search: [
             Point("line.3.horizontal.decrease", "Kombiniere Filter für Konto, Zeitraum, Ordner und Richtung."),
             Point("arrow.up.arrow.down", "Sortiere nach Datum, Absender oder Betreff."),
-            Point("folder", "In den Ordnern stöberst du wie in deinem Postfach.")
+            Point("sidebar.left", "Ganz links liegen deine Postfächer und Ordner. Auf dem iPhone wischst du nach rechts dorthin.")
         ]
         case .sentences: [
             Point("sparkles", "Schreib ins Suchfeld, was du suchst, und tippe auf „Als Satz verstehen“."),

@@ -585,22 +585,6 @@
         }
       }
     },
-    "Archiv" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archiv"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archive"
-          }
-        }
-      }
-    },
     "Auch mit ganzen Sätzen" : {
       "localizations" : {
         "de" : {
@@ -613,6 +597,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Whole sentences work, too"
+          }
+        }
+      }
+    },
+    "Ausgeklappt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeklappt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expanded"
           }
         }
       }
@@ -1433,6 +1433,22 @@
         }
       }
     },
+    "Eingeklappt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeklappt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapsed"
+          }
+        }
+      }
+    },
     "Einstellungen" : {
       "localizations" : {
         "de" : {
@@ -1657,6 +1673,22 @@
         }
       }
     },
+    "Ganz links liegen deine Postfächer und Ordner. Auf dem iPhone wischst du nach rechts dorthin." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganz links liegen deine Postfächer und Ordner. Auf dem iPhone wischst du nach rechts dorthin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mailboxes and folders are on the far left. On the iPhone, swipe right to get there."
+          }
+        }
+      }
+    },
     "Genau diese Wörter suchen" : {
       "localizations" : {
         "de" : {
@@ -1877,22 +1909,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open on the web"
-          }
-        }
-      }
-    },
-    "In den Ordnern stöberst du wie in deinem Postfach." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In den Ordnern stöberst du wie in deinem Postfach."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Browse the folders just like in your mailbox."
           }
         }
       }
@@ -2485,6 +2501,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        }
+      }
+    },
+    "Postfächer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postfächer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mailboxes"
           }
         }
       }
@@ -3221,6 +3253,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opened recently"
+          }
+        }
+      }
+    },
+    "Zuletzt geöffnete Mails zeigen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt geöffnete Mails zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the mails opened last"
           }
         }
       }

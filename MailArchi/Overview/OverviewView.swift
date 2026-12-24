@@ -16,10 +16,14 @@ struct OverviewView: View {
                         Label { Text(explanation.title) } icon: { Image(systemName: explanation.symbol) }
                             .font(.headline)
                         Text(explanation.advice).foregroundStyle(.secondary)
+                        if model.error == .unreachable, !archive.recentMails.isEmpty {
+                            Button("Zuletzt geöffnete Mails zeigen") { onShow(SearchRequest()) }
+                                .fontWeight(.semibold)
+                        }
                     }
                 }
                 if let overview = model.overview {
-                    Tiles(overview: overview)
+                    Tiles(overview: overview, onShow: onShow)
                     charts(model)
                     AccountsCard(overview: overview, onShow: onShow)
                     if let bytes = overview.stats.databaseBytes {
@@ -91,16 +95,20 @@ private struct Tiles: View {
     /// Symbols differ in height, tiles shouldn't.
     @ScaledMetric(relativeTo: .subheadline) private var symbolHeight = 18
     let overview: Overview
+    let onShow: (SearchRequest) -> Void
 
     var body: some View {
         let count = dynamicTypeSize.isAccessibilitySize ? 1 : horizontalSizeClass == .regular ? 4 : 2
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: count), spacing: 12) {
-            tile("Mails", symbol: "envelope", value: overview.stats.emails.formatted()) {
-                HStack(spacing: 10) {
-                    direction(overview.incoming, symbol: "arrow.down.left", label: "Empfangen")
-                    direction(overview.outgoing, symbol: "arrow.up.right", label: "Gesendet")
+            Button { onShow(SearchRequest()) } label: {
+                tile("Mails", symbol: "envelope", value: overview.stats.emails.formatted(), isLink: true) {
+                    HStack(spacing: 10) {
+                        direction(overview.incoming, symbol: "arrow.down.left", label: "Empfangen")
+                        direction(overview.outgoing, symbol: "arrow.up.right", label: "Gesendet")
+                    }
                 }
             }
+            .buttonStyle(.plain)
             tile("Anhänge", symbol: "paperclip", value: overview.stats.attachments.formatted()) {
                 let average = Double(overview.stats.attachments) / Double(max(1, overview.stats.emails))
                 Text("\(average.formatted(.number.precision(.fractionLength(1)))) pro Mail")
@@ -114,10 +122,17 @@ private struct Tiles: View {
         }
     }
 
-    private func tile(_ title: LocalizedStringKey, symbol: String, value: String, @ViewBuilder detail: () -> some View) -> some View {
+    private func tile(_ title: LocalizedStringKey, symbol: String, value: String, isLink: Bool = false,
+                      @ViewBuilder detail: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Label { Text(title).foregroundStyle(.secondary) } icon: {
-                Image(systemName: symbol).foregroundStyle(.tint).frame(height: symbolHeight)
+            HStack {
+                Label { Text(title).foregroundStyle(.secondary) } icon: {
+                    Image(systemName: symbol).foregroundStyle(.tint).frame(height: symbolHeight)
+                }
+                if isLink {
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.forward").imageScale(.small).foregroundStyle(.tertiary)
+                }
             }
             .font(.subheadline.weight(.semibold))
             Text(verbatim: value)

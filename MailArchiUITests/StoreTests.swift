@@ -28,8 +28,9 @@ final class StoreTests: DemoTestCase {
 
     func testReading() throws {
         try inEveryLook {
+            openMailbox(text("Neueste Mails", "Newest mails"))
             XCTAssert(element(text("Ihre Fahrkarte nach Lindau", "Your ticket to Lindau")).waitForExistence(timeout: 20))
-            takePicture("start")
+            takePicture("newest")
             openInvoice()
             takePicture("mail")
         }
@@ -53,7 +54,7 @@ final class StoreTests: DemoTestCase {
         try inEveryLook {
             // Next to the list, they are always in sight.
             if hasColumns { return }
-            openTab(text("Ordner", "Folders"))
+            openSidebar()
             XCTAssert(element(text("Familie", "Family")).waitForExistence(timeout: 20))
             unfold(text("Rechnungen", "Invoices"))
             XCTAssert(element(text("Strom", "Electricity")).waitForExistence(timeout: 10))
@@ -63,7 +64,6 @@ final class StoreTests: DemoTestCase {
 
     func testOverview() throws {
         try inEveryLook {
-            openOverview(text("Überblick", "Overview"))
             XCTAssert(element(text("Häufigste Absender", "Top senders")).waitForExistence(timeout: 20))
             takePicture("overview")
         }
@@ -76,6 +76,7 @@ final class StoreTests: DemoTestCase {
         look = isGerman ? "de" : "en"
         try show(on: .duoOuter)
         launch(language: look)
+        openMailbox(text("Neueste Mails", "Newest mails"))
         XCTAssert(row.waitForExistence(timeout: 20))
         openInvoice()
 

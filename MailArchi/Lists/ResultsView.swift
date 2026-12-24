@@ -28,7 +28,7 @@ struct ResultsView: View {
         .refreshable { await reload() }
         .task(id: request) {
             if list?.request != request { list = archive.list(for: request) }
-            // The start screen loads its list itself, together with what is stored.
+            // The archive loads the newest mails itself, together with what is stored.
             if list !== archive.newest { await list?.loadIfNeeded() }
         }
         .sheet(item: $sharedFile) { ShareSheet(file: $0) }
@@ -37,7 +37,7 @@ struct ResultsView: View {
 
     // MARK: Title
 
-    private var isStart: Bool { request == SearchRequest() }
+    private var isNewest: Bool { request == SearchRequest() }
 
     /// The folder's name, if the request shows a folder and nothing else filters it.
     private var folderName: String? {
@@ -47,7 +47,7 @@ struct ResultsView: View {
     }
 
     private var title: Text {
-        if isStart { return Text("Archiv") }
+        if isNewest { return Text("Neueste Mails") }
         if let folderName { return Text(folderName) }
         guard let list, list.phase == .ready, list.total > 0 else { return Text("Suche") }
         return Text("\(list.total) Treffer")
@@ -65,7 +65,7 @@ struct ResultsView: View {
         if case .failed(let error) = list.phase, !list.isAtEnd {
             ProblemRow(explanation: error.explanation) { await reload() }
         }
-        if isStart, list.phase == .failed(.unreachable), !list.isAtEnd, !archive.recentMails.isEmpty {
+        if isNewest, list.phase == .failed(.unreachable), !list.isAtEnd, !archive.recentMails.isEmpty {
             Section("Zuletzt geöffnet") {
                 ForEach(archive.recentMails) { row(for: $0, in: list, hasDateAbove: false) }
             }
@@ -135,7 +135,7 @@ struct ResultsView: View {
     // MARK: Actions
 
     private func reload() async {
-        if isStart { await archive.refresh() } else { await list?.reload() }
+        if isNewest { await archive.refresh() } else { await list?.reload() }
     }
 
     private func share(_ mail: MailSummary) {

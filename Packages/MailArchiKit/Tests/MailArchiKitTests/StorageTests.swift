@@ -105,6 +105,8 @@ struct OverviewTests {
         let api = FakeAPI()
         let model = OverviewModel(api: api, store: nil)
         await model.loadBars(now: morning, today: today)
+        await model.loadBars(now: morning.addingTimeInterval(3000), today: today)
+        #expect(await api.searches.count == 24)
         // Only the current month.
         await model.loadBars(now: morning.addingTimeInterval(3600), today: today)
         #expect(await api.searches.count == 24 + 2)
@@ -155,17 +157,33 @@ struct OverviewTests {
         #expect(await api.searches.count == searches + 4)
     }
 
+    /// The overview is the main page, and every visit would be a dozen entries in the server's access log.
+    @Test func countsThePresentOncePerHour() async {
+        let api = FakeAPI()
+        let model = OverviewModel(api: api, store: nil)
+        await model.load(now: morning)
+        let searches = await api.searches.count
+        await model.load(now: morning.addingTimeInterval(3000))
+        #expect(await api.searches.count == searches)
+        await model.load(everything: true, now: morning.addingTimeInterval(3000))
+        #expect(await api.searches.count == searches * 2)
+    }
+
     @Test func keepsOldNumbersWhenTheServerIsAway() async {
         let api = FakeAPI()
         let model = OverviewModel(api: api, store: nil)
-        await model.load()
-        await model.loadBars(today: today)
+        await model.load(now: morning)
+        await model.loadBars(now: morning, today: today)
         await api.setAnswer { _, _ throws(ArchiveError) in throw .unreachable }
-        await model.load()
-        await model.loadBars(today: today)
+        await model.load(everything: true, now: morning.addingTimeInterval(60))
+        await model.loadBars(now: morning.addingTimeInterval(60), today: today)
         #expect(model.overview != nil)
         #expect(model.bar(for: model.periods[0]) != nil)
         #expect(model.error == .unreachable)
+        // The numbers are fresh enough, but the user was told that something is wrong.
+        await api.setAnswer { _, _ throws(ArchiveError) in MailPage(items: [], totalItems: 0) }
+        await model.load(now: morning.addingTimeInterval(120))
+        #expect(model.error == nil)
     }
 
     @Test func remembersTheNumbers() async {
@@ -175,9 +193,10 @@ struct OverviewTests {
         await first.loadBars(now: morning, today: today)
         let api = FakeAPI()
         let second = OverviewModel(api: api, store: store)
+        await second.load(now: morning.addingTimeInterval(60))
         await second.loadBars(now: morning.addingTimeInterval(60), today: today)
         #expect(second.overview?.accounts.map(\.id) == [1, 2])
-        #expect(await api.searches.count == 2)
+        #expect(await api.searches.isEmpty)
         await store.removeAll()
     }
 }

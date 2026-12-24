@@ -17,7 +17,7 @@ public struct StoredMail: Codable, Hashable, Sendable {
 public actor OfflineStore {
     /// Small things kept next to the mails.
     public enum Value: String, Sendable {
-        case newestMails, recentSearches, accounts, overview
+        case newestMails, recentSearches, accounts, foldedAccounts, overview
     }
 
     private let directory: URL
