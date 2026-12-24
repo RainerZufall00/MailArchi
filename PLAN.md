@@ -30,6 +30,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 | HTTP | Nur für lokale Adressen und mit Warnung, sonst HTTPS |
 | Offline | Zuletzt geöffnete Mails |
 | Startbildschirm | Neueste Mails, farbiges Suchfeld unten über der Tab-Leiste mit Hinweis auf die Satzsuche; weitere Tabs für Ordner und Überblick |
+| Erster Start | Kurze Tour mit allen Funktionen, überspringbar und in den Einstellungen wieder aufrufbar |
 | Überblick | Zahlen und Verlauf des Archivs wie im Dashboard der Weboberfläche, soweit die API sie hergibt |
 | Eingebettete Bilder | Automatisch bis etwa 5 MB, darüber auf Knopfdruck |
 | Externe Bilder | Werden immer geladen |

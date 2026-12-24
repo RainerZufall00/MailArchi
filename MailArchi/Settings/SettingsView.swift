@@ -30,6 +30,7 @@ private struct SettingsView: View {
     @State private var storedBytes = 0
     @State private var asksForSignOut = false
     @State private var isTestVersion = false
+    @State private var showsTour = false
 
     var body: some View {
         NavigationStack {
@@ -116,6 +117,8 @@ private struct SettingsView: View {
 
     private var about: some View {
         Section {
+            Button("Funktionen ansehen") { showsTour = true }
+                .sheet(isPresented: $showsTour) { TourView { showsTour = false } }
             NavigationLink("Datenschutz") { PrivacyView() }
             if let project = URL(string: "https://github.com/RainerZufall00/MailArchi") {
                 Link("Quellcode und Feedback auf GitHub", destination: project)

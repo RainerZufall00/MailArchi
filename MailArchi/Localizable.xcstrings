@@ -293,6 +293,16 @@
         }
       }
     },
+    "Alles im Überblick" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The whole picture"
+          }
+        }
+      }
+    },
     "Als Satz verstehen" : {
       "localizations" : {
         "en" : {
@@ -329,6 +339,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attachments"
+          }
+        }
+      }
+    },
+    "Anhänge öffnen sich direkt in der App. E-Rechnungen erscheinen als lesbares PDF." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachments open right in the app. E-invoices appear as a readable PDF."
           }
         }
       }
@@ -399,6 +419,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Used"
+          }
+        }
+      }
+    },
+    "Bequem lesen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read in comfort"
           }
         }
       }
@@ -493,6 +523,16 @@
         }
       }
     },
+    "Daraus werden Filter, die du einzeln ändern oder entfernen kannst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It turns into filters that you can change or remove one by one."
+          }
+        }
+      }
+    },
     "Das ist keine gültige Adresse" : {
       "localizations" : {
         "en" : {
@@ -513,6 +553,16 @@
         }
       }
     },
+    "Das Suchfeld findet auch Mails, die Jahre zurückliegen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search field finds mails from years ago, too."
+          }
+        }
+      }
+    },
     "Datenbank: %@" : {
       "localizations" : {
         "en" : {
@@ -529,6 +579,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Dein Archiv gehört dir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your archive is yours."
           }
         }
       }
@@ -673,6 +733,16 @@
         }
       }
     },
+    "Die 200 zuletzt geöffneten Mails bleiben ohne Internet lesbar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last 200 mails you opened stay readable without internet."
+          }
+        }
+      }
+    },
     "Die 200 zuletzt geöffneten Mails bleiben ohne Internet lesbar. Sie liegen verschlüsselt nur auf diesem Gerät, nicht im iCloud-Backup." : {
       "localizations" : {
         "en" : {
@@ -689,6 +759,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The API is switched off"
+          }
+        }
+      }
+    },
+    "Die App liest nur. Sie löscht und ändert nichts in deinem Archiv." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app only reads. It doesn’t delete or change anything in your archive."
           }
         }
       }
@@ -813,12 +893,32 @@
         }
       }
     },
+    "Du musst nicht wissen, wie man Filter setzt. Das macht dein Gerät für dich." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don’t have to know how to set filters. Your device does that for you."
+          }
+        }
+      }
+    },
     "Du siehst erfundene Beispielmails. Für dein eigenes Archiv verbinde die App mit deinem Server." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You’re looking at invented sample mails. Connect the app to your server to see your own archive."
+          }
+        }
+      }
+    },
+    "Einfach einen Satz schreiben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just write a sentence"
           }
         }
       }
@@ -839,6 +939,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Received"
+          }
+        }
+      }
+    },
+    "Empfangene und gesendete Mails, nach Monaten oder Jahren." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received and sent mails, by month or year."
           }
         }
       }
@@ -883,6 +993,26 @@
         }
       }
     },
+    "Es gibt keine Statistik, keine Werbung und keinen Server des Entwicklers." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no statistics, no ads and no server of the developer."
+          }
+        }
+      }
+    },
+    "Face ID, Touch ID oder der Gerätecode schützen dein Archiv." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID, Touch ID or the passcode protect your archive."
+          }
+        }
+      }
+    },
     "Fehler %lld. Näheres steht im Protokoll von Mail-Archiver." : {
       "localizations" : {
         "en" : {
@@ -919,6 +1049,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Earlier"
+          }
+        }
+      }
+    },
+    "Funktionen ansehen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the features"
           }
         }
       }
@@ -993,6 +1133,16 @@
         }
       }
     },
+    "Hellstrom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hellstrom"
+          }
+        }
+      }
+    },
     "Heute" : {
       "localizations" : {
         "en" : {
@@ -1023,12 +1173,42 @@
         }
       }
     },
+    "Ihr Fahrrad ist fertig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your bicycle is ready"
+          }
+        }
+      }
+    },
+    "Ihre Rechnung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your invoice"
+          }
+        }
+      }
+    },
     "Im Web öffnen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open on the web"
+          }
+        }
+      }
+    },
+    "In den Ordnern stöberst du wie in deinem Postfach." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse the folders just like in your mailbox."
           }
         }
       }
@@ -1103,6 +1283,16 @@
         }
       }
     },
+    "Kombiniere Filter für Konto, Zeitraum, Ordner und Richtung." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combine filters for account, dates, folder and direction."
+          }
+        }
+      }
+    },
     "Konten" : {
       "localizations" : {
         "en" : {
@@ -1143,6 +1333,16 @@
         }
       }
     },
+    "Letzter Sommer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last summer"
+          }
+        }
+      }
+    },
     "Letztes Jahr" : {
       "localizations" : {
         "en" : {
@@ -1153,12 +1353,32 @@
         }
       }
     },
+    "Los geht’s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let’s go"
+          }
+        }
+      }
+    },
     "Läuft …" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Running …"
+          }
+        }
+      }
+    },
+    "MailArchi durchsucht deinen eigenen Mail-Archiver-Server, auf dem iPhone und auf dem iPad." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MailArchi searches your own Mail-Archiver server, on iPhone and iPad."
           }
         }
       }
@@ -1213,6 +1433,16 @@
         }
       }
     },
+    "Mails sehen so aus, wie sie gedacht waren, hell und dunkel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails look the way they were meant to, light and dark."
+          }
+        }
+      }
+    },
     "Mails werden gezählt …" : {
       "localizations" : {
         "en" : {
@@ -1249,6 +1479,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try it with sample mails"
+          }
+        }
+      }
+    },
+    "Mit den Pfeilen blätterst du zur nächsten Mail." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The arrows take you to the next mail."
           }
         }
       }
@@ -1343,6 +1583,16 @@
         }
       }
     },
+    "Privat und immer dabei" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private and always with you"
+          }
+        }
+      }
+    },
     "Prüfe die Internetverbindung. Steht der Server zu Hause, brauchst du unterwegs dein VPN." : {
       "localizations" : {
         "en" : {
@@ -1359,6 +1609,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source code and feedback on GitHub"
+          }
+        }
+      }
+    },
+    "Rechnung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice"
           }
         }
       }
@@ -1393,12 +1653,32 @@
         }
       }
     },
+    "Schnell finden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find it fast"
+          }
+        }
+      }
+    },
     "Schreib einen ganzen Satz, zum Beispiel: „Rechnung von Hellstrom letzten Sommer“" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Write a whole sentence, for example: “invoice from Hellstrom last summer”"
+          }
+        }
+      }
+    },
+    "Schreib ins Suchfeld, was du suchst, und tippe auf „Als Satz verstehen“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write what you’re looking for in the search field, and tap “Understand as a sentence”."
           }
         }
       }
@@ -1443,12 +1723,32 @@
         }
       }
     },
+    "Sieh auf einen Blick, was in deinem Archiv steckt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See at a glance what is in your archive."
+          }
+        }
+      }
+    },
     "So findest du mehr" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "How to find more"
+          }
+        }
+      }
+    },
+    "Sortiere nach Datum, Absender oder Betreff." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort by date, sender or subject."
           }
         }
       }
@@ -1503,12 +1803,32 @@
         }
       }
     },
+    "Teile einen Anhang oder die ganze Mail, oder sichere sie in „Dateien“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share an attachment or the whole mail, or save it to Files."
+          }
+        }
+      }
+    },
     "Teilen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share"
+          }
+        }
+      }
+    },
+    "Tippe auf ein Konto oder einen Absender, um die Mails dazu zu sehen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap an account or a sender to see their mails."
           }
         }
       }
@@ -1653,6 +1973,26 @@
         }
       }
     },
+    "Weiter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "Wer dir am häufigsten schreibt und ob alle Konten abgeglichen sind." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who writes to you most, and whether all accounts are synced."
+          }
+        }
+      }
+    },
     "Woher bekomme ich einen API-Schlüssel?" : {
       "localizations" : {
         "en" : {
@@ -1703,6 +2043,16 @@
         }
       }
     },
+    "Zum Löschen oder Wiederherstellen öffnest du eine Mail direkt in der Weboberfläche." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To delete or restore a mail, open it in the web interface from here."
+          }
+        }
+      }
+    },
     "Älteste Mail" : {
       "localizations" : {
         "en" : {
@@ -1743,12 +2093,32 @@
         }
       }
     },
+    "Überspringen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
     "„%@“ im Text suchen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search for “%@” in the text"
+          }
+        }
+      }
+    },
+    "„Rechnung von Hellstrom letzten Sommer“" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Invoice from Hellstrom last summer”"
           }
         }
       }

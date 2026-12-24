@@ -18,6 +18,22 @@ final class WalkthroughTests: XCTestCase {
 
     // MARK: Tests
 
+    func testTour() throws {
+        launch(demo: false, tour: true)
+        XCTAssert(element("Überspringen").waitForExistence(timeout: 20))
+        showTour()
+        // The launch argument fixes the setting that remembers the tour. So only the sheet in the settings can end.
+        app.terminate()
+        launch()
+        app.buttons["Einstellungen"].firstMatch.tap()
+        XCTAssert(element("Offline-Speicher").waitForExistence(timeout: 10))
+        app.swipeUp()
+        element("Funktionen ansehen").tap()
+        XCTAssert(element("Überspringen").waitForExistence(timeout: 10))
+        app.buttons["Überspringen"].tap()
+        XCTAssert(element("Überspringen").waitForNonExistence(timeout: 10))
+    }
+
     func testConnecting() throws {
         launch(demo: false)
         let address = app.textFields.firstMatch
@@ -197,6 +213,11 @@ final class WalkthroughTests: XCTestCase {
         look = "dark"
         launch(arguments: ["-dark"])
         lookAround()
+        app.terminate()
+        launch(demo: false, tour: true, arguments: ["-dark"])
+        app.buttons["Weiter"].tap()
+        XCTAssert(element("Schnell finden").waitForExistence(timeout: 10))
+        takePicture("tour-2")
     }
 
     func testLargeType() throws {
@@ -221,9 +242,9 @@ final class WalkthroughTests: XCTestCase {
 
     private let largeType = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
 
-    private func launch(demo: Bool = true, language: String = "de", arguments: [String] = []) {
+    private func launch(demo: Bool = true, tour: Bool = false, language: String = "de", arguments: [String] = []) {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_GB",
-                               "-fakeLanguageModel"] + (demo ? ["-demo"] : []) + arguments
+                               "-fakeLanguageModel", "-hasSeenTour", tour ? "NO" : "YES"] + (demo ? ["-demo"] : []) + arguments
         app.launch()
     }
 
@@ -238,6 +259,15 @@ final class WalkthroughTests: XCTestCase {
         openOverview()
         XCTAssert(element(overview).waitForExistence(timeout: 20))
         takePicture("ueberblick")
+    }
+
+    private func showTour() {
+        for page in 1...10 {
+            takePicture("tour-\(page)")
+            if app.buttons["Los geht’s"].exists { return }
+            app.buttons["Weiter"].tap()
+        }
+        XCTFail("The tour has no last page")
     }
 
     private func openOverview() {

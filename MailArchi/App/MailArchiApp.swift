@@ -21,10 +21,13 @@ struct MailArchiApp: App {
 struct RootView: View {
     @Environment(Session.self) private var session
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(TourView.seenKey) private var hasSeenTour = false
 
     var body: some View {
         Group {
-            if let archive = session.archive {
+            if !hasSeenTour {
+                TourView { withAnimation { hasSeenTour = true } }
+            } else if let archive = session.archive {
                 ArchiveView()
                     .environment(archive)
                     .id(archive.id)
