@@ -569,18 +569,18 @@
         }
       }
     },
-    "Apples Sprachmodell läuft auf deinem Gerät. Es sieht nur den Satz, keine Mails." : {
+    "Apples Sprachmodell läuft auf deinem Gerät und sieht keine Mails." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apples Sprachmodell läuft auf deinem Gerät. Es sieht nur den Satz, keine Mails."
+            "value" : "Apples Sprachmodell läuft auf deinem Gerät und sieht keine Mails."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple’s language model runs on your device. It only sees the sentence, no mails."
+            "value" : "Apple’s language model runs on your device and sees no mails."
           }
         }
       }

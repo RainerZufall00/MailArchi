@@ -159,7 +159,7 @@ private struct PrivacyView: View {
                 Text("Der API-Schlüssel liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht.")
             }
             Section("Suche in Alltagssprache") {
-                Text("Apples Sprachmodell läuft auf deinem Gerät. Es sieht nur den Satz, keine Mails.")
+                Text("Apples Sprachmodell läuft auf deinem Gerät und sieht keine Mails.")
             }
         }
         .navigationTitle("Datenschutz")
