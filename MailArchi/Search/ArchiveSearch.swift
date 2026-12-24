@@ -196,7 +196,7 @@ private struct SearchSuggestions: View {
                 new.accountId = filters.accountId
                 new.folder = filters.folder
                 new.direction = filters.direction
-                onSearch(new)
+                onSearch(await archive.api.search(for: new))
             } catch {
                 hasFailed = true
             }

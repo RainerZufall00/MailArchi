@@ -100,6 +100,7 @@ struct SentenceExample: Hashable {
         ("Reisebestätigung von Booking letztes Jahr", "booking | reisebestätigung | 2025-01-01 – 2025-12-31"),
         ("Versicherungsbeiträge von der Allianz", "allianz | versicherungsbeitrag | "),
         ("Newsletter der Gartenpost vom Frühling", "gartenpost | newsletter | 2026-03-01 – 2026-05-31"),
+        ("Kicker im Jahr 2026", " | kicker | 2026-01-01 – 2026-12-31"),
         ("Rezept für Apfelkuchen von Oma", "oma | rezept apfelkuchen | "),
         ("invoice from Hellstrom last summer", "hellstrom | invoice | 2026-06-01 – 2026-08-31"),
         ("train tickets in March 2020", " | train ticket | 2020-03-01 – 2020-03-31"),

@@ -143,6 +143,36 @@ struct SentenceQueryTests {
         #expect(query.request(sender: "Telekom", keywords: ["Rechnung", "Telekom", "Rechnung"]).text == "Rechnung")
     }
 
+    @Test(arguments: [
+        ("Kicker im Jahr 2026", "Kicker", [], "Kicker", nil),
+        ("Kicker Newsletter", "Kicker", ["Newsletter"], "Kicker Newsletter", nil),
+        ("Newsletter vom Kicker", "Kicker", ["Newsletter"], "Newsletter", "kicker"),
+        ("Was hat Petra letzte Woche geschrieben?", "Petra", [], "", "petra"),
+        ("what did Petra write last week", "Petra", [], "", "petra"),
+        ("Bestellungen bei Amazon seit 2022", "Amazon", ["Bestellung"], "Bestellung", "amazon"),
+        ("Fahrkarten der Bahn vor zwei Monaten", "Bahn", ["Fahrkarte"], "Fahrkarte", "bahn"),
+        ("contract with Vodafone from 2021", "Vodafone", ["contract"], "contract", "vodafone")
+    ] as [(String, String, [String], String, String?)])
+    func onlyNamesTheSentenceCallsSendersAreSenders(sentence: String, name: String, keywords: [String], text: String, sender: String?) {
+        let request = SentenceQuery(sentence, now: wallClock("2026-12-23")).request(sender: name, keywords: keywords)
+        #expect(request.text == text)
+        #expect(request.sender == sender)
+    }
+
+    @Test func unknownSendersBecomeWords() async {
+        let api = FakeAPI { request, _ in MailPage(items: [], totalItems: request.sender == "petra" ? 3 : 0) }
+        let known = SearchRequest(sender: "petra")
+        #expect(await api.search(for: known) == known)
+        #expect(await api.search(for: SearchRequest(text: "Rechnung", sender: "oma")) == SearchRequest(text: "Rechnung oma"))
+        // Without a sender, there is nothing to ask for.
+        let searches = await api.searches.count
+        #expect(await api.search(for: SearchRequest(text: "Rechnung")) == SearchRequest(text: "Rechnung"))
+        #expect(await api.searches.count == searches)
+        // Without a connection, the results will say so.
+        await api.setAnswer { _, _ throws(ArchiveError) in throw .unreachable }
+        #expect(await api.search(for: known) == known)
+    }
+
     @Test func senderCanBecomeAWord() {
         let request = SearchRequest(text: "Rechnung", sender: "Müller")
         #expect(request.withSenderAsWord == SearchRequest(text: "Rechnung Müller"))

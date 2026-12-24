@@ -224,7 +224,8 @@ Ein Xcode-Projekt nach dem Muster von recipe2mealie: eine dünne App und ein Swi
 2. Das Modell liefert Felder: Stichwort „Rechnung“, Absender „Telekom“, Zeitraum „letzter Sommer“. Stichwörter kommen in der Grundform, weil „Rechnungen“ keine einzelne „Rechnung“ findet.
 3. Die Datumsgrenzen berechnet Swift-Code, nicht das Modell.
 4. Das Ergebnis erscheint als Chips. Jeder Chip lässt sich ändern oder entfernen.
-5. Findet der Absender-Chip nichts, bietet die App die Suche als normales Wort an.
+5. Ein Name gilt nur dann als Absender, wenn der Satz das sagt, etwa mit „von“, „bei“ oder „geschrieben“. „Kicker im Jahr 2026“ sucht deshalb das Wort „Kicker“.
+6. Danach fragt die App den Server, ob es Mails von diesem Absender gibt. Gibt es keine, sucht sie den Namen als normales Wort.
 
 Ohne Apple Intelligence fehlt nur dieser Knopf, die normale Suche bleibt gleich. Mail-Inhalte bekommt das Modell nie zu sehen, nur den Suchsatz.
 
@@ -257,7 +258,7 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 | 1 | **Verbindung:** Adresse und Key eingeben, testen, in der Keychain speichern; Meldungen für 401, 404, leere Kontenliste und HTML statt JSON | Die Kontenliste vom echten Server erscheint auf dem iPhone, und jeder Fehlerfall sagt, was zu tun ist |
 | 2 | **Suche und Ordner:** Trefferliste, Chips, Nachladen, letzte Suchen, Ordner-Tab, Meldung für 429 | Eine bekannte alte Mail wird über die Adresse des Absenders und den Zeitraum gefunden; alle Eingaben aus der Regeltabelle liefern das Erwartete; beim zweiten Start steht die Liste sofort da |
 | 3 | **Mail-Ansicht:** HTML, Bilder, Anhänge mit Vorschau, Teilen, „Im Web öffnen“, Platzhalter für 403 | Newsletter, reine Textmail, Mail mit Logo und Mail mit PDF werden richtig angezeigt, hell und dunkel |
-| 4 | **Suche in Alltagssprache** | 20 deutsche und 10 englische Beispielsätze ergeben auf dem iPhone 15 Pro die erwarteten Chips |
+| 4 | **Suche in Alltagssprache** | 21 deutsche und 10 englische Beispielsätze ergeben auf dem iPhone 15 Pro die erwarteten Chips |
 | 5 | **iPad, Offline und Überblick:** drei Spalten, Tastaturkürzel, gespeicherte Mails, „Zuletzt geöffnet“, Überblick mit Verlauf und Konten | Eine geöffnete Mail ist im Flugmodus zu finden und lesbar; eine ausgeschaltete API löscht nichts; die Zahlen im Überblick stimmen mit der Weboberfläche überein |
 | 6 | **Schutz:** Face ID, verdeckter App-Umschalter | Ohne Entsperren ist kein Mail-Inhalt zu sehen, auch nicht im App-Umschalter |
 | 7 | **Veröffentlichung:** App-Icon, Datenschutztext, Store-Texte, Screenshots samt iPhone Duo, Demo-Modus, Review | Die App ist im App Store |

@@ -24,11 +24,13 @@ nonisolated enum SentenceSearch {
         - Use only words from the text. Never add or translate anything.
         - Write every keyword in its singular base form: "Rechnungen" becomes "Rechnung".
         - A sender usually follows "von", "vom", "from" or "by". It is not a keyword.
+        - A name without such a word is a keyword, not a sender.
         - Leave out filler words and words that only mean a message: Mail, E-Mail, Nachricht, message.
 
         Examples:
         "Rechnungen von der Telekom" → sender "Telekom", keywords ["Rechnung"]
         "die Mail mit den Impfterminen für Emma" → sender "", keywords ["Impftermin", "Emma"]
+        "Kicker" → sender "", keywords ["Kicker"]
         "offer from Miller about the roof" → sender "Miller", keywords ["offer", "roof"]
         """
 

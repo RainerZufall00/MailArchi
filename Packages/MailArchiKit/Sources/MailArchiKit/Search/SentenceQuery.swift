@@ -19,26 +19,42 @@ public struct SentenceQuery: Sendable {
 
     /// Builds the search from what the model found. Anything it made up is dropped.
     public func request(sender: String?, keywords: [String]) -> SearchRequest {
-        let sentenceWords = Self.words(in: remainder)
-        let isInSentence = { (word: String) in
-            // Base forms differ at the end: the model turns "Rechnungen" into "Rechnung".
-            let stem = word.prefix(max(4, word.count - 3))
-            return sentenceWords.contains { $0.hasPrefix(stem) || (word.hasPrefix($0) && $0.count >= 4) }
-        }
+        let name = Self.words(in: sender ?? "").filter { position(of: $0) != nil }
         // Addresses contain no spaces, so only one word can match. Names end with the telling one.
-        let sender = Self.words(in: sender ?? "").last(where: isInSentence)
+        let sender = name.last.flatMap { isSender($0) ? $0.lowercased() : nil }
         var seen: Set<String> = sender.map { [$0] } ?? []
-        let keywords = keywords
-            .flatMap { $0.split(whereSeparator: \.isWhitespace) }
-            .filter { word in
-                let key = word.lowercased()
-                return isInSentence(key) && seen.insert(key).inserted
-            }
+        let keywords = ((sender == nil ? name : []) + keywords.flatMap(Self.words))
+            .filter { position(of: $0) != nil && seen.insert($0.lowercased()).inserted }
         return SearchRequest(text: keywords.joined(separator: " "), sender: sender, period: period)
     }
 
+    /// Whether the sentence says that this is who wrote, as in "von Petra" or "Was hat Petra geschrieben?".
+    ///
+    /// The model takes every name for a sender. But "Kicker 2026" is about Kicker, whoever sent it.
+    private func isSender(_ name: String) -> Bool {
+        let words = Self.words(in: remainder).map { $0.lowercased() }
+        guard let position = position(of: name) else { return false }
+        // There may be more words in between: "von der Deutschen Telekom".
+        return !Self.sendingWords.isDisjoint(with: words[max(0, position - 3)..<position])
+            || !Self.writingWords.isDisjoint(with: words)
+    }
+
+    private static let sendingWords: Set = ["von", "vom", "der", "des", "bei", "beim", "mit", "from", "by", "with"]
+    private static let writingWords: Set = [
+        "geschrieben", "schrieb", "schreibt", "geschickt", "schickte", "schickt", "gesendet", "gemailt",
+        "write", "wrote", "written", "writes", "send", "sent", "sends"
+    ]
+
+    /// Where the sentence has this word, maybe with another ending: the model turns "Rechnungen" into "Rechnung".
+    private func position(of word: String) -> Int? {
+        let word = word.lowercased()
+        let stem = word.prefix(max(4, word.count - 3))
+        return Self.words(in: remainder).map { $0.lowercased() }
+            .firstIndex { $0.hasPrefix(stem) || (word.hasPrefix($0) && $0.count >= 4) }
+    }
+
     private static func words(in text: String) -> [String] {
-        text.lowercased().split { !$0.isLetter && !$0.isNumber && $0 != "-" }.map(String.init)
+        text.split { !$0.isLetter && !$0.isNumber && $0 != "-" }.map(String.init)
     }
 }
 
@@ -51,5 +67,14 @@ extension SearchRequest {
         request.sender = nil
         request.text = [text, sender].filter { !$0.isEmpty }.joined(separator: " ")
         return request
+    }
+}
+
+extension ArchiveAPI {
+    /// The search for a sentence, with a sender only if the archive has mails from an address like that.
+    /// Otherwise the name becomes a word, which finds far more than nothing.
+    public func search(for sentence: SearchRequest) async -> SearchRequest {
+        guard let alternative = sentence.withSenderAsWord, (try? await count(sentence)) == 0 else { return sentence }
+        return alternative
     }
 }
