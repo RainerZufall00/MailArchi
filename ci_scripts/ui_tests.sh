@@ -46,6 +46,11 @@ if [[ "${DEVICES[*]}" == *Duo* ]]; then
   # The runner comes with iOS 27.2, whose simulator can't be unfolded by a test.
   echo "==> Download the simulator of this Xcode"
   xcodebuild -downloadPlatform iOS | tail -1
+  # Its devices only appear a while after the download. Until then, the search below would find an older iPhone Duo.
+  NEWEST=$(xcrun --sdk iphonesimulator --show-sdk-version)
+  duo() { xcrun simctl list devices available | awk -v ios="-- iOS $NEWEST" '/^--/ { new = index($0, ios) } new && /iPhone Duo/'; }
+  for _ in {1..60}; do [ -z "$(duo)" ] || break; sleep 5; done
+  [ -n "$(duo)" ] || { echo "::error::There is no iPhone Duo with iOS $NEWEST"; exit 1; }
 fi
 
 echo "==> Test"
