@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fails if a text of the app has no English translation, or if a translation is no longer used.
+"""Fails if a text of the app is missing in one of its languages, or if a translation is no longer used.
 
     python3 ci_scripts/check_translations.py <derived data of a finished build>
 
@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 CATALOG = Path("MailArchi/Localizable.xcstrings")
+LANGUAGES = {"de", "en"}
 derived = Path(sys.argv[1])
 merged = derived / CATALOG.name
 shutil.copy(CATALOG, merged)
@@ -28,8 +29,10 @@ problems = []
 for text, entry in json.loads(merged.read_text())["strings"].items():
     if entry.get("extractionState") == "stale":
         problems.append(f"no longer used: {text}")
-    elif entry.get("shouldTranslate", True) and "en" not in entry.get("localizations", {}):
-        problems.append(f"no English translation: {text}")
+        continue
+    # German needs an entry as well, although it is the key: without one, German devices get the English text.
+    for language in LANGUAGES - entry.get("localizations", {}).keys():
+        problems.append(f"no text for {language}: {text}")
 for problem in problems:
     print(f"::error file={CATALOG}::{problem}")
 print(f"{len(problems)} problems")

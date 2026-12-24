@@ -28,8 +28,9 @@ To check the rules against a real Mail-Archiver, see [tools/fixtures/README.md](
 
 ## Rules
 
-- Code, comments and commits are in English. The app's texts are written in German and translated to English in
-  `MailArchi/Localizable.xcstrings`. CI fails if a translation is missing.
+- Code, comments and commits are in English. The app's texts are written in German in the code. Both languages have
+  an entry in `MailArchi/Localizable.xcstrings`, also German: devices with any other language get English, and so would
+  every text without a German entry. CI fails if one is missing.
 - The app never writes to the archive.
 - Searches only run when the user asks for them: every request is an entry in the server's access log.
 - Times of mails are wall clock times without a time zone. Use `MailDate`, never `Date` with the device's time zone.

@@ -1,8 +1,14 @@
 {
-  "sourceLanguage" : "de",
+  "sourceLanguage" : "en",
   "strings" : {
     "%@ entfernen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ entfernen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13,6 +19,12 @@
     },
     "%@ pro Mail" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pro Mail"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63,6 +75,12 @@
     },
     "%lld empfangen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld empfangen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,6 +91,12 @@
     },
     "%lld gesendet" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gesendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +147,24 @@
     },
     "%lld Treffer" : {
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Treffer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Treffer"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -145,6 +187,12 @@
     },
     "%lld von %lld richtig" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld richtig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +203,12 @@
     },
     "**from:** und **to:** suchen in der Adresse, **subject:** und **body:** in Betreff und Text." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**from:** und **to:** suchen in der Adresse, **subject:** und **body:** in Betreff und Text."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -165,6 +219,12 @@
     },
     "1. Setze auf dem Server **Api__Enabled=true** und starte Mail-Archiver neu." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Setze auf dem Server **Api__Enabled=true** und starte Mail-Archiver neu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -175,6 +235,12 @@
     },
     "2. Lege einen eigenen Nutzer ohne Admin-Rechte an und weise ihm die Postfächer zu." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Lege einen eigenen Nutzer ohne Admin-Rechte an und weise ihm die Postfächer zu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +251,12 @@
     },
     "3. Melde dich als dieser Nutzer an und erstelle im Menü unter seinem Namen einen API-Schlüssel." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Melde dich als dieser Nutzer an und erstelle im Menü unter seinem Namen einen API-Schlüssel."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +267,12 @@
     },
     "ab %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ab %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -205,6 +283,12 @@
     },
     "Abbrechen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215,6 +299,12 @@
     },
     "Abgleich überfällig" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich überfällig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -225,6 +315,12 @@
     },
     "Abmelden" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abmelden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +331,12 @@
     },
     "Absender A–Z" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absender A–Z"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +347,12 @@
     },
     "Adresse" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -255,6 +363,12 @@
     },
     "Adresse, zum Beispiel archiv.example.org" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse, zum Beispiel archiv.example.org"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -265,6 +379,12 @@
     },
     "Alle Sätze auswerten" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Sätze auswerten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +395,12 @@
     },
     "Alle Wörter müssen in der Mail vorkommen. Versuch es mit weniger." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Wörter müssen in der Mail vorkommen. Versuch es mit weniger."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285,6 +411,12 @@
     },
     "Alle Wörter müssen in der Mail vorkommen. „Rechnung“ findet auch „Rechnungen“." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Wörter müssen in der Mail vorkommen. „Rechnung“ findet auch „Rechnungen“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -295,6 +427,12 @@
     },
     "Alles im Überblick" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles im Überblick"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -305,6 +443,12 @@
     },
     "Als Satz verstehen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Satz verstehen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +459,12 @@
     },
     "Alte Mails durchsuchen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alte Mails durchsuchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +475,12 @@
     },
     "An %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -335,6 +491,12 @@
     },
     "Anhänge" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhänge"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345,6 +507,12 @@
     },
     "Anhänge öffnen sich direkt in der App. E-Rechnungen erscheinen als lesbares PDF." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhänge öffnen sich direkt in der App. E-Rechnungen erscheinen als lesbares PDF."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -355,6 +523,12 @@
     },
     "Anleitung von Mail-Archiver" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anleitung von Mail-Archiver"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +539,12 @@
     },
     "API-Schlüssel" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Schlüssel"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -375,6 +555,12 @@
     },
     "App sperren" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App sperren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -385,6 +571,12 @@
     },
     "Archiv" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -395,6 +587,12 @@
     },
     "Auch mit ganzen Sätzen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch mit ganzen Sätzen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -405,6 +603,12 @@
     },
     "Beim Öffnen fragt die App nach Face ID, Touch ID oder dem Gerätecode." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Öffnen fragt die App nach Face ID, Touch ID oder dem Gerätecode."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -415,6 +619,12 @@
     },
     "Belegt" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belegt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +635,12 @@
     },
     "Bequem lesen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bequem lesen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -435,6 +651,12 @@
     },
     "Bereit. Schreib einen Satz ins Suchfeld und tippe auf „Als Satz verstehen“." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit. Schreib einen Satz ins Suchfeld und tippe auf „Als Satz verstehen“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -445,6 +667,12 @@
     },
     "Betreff A–Z" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betreff A–Z"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +683,12 @@
     },
     "Bilder im Text laden (%@)" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder im Text laden (%@)"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -465,6 +699,12 @@
     },
     "Bilder in Mails" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder in Mails"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -475,6 +715,12 @@
     },
     "Bilder werden geladen …" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder werden geladen …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -485,6 +731,12 @@
     },
     "Bis" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +747,12 @@
     },
     "bis %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +763,12 @@
     },
     "Blindkopie an %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blindkopie an %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +779,12 @@
     },
     "Damit nur du dein Mail-Archiv öffnen kannst." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit nur du dein Mail-Archiv öffnen kannst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +795,12 @@
     },
     "Daraus werden Filter, die du einzeln ändern oder entfernen kannst." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daraus werden Filter, die du einzeln ändern oder entfernen kannst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -535,6 +811,12 @@
     },
     "Das ist keine gültige Adresse" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist keine gültige Adresse"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +827,12 @@
     },
     "Das Sprachmodell von Apple kann deine Sprache noch nicht." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Sprachmodell von Apple kann deine Sprache noch nicht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -555,6 +843,12 @@
     },
     "Das Suchfeld findet auch Mails, die Jahre zurückliegen." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Suchfeld findet auch Mails, die Jahre zurückliegen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -565,6 +859,12 @@
     },
     "Datenbank: %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenbank: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -575,6 +875,12 @@
     },
     "Datenschutz" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -585,6 +891,12 @@
     },
     "Dein Archiv gehört dir." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Archiv gehört dir."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +907,12 @@
     },
     "Dein Mail-Archiv in der Tasche" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Mail-Archiv in der Tasche"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +923,12 @@
     },
     "Demo beenden" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo beenden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -615,6 +939,12 @@
     },
     "Den Satz wertet das Sprachmodell von Apple auf deinem Gerät aus. Es bekommt keine Mails zu sehen." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den Satz wertet das Sprachmodell von Apple auf deinem Gerät aus. Es bekommt keine Mails zu sehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -625,6 +955,12 @@
     },
     "Der API-Schlüssel liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der API-Schlüssel liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +971,12 @@
     },
     "Der API-Schlüssel und alle gespeicherten Mails werden von diesem Gerät gelöscht. Auf dem Server ändert sich nichts." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der API-Schlüssel und alle gespeicherten Mails werden von diesem Gerät gelöscht. Auf dem Server ändert sich nichts."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +987,12 @@
     },
     "Der Satz ließ sich nicht auswerten. Versuch es mit einzelnen Wörtern." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Satz ließ sich nicht auswerten. Versuch es mit einzelnen Wörtern."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -655,6 +1003,12 @@
     },
     "Der Schlüssel funktioniert, aber es gibt kein Postfach" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel funktioniert, aber es gibt kein Postfach"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +1019,12 @@
     },
     "Der Schlüssel ließ sich nicht speichern" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel ließ sich nicht speichern"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +1035,12 @@
     },
     "Der Schlüsselbund von iOS hat ihn abgelehnt. Starte das Gerät neu und versuch es noch einmal." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüsselbund von iOS hat ihn abgelehnt. Starte das Gerät neu und versuch es noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +1051,12 @@
     },
     "Der Server bittet um eine Pause. Versuch es in %lld Sekunden noch einmal." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server bittet um eine Pause. Versuch es in %lld Sekunden noch einmal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -695,6 +1067,12 @@
     },
     "Der Server gibt keine Dateien heraus" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server gibt keine Dateien heraus"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -705,6 +1083,12 @@
     },
     "Der Server lehnt den API-Schlüssel ab" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server lehnt den API-Schlüssel ab"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -715,6 +1099,12 @@
     },
     "Der Server meldet einen Fehler" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server meldet einen Fehler"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +1115,12 @@
     },
     "Der Server sucht Absender nur in der Adresse, nicht im Namen." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server sucht Absender nur in der Adresse, nicht im Namen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -735,6 +1131,12 @@
     },
     "Die 200 zuletzt geöffneten Mails bleiben ohne Internet lesbar." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die 200 zuletzt geöffneten Mails bleiben ohne Internet lesbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -745,6 +1147,12 @@
     },
     "Die 200 zuletzt geöffneten Mails bleiben ohne Internet lesbar. Sie liegen verschlüsselt nur auf diesem Gerät, nicht im iCloud-Backup." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die 200 zuletzt geöffneten Mails bleiben ohne Internet lesbar. Sie liegen verschlüsselt nur auf diesem Gerät, nicht im iCloud-Backup."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -755,6 +1163,12 @@
     },
     "Die API ist ausgeschaltet" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die API ist ausgeschaltet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -765,6 +1179,12 @@
     },
     "Die App liest nur. Sie löscht und ändert nichts in deinem Archiv." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App liest nur. Sie löscht und ändert nichts in deinem Archiv."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +1195,12 @@
     },
     "Die App spricht nur mit deinem eigenen Server. Es gibt keine Statistik, keine Werbung und keinen Server des Entwicklers." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App spricht nur mit deinem eigenen Server. Es gibt keine Statistik, keine Werbung und keinen Server des Entwicklers."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +1211,12 @@
     },
     "Die Bilder im Text fehlen. %@." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Bilder im Text fehlen. %@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -795,6 +1227,12 @@
     },
     "Die Datei ließ sich nicht speichern" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ließ sich nicht speichern"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -805,6 +1243,12 @@
     },
     "Diese Adresse braucht HTTPS" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Adresse braucht HTTPS"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +1259,12 @@
     },
     "Diese Mail gibt es nicht mehr" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Mail gibt es nicht mehr"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +1275,12 @@
     },
     "Diese Mail hat keinen Text." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Mail hat keinen Text."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -835,6 +1291,12 @@
     },
     "Diese Verbindung ist unverschlüsselt. Im eigenen Netz ist das in Ordnung, solange du allen darin vertraust." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Verbindung ist unverschlüsselt. Im eigenen Netz ist das in Ordnung, solange du allen darin vertraust."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -845,6 +1307,12 @@
     },
     "Diesen Monat" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Monat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -855,6 +1323,12 @@
     },
     "Dieses Gerät unterstützt Apple Intelligence nicht. Die normale Suche funktioniert trotzdem." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät unterstützt Apple Intelligence nicht. Die normale Suche funktioniert trotzdem."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -865,6 +1339,12 @@
     },
     "Dieses Jahr" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Jahr"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -875,6 +1355,12 @@
     },
     "Dort antwortet kein Mail-Archiver" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dort antwortet kein Mail-Archiver"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -885,6 +1371,12 @@
     },
     "Downloads sind auf diesem Server gesperrt. Ändern kann das nur, wer Mail-Archiver verwaltet." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads sind auf diesem Server gesperrt. Ändern kann das nur, wer Mail-Archiver verwaltet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -895,6 +1387,12 @@
     },
     "Du musst nicht wissen, wie man Filter setzt. Das macht dein Gerät für dich." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du musst nicht wissen, wie man Filter setzt. Das macht dein Gerät für dich."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +1403,12 @@
     },
     "Du siehst erfundene Beispielmails. Für dein eigenes Archiv verbinde die App mit deinem Server." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du siehst erfundene Beispielmails. Für dein eigenes Archiv verbinde die App mit deinem Server."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -915,6 +1419,12 @@
     },
     "Einfach einen Satz schreiben" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einfach einen Satz schreiben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -925,6 +1435,12 @@
     },
     "Einstellungen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -935,6 +1451,12 @@
     },
     "Empfangen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfangen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -945,6 +1467,12 @@
     },
     "Empfangene und gesendete Mails, nach Monaten oder Jahren." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfangene und gesendete Mails, nach Monaten oder Jahren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -955,6 +1483,12 @@
     },
     "Entsperren" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1499,12 @@
     },
     "Ergebnis teilen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergebnis teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -975,6 +1515,12 @@
     },
     "Erneut versuchen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -985,6 +1531,12 @@
     },
     "Erwartet: %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erwartet: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -995,6 +1547,12 @@
     },
     "Es gibt keine Statistik, keine Werbung und keinen Server des Entwicklers." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Statistik, keine Werbung und keinen Server des Entwicklers."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1563,12 @@
     },
     "Face ID, Touch ID oder der Gerätecode schützen dein Archiv." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID, Touch ID oder der Gerätecode schützen dein Archiv."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1015,6 +1579,12 @@
     },
     "Fehler %lld. Näheres steht im Protokoll von Mail-Archiver." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehler %lld. Näheres steht im Protokoll von Mail-Archiver."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1595,12 @@
     },
     "Fertig" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1035,6 +1611,12 @@
     },
     "Findet Absender, Stichwort und Zeitraum. Der Satz bleibt auf dem Gerät." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Findet Absender, Stichwort und Zeitraum. Der Satz bleibt auf dem Gerät."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1045,6 +1627,12 @@
     },
     "Früher" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Früher"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1055,6 +1643,12 @@
     },
     "Funktionen ansehen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktionen ansehen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1065,6 +1659,12 @@
     },
     "Genau diese Wörter suchen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genau diese Wörter suchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1075,6 +1675,12 @@
     },
     "Gesendet" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1085,6 +1691,12 @@
     },
     "Gesendet an" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesendet an"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1707,12 @@
     },
     "Gespeicherte Mails löschen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeicherte Mails löschen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1105,6 +1723,12 @@
     },
     "Gestern" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1115,6 +1739,12 @@
     },
     "Gezählt in den neuesten %lld empfangenen Mails" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezählt in den neuesten %lld empfangenen Mails"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1125,6 +1755,12 @@
     },
     "Gib die Adresse so ein wie im Browser, zum Beispiel archiv.example.org." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib die Adresse so ein wie im Browser, zum Beispiel archiv.example.org."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1135,6 +1771,12 @@
     },
     "Hellstrom" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hellstrom"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1145,6 +1787,12 @@
     },
     "Heute" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1155,6 +1803,12 @@
     },
     "Hier ist keine Mail, die zu deinen Filtern passt." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier ist keine Mail, die zu deinen Filtern passt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1165,6 +1819,12 @@
     },
     "Häufigste Absender" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häufigste Absender"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1175,6 +1835,12 @@
     },
     "Ihr Fahrrad ist fertig" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr Fahrrad ist fertig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1851,12 @@
     },
     "Ihre Rechnung" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Rechnung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1195,6 +1867,12 @@
     },
     "Im Web öffnen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Web öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1883,12 @@
     },
     "In den Ordnern stöberst du wie in deinem Postfach." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Ordnern stöberst du wie in deinem Postfach."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1215,6 +1899,12 @@
     },
     "iOS lädt das Sprachmodell noch. Das kann nach dem Einschalten von Apple Intelligence eine Weile dauern." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS lädt das Sprachmodell noch. Das kann nach dem Einschalten von Apple Intelligence eine Weile dauern."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1225,6 +1915,12 @@
     },
     "iOS vertraut dem Zertifikat nicht oder verlangt HTTPS. Im lokalen Netz hilft oft die IP-Adresse statt des Namens." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS vertraut dem Zertifikat nicht oder verlangt HTTPS. Im lokalen Netz hilft oft die IP-Adresse statt des Namens."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1235,6 +1931,12 @@
     },
     "Jahre" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1245,6 +1947,12 @@
     },
     "Kein Betreff" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Betreff"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1255,6 +1963,12 @@
     },
     "Keine Mail ausgewählt" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Mail ausgewählt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1979,12 @@
     },
     "Keine sichere Verbindung" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine sichere Verbindung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1275,6 +1995,12 @@
     },
     "Keine Treffer" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Treffer"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,6 +2011,12 @@
     },
     "Kombiniere Filter für Konto, Zeitraum, Ordner und Richtung." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kombiniere Filter für Konto, Zeitraum, Ordner und Richtung."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1295,6 +2027,12 @@
     },
     "Konten" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1305,6 +2043,12 @@
     },
     "Konto" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1315,6 +2059,12 @@
     },
     "Kopie an %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie an %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1325,6 +2075,12 @@
     },
     "Letzte Suchen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Suchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1335,6 +2091,12 @@
     },
     "Letzter Sommer" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Sommer"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1345,6 +2107,12 @@
     },
     "Letztes Jahr" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Jahr"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1355,6 +2123,12 @@
     },
     "Los geht’s" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht’s"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1365,6 +2139,12 @@
     },
     "Läuft …" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1375,6 +2155,12 @@
     },
     "MailArchi durchsucht deinen eigenen Mail-Archiver-Server, auf dem iPhone und auf dem iPad." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MailArchi durchsucht deinen eigenen Mail-Archiver-Server, auf dem iPhone und auf dem iPad."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1385,6 +2171,12 @@
     },
     "MailArchi durchsucht deinen eigenen Mail-Archiver-Server. Die App liest nur, sie löscht und ändert nichts." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MailArchi durchsucht deinen eigenen Mail-Archiver-Server. Die App liest nur, sie löscht und ändert nichts."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1395,6 +2187,12 @@
     },
     "MailArchi ist ein inoffizieller Client für Mail-Archiver und gehört nicht zu dessen Projekt." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MailArchi ist ein inoffizieller Client für Mail-Archiver und gehört nicht zu dessen Projekt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1405,6 +2203,12 @@
     },
     "Mails" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1415,6 +2219,12 @@
     },
     "Mails pro Jahr" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails pro Jahr"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1425,6 +2235,12 @@
     },
     "Mails pro Monat" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails pro Monat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1435,6 +2251,12 @@
     },
     "Mails sehen so aus, wie sie gedacht waren, hell und dunkel." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails sehen so aus, wie sie gedacht waren, hell und dunkel."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1445,6 +2267,12 @@
     },
     "Mails werden gezählt …" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails werden gezählt …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1455,6 +2283,12 @@
     },
     "Mails zeigen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails zeigen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1465,6 +2299,12 @@
     },
     "Mit Anhang" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Anhang"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,6 +2315,12 @@
     },
     "Mit Beispielmails ausprobieren" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Beispielmails ausprobieren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1485,6 +2331,12 @@
     },
     "Mit den Pfeilen blätterst du zur nächsten Mail." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit den Pfeilen blätterst du zur nächsten Mail."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1495,6 +2347,12 @@
     },
     "Monate" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monate"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +2363,12 @@
     },
     "Neueste Mails" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neueste Mails"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1515,6 +2379,12 @@
     },
     "Noch nie abgeglichen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nie abgeglichen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1525,6 +2395,12 @@
     },
     "Nächste Mail" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Mail"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1535,6 +2411,12 @@
     },
     "Offline-Speicher" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline-Speicher"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1545,6 +2427,12 @@
     },
     "Ohne Verschlüsselung könnte unterwegs jeder deinen Schlüssel und deine Mails mitlesen. HTTP geht nur im lokalen Netz." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Verschlüsselung könnte unterwegs jeder deinen Schlüssel und deine Mails mitlesen. HTTP geht nur im lokalen Netz."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1555,6 +2443,12 @@
     },
     "Ordner" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1565,6 +2459,12 @@
     },
     "Original teilen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1575,6 +2475,12 @@
     },
     "Posteingang" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteingang"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1585,6 +2491,12 @@
     },
     "Privat und immer dabei" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privat und immer dabei"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1595,6 +2507,12 @@
     },
     "Prüfe die Internetverbindung. Steht der Server zu Hause, brauchst du unterwegs dein VPN." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe die Internetverbindung. Steht der Server zu Hause, brauchst du unterwegs dein VPN."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1605,6 +2523,12 @@
     },
     "Quellcode und Feedback auf GitHub" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quellcode und Feedback auf GitHub"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1615,6 +2539,12 @@
     },
     "Rechnung" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechnung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +2555,12 @@
     },
     "Richtung" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1635,6 +2571,12 @@
     },
     "Satzsuche testen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satzsuche testen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1645,6 +2587,12 @@
     },
     "Schalte dafür in den iOS-Einstellungen Apple Intelligence ein." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte dafür in den iOS-Einstellungen Apple Intelligence ein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1655,6 +2603,12 @@
     },
     "Schnell finden" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnell finden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1665,6 +2619,12 @@
     },
     "Schreib einen ganzen Satz, zum Beispiel: „Rechnung von Hellstrom letzten Sommer“" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib einen ganzen Satz, zum Beispiel: „Rechnung von Hellstrom letzten Sommer“"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1675,6 +2635,12 @@
     },
     "Schreib ins Suchfeld, was du suchst, und tippe auf „Als Satz verstehen“." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib ins Suchfeld, was du suchst, und tippe auf „Als Satz verstehen“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +2651,12 @@
     },
     "Server" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1695,6 +2667,12 @@
     },
     "Server nicht erreichbar" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server nicht erreichbar"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1705,6 +2683,12 @@
     },
     "Setze auf dem Server die Einstellung Api__Enabled=true und starte Mail-Archiver neu." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setze auf dem Server die Einstellung Api__Enabled=true und starte Mail-Archiver neu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1715,6 +2699,12 @@
     },
     "Sie wurde gelöscht, oder du darfst sie nicht mehr sehen." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie wurde gelöscht, oder du darfst sie nicht mehr sehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1725,6 +2715,12 @@
     },
     "Sieh auf einen Blick, was in deinem Archiv steckt." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh auf einen Blick, was in deinem Archiv steckt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1735,6 +2731,12 @@
     },
     "So findest du mehr" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So findest du mehr"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1745,6 +2747,12 @@
     },
     "Sortiere nach Datum, Absender oder Betreff." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortiere nach Datum, Absender oder Betreff."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1755,6 +2763,12 @@
     },
     "Sortierung" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortierung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1765,6 +2779,12 @@
     },
     "Später" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1775,6 +2795,12 @@
     },
     "Stand %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1785,6 +2811,12 @@
     },
     "Suche" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1795,6 +2827,12 @@
     },
     "Suche in Alltagssprache" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche in Alltagssprache"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1805,6 +2843,12 @@
     },
     "Teile einen Anhang oder die ganze Mail, oder sichere sie in „Dateien“." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile einen Anhang oder die ganze Mail, oder sichere sie in „Dateien“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1815,6 +2859,12 @@
     },
     "Teilen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1825,6 +2875,12 @@
     },
     "Tippe auf ein Konto oder einen Absender, um die Mails dazu zu sehen." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf ein Konto oder einen Absender, um die Mails dazu zu sehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1835,6 +2891,12 @@
     },
     "Unter der Adresse kommt eine andere Seite, zum Beispiel eine Anmeldung davor. Der Pfad /api muss ohne sie erreichbar sein." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter der Adresse kommt eine andere Seite, zum Beispiel eine Anmeldung davor. Der Pfad /api muss ohne sie erreichbar sein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1845,6 +2907,12 @@
     },
     "Unterordner ausblenden" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterordner ausblenden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1855,6 +2923,12 @@
     },
     "Unterordner zeigen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterordner zeigen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1865,6 +2939,12 @@
     },
     "Verbinden" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1875,6 +2955,12 @@
     },
     "Vermutlich ist auf dem Gerät kein Platz mehr frei." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vermutlich ist auf dem Gerät kein Platz mehr frei."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1885,6 +2971,12 @@
     },
     "Version" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1895,6 +2987,12 @@
     },
     "Viele Mails enthalten nur Links zu Bildern. Beim Öffnen lädt die App sie vom Server des Absenders. Er kann daran sehen, wann und von welcher IP-Adresse du die Mail geöffnet hast." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viele Mails enthalten nur Links zu Bildern. Beim Öffnen lädt die App sie vom Server des Absenders. Er kann daran sehen, wann und von welcher IP-Adresse du die Mail geöffnet hast."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1905,6 +3003,12 @@
     },
     "Vielleicht ist der Schlüssel abgelaufen oder wurde gelöscht. Erstelle in Mail-Archiver einen neuen und melde dich damit an." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vielleicht ist der Schlüssel abgelaufen oder wurde gelöscht. Erstelle in Mail-Archiver einen neuen und melde dich damit an."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1915,6 +3019,12 @@
     },
     "Vom Server abmelden?" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Server abmelden?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1925,6 +3035,12 @@
     },
     "Von" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1935,6 +3051,12 @@
     },
     "Vorherige Mail" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorherige Mail"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1945,6 +3067,12 @@
     },
     "Was auf dem Gerät liegt" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was auf dem Gerät liegt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1955,6 +3083,12 @@
     },
     "Was die App sendet" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was die App sendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1965,6 +3099,12 @@
     },
     "Weise dem Nutzer, dem der Schlüssel gehört, in Mail-Archiver mindestens ein Postfach zu." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weise dem Nutzer, dem der Schlüssel gehört, in Mail-Archiver mindestens ein Postfach zu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1975,6 +3115,12 @@
     },
     "Weiter" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1985,6 +3131,12 @@
     },
     "Wer dir am häufigsten schreibt und ob alle Konten abgeglichen sind." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer dir am häufigsten schreibt und ob alle Konten abgeglichen sind."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1995,6 +3147,12 @@
     },
     "Woher bekomme ich einen API-Schlüssel?" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woher bekomme ich einen API-Schlüssel?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2005,6 +3163,12 @@
     },
     "Zeitraum" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2015,6 +3179,12 @@
     },
     "Zeitraum wählen …" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum wählen …"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2025,6 +3195,12 @@
     },
     "Zu viele Anfragen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu viele Anfragen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2035,6 +3211,12 @@
     },
     "Zuletzt geöffnet" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt geöffnet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2045,6 +3227,12 @@
     },
     "Zum Löschen oder Wiederherstellen öffnest du eine Mail direkt in der Weboberfläche." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Löschen oder Wiederherstellen öffnest du eine Mail direkt in der Weboberfläche."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2055,6 +3243,12 @@
     },
     "Älteste Mail" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älteste Mail"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2065,6 +3259,12 @@
     },
     "Älteste zuerst" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älteste zuerst"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2075,6 +3275,12 @@
     },
     "Überblick" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überblick"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2085,6 +3291,12 @@
     },
     "Übernehmen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernehmen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2095,6 +3307,12 @@
     },
     "Überspringen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2105,6 +3323,12 @@
     },
     "„%@“ im Text suchen" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ im Text suchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2115,6 +3339,12 @@
     },
     "„Rechnung von Hellstrom letzten Sommer“" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Rechnung von Hellstrom letzten Sommer“"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

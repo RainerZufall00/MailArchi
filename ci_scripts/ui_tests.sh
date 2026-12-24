@@ -53,6 +53,9 @@ for result in glob.glob("build/results/*.xcresult"):
     xcresulttool("export", "attachments", "--path", result, "--output-path", folder)
     for test in json.load(open(f"{folder}/manifest.json")):
         for file in test["attachments"]:
+            # Failed tests also attach descriptions. Their names contain characters that can't be uploaded.
+            if not file["exportedFileName"].endswith(".png"):
+                continue
             name = re.sub(r"_\d+_[0-9A-F-]{36}(?=\.)", "", file["suggestedHumanReadableName"])
             shutil.copy(f"{folder}/{file['exportedFileName']}", f"build/screenshots/{name}")
             # Pictures always come in portrait, but the iPad lies on its side.
