@@ -5,6 +5,8 @@
 #     ci_scripts/ui_tests.sh              runs all tests
 #     ci_scripts/ui_tests.sh store all    only takes the pictures for tools/store, in German and English. Needs
 #                                         Xcode 27.3. With the name of a device instead of "all": only on that one.
+#     ci_scripts/ui_tests.sh only WalkthroughTests/testTour
+#                                         runs a single test
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -17,6 +19,7 @@ if [ "${1:-}" = store ]; then
 else
   # The large iPhone, because it has columns when it lies on its side.
   DEVICES=("iPhone 18 Pro Max" "iPad Pro 11-inch (M5)") LANGUAGES=("") TESTS=-skip-testing:MailArchiUITests/StoreTests
+  [ "${1:-}" != only ] || TESTS=-only-testing:MailArchiUITests/$2
 fi
 
 # $1: name of a device. Prints the ID of its simulator with the newest iOS. Not every runtime has every device.
@@ -62,14 +65,26 @@ for DEVICE in "${DEVICES[@]}"; do
       xcrun simctl status_bar "$ID" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
         --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
     fi
-    "${XCODEBUILD[@]}" test-without-building "$TESTS" -resultBundlePath "build/results/$ID$LANGUAGE.xcresult" \
-      -destination "platform=iOS Simulator,id=$ID" || STATUS=$?
+    RESULT=$ID$LANGUAGE.xcresult
+    TEST=("${XCODEBUILD[@]}" test-without-building "$TESTS" -resultBundlePath "build/results/$RESULT"
+          -destination "platform=iOS Simulator,id=$ID")
+    if ! "${TEST[@]}" 2>&1 | tee build/test.log; then
+      # On a slow Mac, the runner of the tests sometimes gives up while it still loads. No test has started then.
+      if grep -q "while preparing to run tests" build/test.log; then
+        echo "==> The tests didn't start, try again"
+        mkdir -p build/not-started
+        mv "build/results/$RESULT" build/not-started/
+        "${TEST[@]}" || STATUS=$?
+      else
+        STATUS=1
+      fi
+    fi
     xcrun simctl shutdown "$ID" || true
   done
 done
 
 # A crash looks like any other failed test. Its report tells them apart.
-for REPORT in ~/Library/Logs/DiagnosticReports/MailArchi*.ips; do
+for REPORT in ~/Library/Logs/DiagnosticReports/MailArchi-*.ips; do
   [ -e "$REPORT" ] || continue
   echo "::error::The app crashed, see $(basename "$REPORT")"
   cp "$REPORT" build/screenshots/

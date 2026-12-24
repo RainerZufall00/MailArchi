@@ -19,6 +19,12 @@ class DemoTestCase: XCTestCase {
         XCUIDevice.shared.orientation = isPad ? .landscapeLeft : .portrait
     }
 
+    override func tearDown() async throws {
+        // Without a Mac at hand, this is the only way to see what was on the screen instead.
+        guard let testRun, testRun.failureCount > 0, let test = name.split(separator: " ").last?.dropLast() else { return }
+        takePicture("fehler-\(test)")
+    }
+
     func launch(demo: Bool = true, tour: Bool = false, language: String = "de", arguments: [String] = []) {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_GB",
                                "-fakeLanguageModel", "-hasSeenTour", tour ? "NO" : "YES"] + (demo ? ["-demo"] : []) + arguments

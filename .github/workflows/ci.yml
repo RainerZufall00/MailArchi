@@ -9,12 +9,16 @@ on:
         description: 'App Store: only take the pictures for it. "all" or the name of a device, such as "iPhone Duo"'
         type: string
         default: ''
+      test:
+        description: 'Only run this test, such as "WalkthroughTests/testTour"'
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}-${{ inputs.store && 'store' || 'tests' }}
+  group: ci-${{ github.ref }}-${{ inputs.store && 'store' || inputs.test && 'test' || 'tests' }}
   cancel-in-progress: true
 
 jobs:
@@ -58,7 +62,8 @@ jobs:
       - name: Build and walk through the demo
         env:
           STORE: ${{ inputs.store }}
-        run: ci_scripts/ui_tests.sh ${STORE:+store "$STORE"}
+          ONLY: ${{ inputs.test }}
+        run: ci_scripts/ui_tests.sh ${STORE:+store "$STORE"} ${ONLY:+only "$ONLY"}
 
       - name: Keep the screenshots
         if: always()
