@@ -172,6 +172,14 @@ struct LiveServerTests {
         await #expect(throws: ArchiveError.mailGone) { try await client.mail(999_999) }
     }
 
+    /// Why both are offered: neither search finds what the other one does.
+    @Test(.enabled(if: isAvailable), arguments: [("petra", 0, 1), ("hellstrom", 2, 0)])
+    func searchesNamesAndAddressesApart(name: String, fromAddress: Int, inText: Int) async throws {
+        let request = SearchRequest(sender: name)
+        #expect(try await client().count(request) == fromAddress)
+        #expect(try await client().count(try #require(request.withSenderAsWord)) == inText)
+    }
+
     @Test(.enabled(if: isAvailable), arguments: [
         (MailOrder.oldest, "Der Garten im März"), (.sender, "Re: Wochenende am See"), (.subject, "")
     ])

@@ -163,7 +163,7 @@ struct SentenceQueryTests {
         let api = FakeAPI { request, _ in MailPage(items: [], totalItems: request.sender == "petra" ? 3 : 0) }
         let known = SearchRequest(sender: "petra")
         #expect(await api.search(for: known) == known)
-        #expect(await api.search(for: SearchRequest(text: "Rechnung", sender: "oma")) == SearchRequest(text: "Rechnung oma"))
+        #expect(await api.search(for: SearchRequest(text: "Rechnung", sender: "oma")) == SearchRequest(text: "Rechnung oma", direction: .incoming))
         // Without a sender, there is nothing to ask for.
         let searches = await api.searches.count
         #expect(await api.search(for: SearchRequest(text: "Rechnung")) == SearchRequest(text: "Rechnung"))
@@ -175,8 +175,15 @@ struct SentenceQueryTests {
 
     @Test func senderCanBecomeAWord() {
         let request = SearchRequest(text: "Rechnung", sender: "Müller")
-        #expect(request.withSenderAsWord == SearchRequest(text: "Rechnung Müller"))
+        #expect(request.withSenderAsWord == SearchRequest(text: "Rechnung Müller", direction: .incoming))
         #expect(SearchRequest(text: "Rechnung").withSenderAsWord == nil)
+    }
+
+    @Test func wordCanBecomeASender() {
+        #expect(SearchRequest(text: "Kicker", accountId: 1).withWordAsSender == SearchRequest(sender: "Kicker", accountId: 1))
+        #expect(SearchRequest(text: "Rechnung Kicker").withWordAsSender == nil)
+        #expect(SearchRequest(text: "from:kicker").withWordAsSender == nil)
+        #expect(SearchRequest().withWordAsSender == nil)
     }
 }
 

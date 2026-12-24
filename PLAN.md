@@ -226,6 +226,7 @@ Ein Xcode-Projekt nach dem Muster von recipe2mealie: eine dünne App und ein Swi
 4. Das Ergebnis erscheint als Chips. Jeder Chip lässt sich ändern oder entfernen.
 5. Ein Name gilt nur dann als Absender, wenn der Satz das sagt, etwa mit „von“, „bei“ oder „geschrieben“. „Kicker im Jahr 2026“ sucht deshalb das Wort „Kicker“.
 6. Danach fragt die App den Server, ob es Mails von diesem Absender gibt. Gibt es keine, sucht sie den Namen als normales Wort.
+7. Über den Treffern steht immer der andere Weg: „Petra“ im Text oder als Absender suchen. Der Server vergleicht Absender mit jedem Teil der Adresse, normale Wörter aber nur mit ihrem Anfang. Deshalb findet keine der beiden Suchen alles.
 
 Ohne Apple Intelligence fehlt nur dieser Knopf, die normale Suche bleibt gleich. Mail-Inhalte bekommt das Modell nie zu sehen, nur den Suchsatz.
 

@@ -76,6 +76,10 @@ struct ResultsView: View {
             case .failed: EmptyView()
             }
         } else {
+            OtherSearchButton(request: $request)
+                .font(.subheadline)
+                .listRowSeparator(.hidden)
+                .selectionDisabled()
             if list.request.isSortedByDate {
                 ForEach(list.mails.sections()) { section in
                     Section { rows(for: section.mails, in: list) } header: { section.title.text }
@@ -230,17 +234,28 @@ private struct NoResults: View {
             Label("Keine Treffer", systemImage: "magnifyingglass")
         } description: {
             if request.sender != nil {
-                Text("Der Server sucht Absender nur in der Adresse, nicht im Namen.")
+                Text("Der Server kennt nur die Adressen der Absender, nicht ihre Namen.")
             } else if request.text.split(separator: " ").count > 1 {
                 Text("Alle Wörter müssen in der Mail vorkommen. Versuch es mit weniger.")
             } else {
                 Text("Hier ist keine Mail, die zu deinen Filtern passt.")
             }
         } actions: {
-            if let sender = request.sender, let alternative = request.withSenderAsWord {
-                Button("„\(sender)“ im Text suchen") { request = alternative }
-                    .buttonStyle(.bordered)
-            }
+            OtherSearchButton(request: $request).buttonStyle(.bordered)
+        }
+    }
+}
+
+/// Senders and words are different searches on the server, see `withSenderAsWord`. This leads from one to the other.
+private struct OtherSearchButton: View {
+    @Binding var request: SearchRequest
+
+    var body: some View {
+        // A whole address, as in the overview, leaves nothing to look for elsewhere.
+        if let sender = request.sender, !sender.contains("@"), let other = request.withSenderAsWord {
+            Button("„\(sender)“ im Text suchen", systemImage: "text.magnifyingglass") { request = other }
+        } else if let other = request.withWordAsSender, let sender = other.sender {
+            Button("„\(sender)“ als Absender suchen", systemImage: "person.crop.circle") { request = other }
         }
     }
 }

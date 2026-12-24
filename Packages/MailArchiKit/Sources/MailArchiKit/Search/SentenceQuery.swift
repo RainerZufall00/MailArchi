@@ -58,14 +58,26 @@ public struct SentenceQuery: Sendable {
     }
 }
 
+/// The server knows only the addresses of senders. "Petra" isn't in `pm77@mailbox.example`, but people sign their
+/// mails. And a word is compared with the beginning of an address, so "hellstrom" as a word doesn't find
+/// `rechnung@hellstrom.example`, but as a sender it does.
 extension SearchRequest {
-    /// The same search with the sender as an ordinary word. The API can't search senders by name, but
-    /// people sign their mails.
+    /// The same search with the sender as an ordinary word.
     public var withSenderAsWord: SearchRequest? {
         guard let sender else { return nil }
         var request = self
         request.sender = nil
+        request.direction = direction ?? .incoming
         request.text = [text, sender].filter { !$0.isEmpty }.joined(separator: " ")
+        return request
+    }
+
+    /// The same search with its only word as the sender.
+    public var withWordAsSender: SearchRequest? {
+        guard sender == nil, !text.isEmpty, text.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" }) else { return nil }
+        var request = self
+        request.sender = text
+        request.text = ""
         return request
     }
 }

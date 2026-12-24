@@ -123,6 +123,7 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertGreaterThan(count, 0)
         takePicture("treffer")
 
+        XCTAssert(element("im Text suchen").exists)
         element("hellstrom entfernen").tap()
         XCTAssert(element("hellstrom entfernen").waitForNonExistence(timeout: 10))
         XCTAssertGreaterThan(hits(), count, "Without the sender there are more invoices")

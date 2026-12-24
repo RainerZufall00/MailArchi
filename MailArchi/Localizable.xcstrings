@@ -1081,6 +1081,22 @@
         }
       }
     },
+    "Der Server kennt nur die Adressen der Absender, nicht ihre Namen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server kennt nur die Adressen der Absender, nicht ihre Namen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server only knows the senders’ addresses, not their names."
+          }
+        }
+      }
+    },
     "Der Server lehnt den API-Schlüssel ab" : {
       "localizations" : {
         "de" : {
@@ -1109,22 +1125,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The server reports an error"
-          }
-        }
-      }
-    },
-    "Der Server sucht Absender nur in der Adresse, nicht im Namen." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Server sucht Absender nur in der Adresse, nicht im Namen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The server only searches the sender’s address, not the name."
           }
         }
       }
@@ -3317,6 +3317,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skip"
+          }
+        }
+      }
+    },
+    "„%@“ als Absender suchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ als Absender suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for “%@” as the sender"
           }
         }
       }
