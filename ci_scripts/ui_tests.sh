@@ -15,7 +15,8 @@ if [ "${1:-}" = store ]; then
   DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)" "iPhone Duo") LANGUAGES=(de_DE en_GB) TESTS=-only-testing:MailArchiUITests/StoreTests
   [ "${2:-all}" = all ] || DEVICES=("$2")
 else
-  DEVICES=("iPhone 18 Pro" "iPad Pro 11-inch (M5)") LANGUAGES=("") TESTS=-skip-testing:MailArchiUITests/StoreTests
+  # The large iPhone, because it has columns when it lies on its side.
+  DEVICES=("iPhone 18 Pro Max" "iPad Pro 11-inch (M5)") LANGUAGES=("") TESTS=-skip-testing:MailArchiUITests/StoreTests
 fi
 
 # $1: name of a device. Prints the ID of its simulator with the newest iOS. Not every runtime has every device.
@@ -37,6 +38,12 @@ echo "==> Build"
 
 echo "==> Translations"
 python3 ci_scripts/check_translations.py build/derived
+
+if [[ "${DEVICES[*]}" == *Duo* ]]; then
+  # The runner comes with iOS 27.2, whose simulator can't be unfolded by a test.
+  echo "==> Download the simulator of this Xcode"
+  xcodebuild -downloadPlatform iOS | tail -1
+fi
 
 echo "==> Test"
 STATUS=0
@@ -61,6 +68,13 @@ for DEVICE in "${DEVICES[@]}"; do
   done
 done
 
+# A crash looks like any other failed test. Its report tells them apart.
+for REPORT in ~/Library/Logs/DiagnosticReports/MailArchi*.ips; do
+  [ -e "$REPORT" ] || continue
+  echo "::error::The app crashed, see $(basename "$REPORT")"
+  cp "$REPORT" build/screenshots/
+done
+
 # The files have random names. The manifest knows the real ones, each followed by "_<number>_<ID>.png".
 python3 - <<'PYTHON'
 import glob, json, re, shutil, subprocess
@@ -80,8 +94,13 @@ for result in glob.glob("build/results/*.xcresult"):
                 continue
             name = re.sub(r"_\d+_[0-9A-F-]{36}(?=\.)", "", file["suggestedHumanReadableName"])
             shutil.copy(f"{folder}/{file['exportedFileName']}", f"build/screenshots/{name}")
-            # Pictures always come in portrait, but the iPad lies on its side, except where the name says otherwise.
-            if name.startswith("ipad") and "hochkant" not in name:
-                subprocess.run(["sips", "--rotate", "270", f"build/screenshots/{name}"], stdout=subprocess.DEVNULL, check=True)
+            # Pictures always come in portrait. The iPad lies on its side, except where the name says otherwise.
+            if name.startswith("duo-inner"):
+                turn = "90"
+            elif (name.startswith("ipad") and "hochkant" not in name) or "quer" in name:
+                turn = "270"
+            else:
+                continue
+            subprocess.run(["sips", "--rotate", turn, f"build/screenshots/{name}"], stdout=subprocess.DEVNULL, check=True)
 PYTHON
 exit $STATUS

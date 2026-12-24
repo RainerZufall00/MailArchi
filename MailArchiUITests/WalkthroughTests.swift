@@ -119,7 +119,7 @@ final class WalkthroughTests: DemoTestCase {
 
     func testFolders() throws {
         launch()
-        if !isPad { app.tabBars.buttons["Ordner"].tap() }
+        if !isPad { openTab("Ordner") }
         XCTAssert(element("Familie").waitForExistence(timeout: 20))
         takePicture("ordner")
 
@@ -165,6 +165,39 @@ final class WalkthroughTests: DemoTestCase {
         XCTAssert(mail.waitForExistence(timeout: 10))
         takePicture("treffer-hochkant")
         XCTAssert(mail.isHittable)
+    }
+
+    /// A large iPhone has columns when it lies on its side, like an iPhone Duo when it is open.
+    func testTurningKeepsThePlace() throws {
+        try XCTSkipIf(isPad, "Always has columns")
+        launch()
+        let row = element("Ihre Fahrkarte nach Lindau")
+        XCTAssert(row.waitForExistence(timeout: 20))
+        element("Ihre Rechnung").tap()
+        let mail = app.webViews.staticTexts["Ihre Rechnung"]
+        XCTAssert(mail.waitForExistence(timeout: 20))
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssert(mail.waitForExistence(timeout: 20))
+        XCTAssert(row.waitForExistence(timeout: 10), "The list stands next to the mail")
+        takePicture("mail-quer")
+        app.buttons["Vorherige Mail"].tap()
+        XCTAssert(element("Feiertage bei uns?").waitForExistence(timeout: 10))
+
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssert(row.waitForNonExistence(timeout: 10), "The mail covers the list")
+        XCTAssert(element("Re: Feiertage bei uns?").exists)
+        takePicture("mail-nach-drehen")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssert(row.waitForExistence(timeout: 10))
+
+        openOverview()
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
+        takePicture("ueberblick-quer")
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
     }
 
     /// Changing the columns builds the sidebar anew. The picture shows whether the tapped folder is still in sight.

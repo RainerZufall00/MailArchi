@@ -99,8 +99,8 @@ The ones for the iPhone Duo put a badge on the product page. From April 2027 on,
 
 To renew them after a change:
 
-1. Actions → CI → Run workflow, with "App Store" switched on. A Mac walks through the demo in both languages
-   and looks, which takes about an hour.
+1. Actions → CI → Run workflow, with "all" in the field for the App Store. A Mac walks through the demo in both
+   languages and looks, which takes more than an hour. With the name of a device, such as "iPhone Duo", it only does that one.
 2. Download the artifact `screenshots` and unpack it.
 3. `node tools/store/render.js <folder>` puts the headlines above them. The texts are at the top of that file.
 

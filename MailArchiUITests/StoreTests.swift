@@ -20,6 +20,12 @@ final class StoreTests: DemoTestCase {
         return [isPad ? .ipad : .iphone]
     }
 
+    override func setUp() async throws {
+        try await super.setUp()
+        // One missing picture shouldn't cost the others. A run takes an hour.
+        continueAfterFailure = true
+    }
+
     func testReading() throws {
         try inEveryLook {
             XCTAssert(element(text("Ihre Fahrkarte nach Lindau", "Your ticket to Lindau")).waitForExistence(timeout: 20))
@@ -47,7 +53,7 @@ final class StoreTests: DemoTestCase {
         try inEveryLook {
             // Next to the list, they are always in sight.
             if hasColumns { return }
-            app.tabBars.buttons[text("Ordner", "Folders")].tap()
+            openTab(text("Ordner", "Folders"))
             XCTAssert(element(text("Familie", "Family")).waitForExistence(timeout: 20))
             unfold(text("Rechnungen", "Invoices"))
             XCTAssert(element(text("Strom", "Electricity")).waitForExistence(timeout: 10))
@@ -63,14 +69,36 @@ final class StoreTests: DemoTestCase {
         }
     }
 
+    func testFolding() throws {
+        try XCTSkipUnless(displays == [.duoOuter, .duoInner], "Needs an iPhone Duo")
+        let row = element(text("Ihre Fahrkarte nach Lindau", "Your ticket to Lindau"))
+        let mail = app.webViews.staticTexts[text("Ihre Rechnung", "Your invoice")]
+        look = isGerman ? "de" : "en"
+        try show(on: .duoOuter)
+        launch(language: look)
+        XCTAssert(row.waitForExistence(timeout: 20))
+        openInvoice()
+
+        try show(on: .duoInner)
+        XCTAssert(mail.waitForExistence(timeout: 20), "The mail stays open")
+        XCTAssert(row.waitForExistence(timeout: 10), "The list stands next to it")
+        takePicture("unfolded")
+
+        try show(on: .duoOuter)
+        XCTAssert(mail.waitForExistence(timeout: 20), "The mail stays open")
+        XCTAssert(row.waitForNonExistence(timeout: 10), "It covers the list")
+        takePicture("folded")
+    }
+
     // MARK: Helpers
 
     private func text(_ german: String, _ english: String) -> String { isGerman ? german : english }
 
     private func inEveryLook(_ walk: () throws -> Void) throws {
         for display in displays {
-            self.display = display
-            if display == .duoOuter || display == .duoInner { try turnHinge(to: display == .duoInner ? .pi : 0) }
+            // An app that is still running from the last test may not survive the change.
+            app.terminate()
+            try show(on: display)
             for isDark in [false, true] {
                 look = "\(isGerman ? "de" : "en")-\(isDark ? "dark" : "light")"
                 launch(language: isGerman ? "de" : "en", arguments: isDark ? ["-dark"] : [])
@@ -80,14 +108,16 @@ final class StoreTests: DemoTestCase {
         }
     }
 
-    /// `XCUIDevice.shared.hinge?.angle = angle`. Xcode 27.3 is the first to know the hinge, and the other tests still
-    /// build with an older one.
-    private func turnHinge(to angle: Double) throws {
+    /// Folds or unfolds the iPhone Duo: `XCUIDevice.shared.hinge?.angle = angle`. Xcode 27.3 is the first to know the
+    /// hinge, and the other tests still build with an older one.
+    private func show(on display: Display) throws {
+        self.display = display
+        guard display == .duoOuter || display == .duoInner else { return }
         let device = XCUIDevice.shared
         try XCTSkipUnless(device.responds(to: Selector(("hinge"))), "Needs Xcode 27.3")
         let hinge = try XCTUnwrap(device.value(forKey: "hinge") as? NSObject, "This simulator has no hinge")
-        hinge.setValue(angle, forKey: "angle")
-        Thread.sleep(forTimeInterval: 3)
+        hinge.setValue(display == .duoInner ? Double.pi : 0, forKey: "angle")
+        Thread.sleep(forTimeInterval: 5)
     }
 
     private func openInvoice() {

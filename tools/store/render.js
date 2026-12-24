@@ -2,7 +2,7 @@
 //
 //     node tools/store/render.js <folder with the pictures>        needs Playwright with Chromium and the font Inter
 //
-// The pictures come from the CI: Actions → CI → Run workflow, with "App Store" switched on. The results have the sizes
+// The pictures come from the CI: Actions → CI → Run workflow, with "all" in the field for the App Store. The results have the sizes
 // that App Store Connect asks for and end up in docs/app-store. Devices without pictures are left out.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -40,8 +40,8 @@ const texts = {
     en: ['Only reads.\nNever deletes.', 'Protected by Face ID, free of ads'] },
   columns: { de: ['Alles nebeneinander', 'Ordner, Liste und Mail auf einen Blick'],
     en: ['Everything side by side', 'Folders, list and mail at a glance'] },
-  unfolded: { de: ['Aufklappen, mehr sehen', 'Ordner, Liste und Mail nebeneinander'],
-    en: ['Unfold it, see more', 'Folders, list and mail side by side'] },
+  unfolded: { de: ['Aufklappen, mehr sehen', 'Liste und Mail nebeneinander'],
+    en: ['Unfold it, see more', 'List and mail side by side'] },
 };
 
 /// Picture, look and text, in the order for the store. Half of them are light, half are dark.

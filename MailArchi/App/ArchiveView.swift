@@ -6,13 +6,14 @@ struct ArchiveView: View {
     @Environment(Archive.self) private var archive
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
+    @State private var place = Place()
 
     var body: some View {
         Group {
             if horizontalSizeClass == .regular {
-                ColumnsView()
+                ColumnsView(place: $place)
             } else {
-                TabsView()
+                TabsView(place: $place, tab: place.page == .overview ? .overview : .archive)
             }
         }
         .task { await archive.start() }
@@ -34,13 +35,39 @@ nonisolated struct OpenMail: Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(mail.id) }
 }
 
+/// Where the user is. Tabs and columns hand it to each other when an iPhone Duo is unfolded, a large iPhone is turned
+/// or a window on the iPad becomes narrow.
+nonisolated struct Place: Equatable {
+    nonisolated enum Page: Hashable {
+        case overview
+        case mails(SearchRequest)
+    }
+
+    var page = Page.mails(SearchRequest())
+    var open: OpenMail?
+
+    /// The screens that lie on top of the start screen when there is only one column.
+    var path: NavigationPath {
+        var path = NavigationPath()
+        guard case .mails(let request) = page else { return path }
+        if request != SearchRequest() { path.append(request) }
+        if let open { path.append(open) }
+        return path
+    }
+}
+
 // MARK: - iPhone
 
 private struct TabsView: View {
+    enum Item { case archive, folders, overview }
+
+    @Binding var place: Place
+    @State var tab: Item
+
     var body: some View {
-        TabView {
-            Tab("Archiv", systemImage: "archivebox") {
-                SearchStack { show in
+        TabView(selection: $tab) {
+            Tab("Archiv", systemImage: "archivebox", value: Item.archive) {
+                SearchStack(place: $place, path: place.path) { show in
                     // The start screen always shows the newest mails. Searches and filters open on top of it.
                     ResultsView(request: Binding { SearchRequest() } set: { show($0) })
                         .safeAreaBar(edge: .bottom) {
@@ -49,11 +76,11 @@ private struct TabsView: View {
                         .settingsButton()
                 }
             }
-            Tab("Ordner", systemImage: "folder") {
-                SearchStack { _ in FoldersView() }
+            Tab("Ordner", systemImage: "folder", value: Item.folders) {
+                SearchStack(place: $place) { _ in FoldersView() }
             }
-            Tab("Überblick", systemImage: "chart.bar") {
-                SearchStack { show in OverviewView(onShow: show) }
+            Tab("Überblick", systemImage: "chart.bar", value: Item.overview) {
+                SearchStack(place: $place, start: .overview) { show in OverviewView(onShow: show) }
             }
         }
     }
@@ -61,16 +88,33 @@ private struct TabsView: View {
 
 /// A navigation stack whose screens can open searches and mails.
 private struct SearchStack<Root: View>: View {
+    @Binding var place: Place
+    /// What the root shows.
+    var start = Place.Page.mails(SearchRequest())
+    @State var path = NavigationPath()
     @ViewBuilder let root: (_ show: @escaping (SearchRequest) -> Void) -> Root
-    @State private var path = NavigationPath()
+
+    /// What the screens on top of the root show, by their depth. The path can't tell, because lists and mails change
+    /// in place.
+    @State private var places: [Int: Place] = [:]
 
     var body: some View {
         NavigationStack(path: $path) {
             root { path.append($0) }
-                .navigationDestination(for: SearchRequest.self) { PushedResults(request: $0) }
-                .navigationDestination(for: OpenMail.self) { PushedMail(open: $0) }
+                .navigationDestination(for: SearchRequest.self) { request in
+                    PushedResults(request: request) { places[1] = Place(page: .mails($0)) }
+                }
+                .navigationDestination(for: OpenMail.self) { open in
+                    // Nothing opens on top of a mail, so it is always the last one.
+                    PushedMail(open: open) { places[path.count] = Place(page: .mails($0.list.request), open: $0) }
+                }
         }
+        // Also when the user comes back to this tab.
+        .onAppear { if let current { place = current } }
+        .onChange(of: current) { if let current { place = current } }
     }
+
+    private var current: Place? { path.isEmpty ? Place(page: start) : places[path.count] }
 }
 
 /// Results on top of another screen. Changing a filter changes them in place.
@@ -80,9 +124,11 @@ private struct SearchStack<Root: View>: View {
 private struct PushedResults: View {
     @Environment(\.dismiss) private var dismiss
     @State var request: SearchRequest
+    let onShow: (SearchRequest) -> Void
 
     var body: some View {
         ResultsView(request: $request)
+            .onChange(of: request, initial: true) { onShow(request) }
             .archiveSearch(in: request, placement: .bottom, isTyping: request == SearchRequest()) {
                 request = $0
             } onEnd: {
@@ -101,9 +147,11 @@ private func withoutAnimation(_ change: () -> Void) {
 
 private struct PushedMail: View {
     @State var open: OpenMail
+    let onShow: (OpenMail) -> Void
 
     var body: some View {
         MailView(open: open) { open = $0 }
+            .onChange(of: open, initial: true) { onShow(open) }
             .toolbarVisibility(.hidden, for: .tabBar)
     }
 }
@@ -111,36 +159,30 @@ private struct PushedMail: View {
 // MARK: - iPad
 
 private struct ColumnsView: View {
-    /// What the sidebar can show. A search is no entry of it, so the sidebar marks nothing then.
-    private enum Item: Hashable {
-        case overview
-        case mails(SearchRequest)
-    }
-
-    @State private var item = Item.mails(SearchRequest())
-    @State private var open: OpenMail?
+    /// The page is what the sidebar marks. A search is no entry of it, so the sidebar marks nothing then.
+    @Binding var place: Place
 
     var body: some View {
         // Unlike a `Group`, a stack stays the same view when the columns change. The folders are loaded only once.
         ZStack {
-            if item == .overview {
+            if place.page == .overview {
                 // Nothing belongs next to the overview, so it gets the space of the list and the mail.
                 NavigationSplitView {
                     sidebar
                 } detail: {
-                    NavigationStack { OverviewView { item = .mails($0) } }
+                    NavigationStack { OverviewView { place.page = .mails($0) } }
                 }
             } else {
                 NavigationSplitView {
                     sidebar
                 } content: {
-                    ResultsView(request: request, selection: $open)
+                    ResultsView(request: request, selection: $place.open)
                         .navigationSplitViewColumnWidth(min: 340, ideal: 376)
                 } detail: {
                     // Its own stack, so the toolbar of a mail belongs to this column.
                     NavigationStack {
-                        if let open {
-                            MailView(open: open) { self.open = $0 }
+                        if let open = place.open {
+                            MailView(open: open) { place.open = $0 }
                         } else {
                             ContentUnavailableView("Keine Mail ausgewählt", systemImage: "envelope.open")
                         }
@@ -163,40 +205,40 @@ private struct ColumnsView: View {
                 FolderSections { folder, label in entry(.mails(folder)) { label } }
             }
             // The sidebar is a new one whenever the columns change, and starts at its top.
-            .onAppear { proxy.scrollTo(item) }
+            .onAppear { proxy.scrollTo(place.page) }
         }
         .navigationTitle("Archiv")
         .settingsButton()
-        .archiveSearch(in: request.wrappedValue, placement: .sidebar) { item = .mails($0) }
+        .archiveSearch(in: request.wrappedValue, placement: .sidebar) { place.page = .mails($0) }
         // The same with two and with three columns.
         .navigationSplitViewColumnWidth(ideal: 280)
     }
 
     /// Something is always open, even if the sidebar has no entry for it.
-    private var selection: Binding<Item?> {
+    private var selection: Binding<Place.Page?> {
         Binding {
-            item
+            place.page
         } set: { new in
-            if let new { item = new }
+            if let new { place.page = new }
         }
     }
 
     /// What the list shows. The overview has no filters that a search could start from.
     private var request: Binding<SearchRequest> {
         Binding {
-            if case .mails(let request) = item { request } else { SearchRequest() }
+            if case .mails(let request) = place.page { request } else { SearchRequest() }
         } set: {
-            item = .mails($0)
+            place.page = .mails($0)
         }
     }
 
     /// The system fills a tapped entry with the accent colour, and its white text is hard to read on it in dark mode.
     /// These entries always look like the one that is selected at the start.
-    private func entry(_ item: Item, @ViewBuilder label: () -> some View) -> some View {
+    private func entry(_ page: Place.Page, @ViewBuilder label: () -> some View) -> some View {
         label()
             .foregroundStyle(Color(.label), Color(.secondaryLabel))
-            .listRowBackground(item == self.item ? Capsule().fill(Color(.tertiarySystemFill)) : nil)
-            .tag(item)
-            .id(item)
+            .listRowBackground(page == place.page ? Capsule().fill(Color(.tertiarySystemFill)) : nil)
+            .tag(page)
+            .id(page)
     }
 }

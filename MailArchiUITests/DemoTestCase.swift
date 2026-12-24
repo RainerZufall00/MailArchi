@@ -27,6 +27,7 @@ class DemoTestCase: XCTestCase {
 
     /// - Parameter label: what the field is called in the language of the app.
     func openSearch(_ label: String) {
+        if hasColumns { openSidebar() }
         // With tabs, the field on the start screen is a button that opens the real one.
         let field = hasColumns ? app.searchFields.firstMatch : app.buttons[label]
         XCTAssert(field.waitForExistence(timeout: 20))
@@ -43,9 +44,29 @@ class DemoTestCase: XCTestCase {
     }
 
     func openOverview(_ label: String = "Überblick") {
-        let tab = hasColumns ? element(label) : app.tabBars.buttons[label]
-        XCTAssert(tab.waitForExistence(timeout: 20))
-        tab.tap()
+        if hasColumns {
+            openSidebar()
+            XCTAssert(element(label).waitForExistence(timeout: 20))
+            element(label).tap()
+        } else {
+            openTab(label)
+        }
+    }
+
+    func openTab(_ label: String) {
+        XCTAssert(element(label).waitForExistence(timeout: 20))
+        if app.tabBars.firstMatch.exists { return app.tabBars.buttons[label].tap() }
+        // The iPhone Duo has its tabs at the right edge, and they are no tab bar for tests. A filter can have the same name.
+        let matches = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label))
+        matches.allElementsBoundByIndex.max { $0.frame.midX < $1.frame.midX }?.tap()
+    }
+
+    /// Next to two other columns, only the iPad has room for the sidebar.
+    func openSidebar() {
+        XCTAssert(app.cells.firstMatch.waitForExistence(timeout: 20))
+        if app.searchFields.firstMatch.waitForExistence(timeout: isPad ? 20 : 2) { return }
+        let button = app.buttons["ToggleSidebar"]
+        if button.exists { button.tap() } else { app.navigationBars.buttons.firstMatch.tap() }
     }
 
     /// The first element whose label contains the text, whatever kind it is.

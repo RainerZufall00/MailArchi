@@ -50,7 +50,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 - **Filter:** Chips für Konto, Ordner, Zeitraum und Richtung. `from:`, `to:`, `subject:` und `body:` funktionieren im Suchfeld.
 - **5-MB-Grenze:** gilt für die ganze Mail samt Anhängen, weil der Server eingebettete Bilder nur zusammen mit ihnen liefert.
 - **Sperre ohne Face ID:** Dann gilt der Gerätecode. Hat das Gerät keinen Code, bleibt die Sperre aus.
-- **iPhone Duo:** kein eigenes Layout. Aufgeklappt greifen die Spalten vom iPad, zugeklappt die iPhone-Ansicht.
+- **iPhone Duo:** kein eigenes Layout. Aufgeklappt greifen die Spalten vom iPad, zugeklappt die iPhone-Ansicht. Beim Auf- und Zuklappen bleibt offen, was offen war, ebenso beim Drehen großer iPhones.
 - **Sprachen:** Deutsch und Englisch.
 - **Apple-Review:** Demo-Modus mit erfundenen Mails, kein Server nötig.
 
