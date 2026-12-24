@@ -50,7 +50,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 - **Filter:** Chips für Konto, Ordner, Zeitraum und Richtung. `from:`, `to:`, `subject:` und `body:` funktionieren im Suchfeld.
 - **5-MB-Grenze:** gilt für die ganze Mail samt Anhängen, weil der Server eingebettete Bilder nur zusammen mit ihnen liefert.
 - **Sperre ohne Face ID:** Dann gilt der Gerätecode. Hat das Gerät keinen Code, bleibt die Sperre aus.
-- **iPhone Duo:** kein eigenes Layout. Aufgeklappt greifen die Spalten vom iPad, zugeklappt die iPhone-Ansicht. Beim Auf- und Zuklappen bleibt offen, was offen war, ebenso beim Drehen großer iPhones.
+- **iPhone Duo:** kein eigenes Layout. Aufgeklappt stehen Liste und Mail nebeneinander und die Ordner in der Seitenleiste, zugeklappt gilt die iPhone-Ansicht. Beim Auf- und Zuklappen bleibt offen, was offen war, ebenso beim Drehen großer iPhones.
 - **Sprachen:** Deutsch und Englisch.
 - **Apple-Review:** Demo-Modus mit erfundenen Mails, kein Server nötig.
 
@@ -77,7 +77,7 @@ Stand 23. Dezember 2026, Mail-Archiver bei Commit `852a78f`. Das Verhalten der A
 - **Kein bestehender iOS-Client** gefunden. In Diskussion 369 sind iOS-Apps nur ein Beispiel für die gewünschte API.
 - **iOS:** Aktuell ist 27.3. Ab April 2027 verlangt Apple für Uploads das iOS-27-SDK.
 - **iPhone Duo:** Ab April 2027 sind Screenshots dafür Pflicht, wenn die App mit dem SDK 27.1 oder neuer gebaut ist.
-- **Runner:** `xcode-27` ist bei GitHub regulär verfügbar und in öffentlichen Repos kostenlos. Das Image enthält Simulatoren für iOS 27, auch für das iPhone Duo.
+- **Runner:** `xcode-27` ist bei GitHub regulär verfügbar und in öffentlichen Repos kostenlos. Das Image enthält Simulatoren für iOS 27, auch für das iPhone Duo. Per Test aufklappen lässt es sich erst mit iOS 27.3, das der Lauf für die Store-Bilder nachlädt.
 - **KI-Modell:** Apples Foundation Models gibt es ab iOS 26, aber nur auf Geräten mit aktivierter Apple Intelligence. Deutsch wird unterstützt.
 - **Vorlage im eigenen Repo:** recipe2mealie hat bereits CI, TestFlight-Upload mit eigenen Zertifikaten, Demo-API und Anbindung an das lokale KI-Modell. Das wird übernommen. Automatische Screenshots und Tests auf zwei iOS-Versionen gibt es dort nicht, die sind neu.
 - **Repo:** `RainerZufall00/MailArchi` ist angelegt und öffentlich.
@@ -245,7 +245,7 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 
 ## CI und Testdaten
 
-- **Ein Mac pro Push:** `xcode-27` baut die App, testet sie auf iOS 27 und macht Screenshots von iPhone und iPad, das iPhone Duo folgt in Etappe 7. Macs sind bei GitHub zeitweise knapp, deshalb gibt es nur diesen einen Job dafür. Die Tests des Pakets laufen dort und vorab auf Linux.
+- **Ein Mac pro Push:** `xcode-27` baut die App, testet sie auf iOS 27 und macht Screenshots von iPhone und iPad, das iPhone Duo kommt nur beim Lauf für die Store-Bilder dazu. Macs sind bei GitHub zeitweise knapp, deshalb gibt es nur diesen einen Job dafür. Die Tests des Pakets laufen dort und vorab auf Linux.
 - **Testdaten:** Das Repo ist öffentlich, echte Mails dürfen nicht hinein. Ein lokaler Mail-Archiver bekommt über `--import-mbox` erfundene Mails, seine Antworten werden als Testdaten gespeichert. Beispiele aus der Anleitung reichen nicht, weil dort die Zeiten falsch stehen. Wie das geht, steht in [tools/fixtures](tools/fixtures/README.md).
 - **Lizenz:** Mail-Archiver steht unter GPL-3, die App unter MIT. Aus dem Server wird kein Code übernommen.
 
