@@ -3,7 +3,7 @@
 //     node tools/store/render.js <folder with the pictures>        needs Playwright with Chromium and the font Inter
 //
 // The pictures come from the CI: Actions → CI → Run workflow, with "App Store" switched on. The results have the sizes
-// that App Store Connect asks for and end up in docs/app-store.
+// that App Store Connect asks for and end up in docs/app-store. Devices without pictures are left out.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -165,13 +165,18 @@ function header() {
     await page.screenshot({ path: file, type: 'jpeg', quality: 88 });
     console.log(path.relative(ROOT, file));
   }
+  const names = fs.readdirSync(PICTURES);
   for (const [kind, list] of Object.entries(panels)) {
+    if (!names.some((name) => name.startsWith(`${kind}-`))) {
+      console.log(`No pictures of ${kind}`);
+      continue;
+    }
     for (const language of ['de', 'en']) {
       for (const [i, item] of list.entries()) {
         await save(panel(kind, i, item, language), sizes[kind], path.join(TARGET, language, `${kind}-${i + 1}-${item[2]}.jpg`));
       }
     }
   }
-  await save(header(), { width: 1800, height: 772 }, path.join(TARGET, 'header.jpg'));
+  if (names.includes('iphone-en-light-start.png')) await save(header(), { width: 1800, height: 772 }, path.join(TARGET, 'header.jpg'));
   await browser.close();
 })();

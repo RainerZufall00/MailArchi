@@ -95,7 +95,7 @@ In `app-store/<language>/`, numbered in the order for the store, half of them li
 | `duo-outer-1` to `duo-outer-4` | iPhone Duo, closed | 1398 × 2034 |
 | `duo-inner-1` to `duo-inner-4` | iPhone Duo, open | 2853 × 2007 |
 
-The ones for the iPhone Duo put a badge on the product page. From April 2027 on, they are required.
+The ones for the iPhone Duo put a badge on the product page. From April 2027 on, they are required. They are still missing.
 
 To renew them after a change:
 
