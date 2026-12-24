@@ -161,19 +161,20 @@ private struct PushedMail: View {
 private struct ColumnsView: View {
     /// The page is what the sidebar marks. A search is no entry of it, so the sidebar marks nothing then.
     @Binding var place: Place
+    @State private var columns = NavigationSplitViewVisibility.automatic
 
     var body: some View {
         // Unlike a `Group`, a stack stays the same view when the columns change. The folders are loaded only once.
         ZStack {
             if place.page == .overview {
                 // Nothing belongs next to the overview, so it gets the space of the list and the mail.
-                NavigationSplitView {
+                NavigationSplitView(columnVisibility: $columns) {
                     sidebar
                 } detail: {
                     NavigationStack { OverviewView { place.page = .mails($0) } }
                 }
             } else {
-                NavigationSplitView {
+                NavigationSplitView(columnVisibility: $columns) {
                     sidebar
                 } content: {
                     ResultsView(request: request, selection: $place.open)
@@ -209,7 +210,7 @@ private struct ColumnsView: View {
         }
         .navigationTitle("Archiv")
         .settingsButton()
-        .archiveSearch(in: request.wrappedValue, placement: .sidebar) { place.page = .mails($0) }
+        .archiveSearch(in: request.wrappedValue, placement: .sidebar) { choose(.mails($0)) }
         // The same with two and with three columns.
         .navigationSplitViewColumnWidth(ideal: 280)
     }
@@ -219,8 +220,14 @@ private struct ColumnsView: View {
         Binding {
             place.page
         } set: { new in
-            if let new { place.page = new }
+            if let new { choose(new) }
         }
+    }
+
+    /// For choices in the sidebar. On an iPhone it lies on top of the list and has to make way for it.
+    private func choose(_ page: Place.Page) {
+        place.page = page
+        columns = .automatic
     }
 
     /// What the list shows. The overview has no filters that a search could start from.
