@@ -34,7 +34,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 | Eingebettete Bilder | Automatisch bis etwa 5 MB, darüber auf Knopfdruck |
 | Externe Bilder | Werden immer geladen |
 | Sperre | Face ID ab Werk an, abschaltbar |
-| iPad | Drei Spalten: Ordner, Liste, Mail |
+| iPad | Drei Spalten: Ordner, Liste, Mail. Der Überblick füllt den Platz von Liste und Mail |
 | iOS-Extras | Nur Teilen und „In Dateien sichern“ |
 | KI | Suche in Alltagssprache ab Version 1, komplett auf dem Gerät |
 

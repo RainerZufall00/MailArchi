@@ -127,6 +127,35 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 10))
     }
 
+    /// The overview has two columns, everything else three. The way back must not end on an empty screen.
+    func testOverviewInPortrait() throws {
+        try XCTSkipUnless(isPad)
+        launch()
+        openOverview()
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
+        takePicture("ueberblick-hochkant")
+        element("Mails zeigen").tap()
+        let mail = element("Ihre Fahrkarte nach Lindau")
+        XCTAssert(mail.waitForExistence(timeout: 10))
+        takePicture("treffer-hochkant")
+        XCTAssert(mail.isHittable)
+    }
+
+    /// Changing the columns builds the sidebar anew. The picture shows whether the tapped folder is still in sight.
+    func testSidebarKeepsItsPlace() throws {
+        try XCTSkipUnless(isPad)
+        look = "large"
+        launch(arguments: largeType)
+        openOverview()
+        XCTAssert(element("Familie").waitForExistence(timeout: 20))
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.85))
+        bottom.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.3)))
+        element("Schule").tap()
+        XCTAssert(element("Schule entfernen").waitForExistence(timeout: 10))
+        takePicture("ordner-nach-ueberblick")
+    }
+
     func testSettings() throws {
         launch()
         app.buttons["Einstellungen"].firstMatch.tap()
@@ -145,7 +174,7 @@ final class WalkthroughTests: XCTestCase {
 
     func testLargeType() throws {
         look = "large"
-        launch(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        launch(arguments: largeType)
         lookAround()
     }
 
@@ -162,6 +191,8 @@ final class WalkthroughTests: XCTestCase {
     }
 
     // MARK: Helpers
+
+    private let largeType = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
 
     private func launch(demo: Bool = true, language: String = "de", arguments: [String] = []) {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_GB",

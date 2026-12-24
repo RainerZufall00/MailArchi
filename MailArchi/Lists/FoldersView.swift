@@ -51,10 +51,12 @@ struct FolderSections<Row: View>: View {
 /// Not an `OutlineGroup`: in the sidebar of the iPad, a tap on a folder with subfolders would only unfold it, and
 /// its own mails would be out of reach.
 private struct FolderSection<Row: View>: View {
+    @Environment(Archive.self) private var archive
     let account: MailAccount
     let folders: [FolderNode]
     let row: (SearchRequest, FolderLabel) -> Row
-    @State private var unfolded: Set<FolderNode.ID> = []
+
+    private var unfolded: Set<FolderNode.ID> { archive.unfoldedFolders[account.id, default: []] }
 
     var body: some View {
         Section {
@@ -73,7 +75,11 @@ private struct FolderSection<Row: View>: View {
         Binding {
             unfolded.contains(folder.id)
         } set: { isUnfolded in
-            if isUnfolded { unfolded.insert(folder.id) } else { unfolded.remove(folder.id) }
+            if isUnfolded {
+                archive.unfoldedFolders[account.id, default: []].insert(folder.id)
+            } else {
+                archive.unfoldedFolders[account.id, default: []].remove(folder.id)
+            }
         }
     }
 }

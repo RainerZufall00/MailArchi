@@ -17,6 +17,8 @@ final class Archive: Identifiable {
     /// The folder trees by account.
     private(set) var folders: [MailAccount.ID: [FolderNode]] = [:]
     private(set) var folderProblem: ArchiveError?
+    /// The folders whose subfolders are visible, by account.
+    var unfoldedFolders: [MailAccount.ID: Set<FolderNode.ID>] = [:]
     private(set) var recentSearches: [SearchRequest] = []
     /// Mails that can be read without a connection, the one opened last first.
     private(set) var recentMails: [MailSummary] = []

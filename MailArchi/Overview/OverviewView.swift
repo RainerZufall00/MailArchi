@@ -37,6 +37,7 @@ struct OverviewView: View {
                     .listRowBackground(Color.clear)
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle("Überblick")
         .refreshable { await model.load(everything: true) }
         .task { await model.load() }
@@ -48,21 +49,32 @@ private struct Totals: View {
     @ScaledMetric(relativeTo: .largeTitle) private var headlineSize = 54
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) { headline }
-                VStack(alignment: .leading) { headline }
+        ViewThatFits(in: .horizontal) {
+            // One line on the iPad.
+            HStack(alignment: .lastTextBaseline, spacing: 48) {
+                headline.layoutPriority(1)
+                HStack(spacing: 24) { details }
             }
-            .accessibilityElement(children: .combine)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 12) { details }
-                VStack(alignment: .leading, spacing: 8) { details }
+            VStack(alignment: .leading, spacing: 12) {
+                headline
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 12) { details }
+                    VStack(alignment: .leading, spacing: 8) { details }
+                }
             }
         }
     }
 
-    @ViewBuilder
     private var headline: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) { headlineTexts }
+            VStack(alignment: .leading) { headlineTexts }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var headlineTexts: some View {
         Text(overview.stats.emails, format: .number)
             .font(.system(size: headlineSize, weight: .bold))
             .fixedSize()
@@ -92,6 +104,7 @@ private struct Totals: View {
 /// Mails per month. A tap on a bar shows its number and leads to its mails.
 private struct MonthChart: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let months: [Overview.Month]
     let onShow: (SearchRequest) -> Void
     @State private var tapped: Date?
@@ -138,9 +151,10 @@ private struct MonthChart: View {
     }
 
     private var chart: some View {
-        Chart(months) { month in
+        let isWide = horizontalSizeClass == .regular
+        return Chart(months) { month in
             BarMark(x: .value("Monat", month.start, unit: .month, calendar: MailDate.calendar), y: .value("Mails", month.count),
-                    width: .ratio(0.6))
+                    width: .ratio(isWide ? 0.45 : 0.6))
                 .cornerRadius(4)
                 .foregroundStyle(month.id == selected?.id ? Color.accentColor : Color.chartBar)
                 .accessibilityLabel(month.period.label)
@@ -148,7 +162,7 @@ private struct MonthChart: View {
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .month, calendar: MailDate.calendar)) { _ in
-                AxisValueLabel(format: Date.FormatStyle(timeZone: .gmt).month(.narrow), centered: true)
+                AxisValueLabel(format: Date.FormatStyle(timeZone: .gmt).month(isWide ? .abbreviated : .narrow), centered: true)
             }
         }
         .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
@@ -157,7 +171,7 @@ private struct MonthChart: View {
                 withAnimation(.snappy) { tapped = chart.value(atX: tap.location.x) }
             }
         }
-        .frame(height: 170)
+        .frame(height: isWide ? 320 : 170)
     }
 }
 

@@ -111,63 +111,82 @@ private struct PushedMail: View {
 // MARK: - iPad
 
 private struct ColumnsView: View {
+    /// What the sidebar can show. A search is no entry of it, so the sidebar marks nothing then.
     private enum Item: Hashable {
-        case newest, overview
-        case folder(SearchRequest)
+        case overview
+        case mails(SearchRequest)
     }
 
-    @State private var item: Item? = .newest
-    @State private var request = SearchRequest()
+    @State private var item = Item.mails(SearchRequest())
     @State private var open: OpenMail?
 
     var body: some View {
-        NavigationSplitView {
-            List(selection: $item) {
-                entry(.newest) {
+        // Unlike a `Group`, a stack stays the same view when the columns change. The folders are loaded only once.
+        ZStack {
+            if item == .overview {
+                // Nothing belongs next to the overview, so it gets the space of the list and the mail.
+                NavigationSplitView {
+                    sidebar
+                } detail: {
+                    NavigationStack { OverviewView { item = .mails($0) } }
+                }
+            } else {
+                NavigationSplitView {
+                    sidebar
+                } content: {
+                    ResultsView(request: request, selection: $open)
+                        .navigationSplitViewColumnWidth(min: 340, ideal: 376)
+                } detail: {
+                    // Its own stack, so the toolbar of a mail belongs to this column.
+                    NavigationStack {
+                        if let open {
+                            MailView(open: open) { self.open = $0 }
+                        } else {
+                            ContentUnavailableView("Keine Mail ausgewählt", systemImage: "envelope.open")
+                        }
+                    }
+                }
+            }
+        }
+        .loadsFolders()
+    }
+
+    private var sidebar: some View {
+        ScrollViewReader { proxy in
+            List(selection: selection) {
+                entry(.mails(SearchRequest())) {
                     Label { Text("Neueste Mails") } icon: { Image(systemName: "archivebox").foregroundStyle(.tint) }
                 }
                 entry(.overview) {
                     Label { Text("Überblick") } icon: { Image(systemName: "chart.bar").foregroundStyle(.tint) }
                 }
-                FolderSections { folder, label in entry(.folder(folder)) { label } }
+                FolderSections { folder, label in entry(.mails(folder)) { label } }
             }
-            .loadsFolders()
-            .navigationTitle("Archiv")
-            .settingsButton()
-            .archiveSearch(in: request, placement: .sidebar, onSearch: show)
-        } content: {
-            Group {
-                if item == .overview {
-                    OverviewView(onShow: show)
-                } else {
-                    ResultsView(request: $request, selection: $open)
-                }
-            }
-            .navigationSplitViewColumnWidth(min: 340, ideal: 376)
-        } detail: {
-            // Its own stack, so the toolbar of a mail belongs to this column.
-            NavigationStack {
-                if let open {
-                    MailView(open: open) { self.open = $0 }
-                } else {
-                    ContentUnavailableView("Keine Mail ausgewählt", systemImage: "envelope.open")
-                }
-            }
+            // The sidebar is a new one whenever the columns change, and starts at its top.
+            .onAppear { proxy.scrollTo(item) }
         }
-        .onChange(of: item) { _, item in
-            switch item {
-            case .newest: request = SearchRequest()
-            case .folder(let folder): request = folder
-            case .overview, nil: break
-            }
+        .navigationTitle("Archiv")
+        .settingsButton()
+        .archiveSearch(in: request.wrappedValue, placement: .sidebar) { item = .mails($0) }
+        // The same with two and with three columns.
+        .navigationSplitViewColumnWidth(ideal: 280)
+    }
+
+    /// Something is always open, even if the sidebar has no entry for it.
+    private var selection: Binding<Item?> {
+        Binding {
+            item
+        } set: { new in
+            if let new { item = new }
         }
-        .onChange(of: request) { _, request in
-            // The sidebar must not mark something the list no longer shows.
-            switch item {
-            case .newest where request != SearchRequest(): item = nil
-            case .folder(let folder) where request.folder != folder.folder: item = nil
-            default: break
-            }
+    }
+
+    /// What the list shows. The overview has no filters that a search could start from.
+    private var request: Binding<SearchRequest> {
+        Binding {
+            if case .mails(let request) = item { request } else { SearchRequest() }
+        } set: {
+            item = .mails($0)
         }
     }
 
@@ -178,11 +197,6 @@ private struct ColumnsView: View {
             .foregroundStyle(Color(.label), Color(.secondaryLabel))
             .listRowBackground(item == self.item ? Capsule().fill(Color(.tertiarySystemFill)) : nil)
             .tag(item)
-    }
-
-    private func show(_ request: SearchRequest) {
-        self.request = request
-        // A search belongs to no entry of the sidebar.
-        item = nil
+            .id(item)
     }
 }
