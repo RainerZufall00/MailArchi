@@ -84,6 +84,18 @@ MailArchi is free and open source. It is an unofficial client and not part of th
   for images in mails, the servers these are linked from.
 - **Encryption:** only what iOS provides. `ITSAppUsesNonExemptEncryption` is already set to NO.
 
+## Pictures
+
+In `app-store/<language>/`, numbered in the order for the store: seven for the iPhone (6.9", 1320 × 2868) and four for the iPad
+(13", 2752 × 2064). App Store Connect scales them for the other sizes. From April 2027 on, it also wants pictures of the
+iPhone Duo, those are missing.
+
+To renew them after a change:
+
+1. Actions → CI → Run workflow, with "App Store" switched on. A Mac walks through the demo in both languages.
+2. Download the artifact `screenshots` and unpack it.
+3. `node tools/store/render.js <folder>` puts the headlines above them. The texts are at the top of that file.
+
 ## Notes for the review
 
 > MailArchi is a read-only client for Mail-Archiver, an open source mail archive that people run on their own server.

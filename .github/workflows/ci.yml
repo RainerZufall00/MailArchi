@@ -4,12 +4,17 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      store:
+        description: 'App Store: only take the pictures for it, in German and English'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ inputs.store && 'store' || 'tests' }}
   cancel-in-progress: true
 
 jobs:
@@ -50,7 +55,7 @@ jobs:
         run: swift test --package-path Packages/MailArchiKit
 
       - name: Build and walk through the demo
-        run: ci_scripts/ui_tests.sh
+        run: ci_scripts/ui_tests.sh ${{ inputs.store && 'store' || '' }}
 
       - name: Keep the screenshots
         if: always()

@@ -1,11 +1,20 @@
 #!/bin/bash
 # Builds the app, walks through its demo on an iPhone and an iPad simulator, and saves the pictures to
 # build/screenshots. Also checks that every text of the app has a translation.
+#
+#     ci_scripts/ui_tests.sh          runs all tests
+#     ci_scripts/ui_tests.sh store    only takes the pictures for tools/store, in German and English
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 rm -rf build
 mkdir -p build/screenshots
+
+if [ "${1:-}" = store ]; then
+  DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)") LANGUAGES=(de_DE en_GB) TESTS=-only-testing:MailArchiUITests/StoreTests
+else
+  DEVICES=("iPhone 18 Pro" "iPad Pro 11-inch (M5)") LANGUAGES=("") TESTS=-skip-testing:MailArchiUITests/StoreTests
+fi
 
 # $1: name of a device. Prints the ID of its simulator with the newest iOS. Not every runtime has every device.
 simulator() {
@@ -30,13 +39,24 @@ python3 ci_scripts/check_translations.py build/derived
 echo "==> Test"
 STATUS=0
 # One device after the other: two running simulators are too much for the runner, and tests time out.
-for DEVICE in "iPhone 18 Pro" "iPad Pro 11-inch (M5)"; do
+for DEVICE in "${DEVICES[@]}"; do
   ID=$(simulator "$DEVICE")
-  # The first start takes minutes. If the tests had to wait for it, the first one would fail.
-  xcrun simctl bootstatus "$ID" -b >/dev/null
-  "${XCODEBUILD[@]}" test-without-building -resultBundlePath "build/results/$ID.xcresult" \
-    -destination "platform=iOS Simulator,id=$ID" || STATUS=$?
-  xcrun simctl shutdown "$ID" || true
+  for LANGUAGE in "${LANGUAGES[@]}"; do
+    # The first start takes minutes. If the tests had to wait for it, the first one would fail.
+    xcrun simctl bootstatus "$ID" -b >/dev/null
+    if [ -n "$LANGUAGE" ]; then
+      # The keyboard and the date in the status bar of the iPad speak the language of the system. It needs a restart.
+      xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array "${LANGUAGE%_*}"
+      xcrun simctl spawn "$ID" defaults write -g AppleLocale -string "$LANGUAGE"
+      xcrun simctl shutdown "$ID"
+      xcrun simctl bootstatus "$ID" -b >/dev/null
+      xcrun simctl status_bar "$ID" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+        --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
+    fi
+    "${XCODEBUILD[@]}" test-without-building "$TESTS" -resultBundlePath "build/results/$ID$LANGUAGE.xcresult" \
+      -destination "platform=iOS Simulator,id=$ID" || STATUS=$?
+    xcrun simctl shutdown "$ID" || true
+  done
 done
 
 # The files have random names. The manifest knows the real ones, each followed by "_<number>_<ID>.png".

@@ -1,21 +1,7 @@
 import XCTest
 
-/// Walks through the demo and takes a picture of every screen. The pictures end up in build/screenshots,
-/// see ci_scripts/ui_tests.sh.
-@MainActor
-final class WalkthroughTests: XCTestCase {
-    private var app: XCUIApplication!
-    /// Goes into the names of the pictures, like "dark".
-    private var look = "light"
-
-    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-
-    override func setUp() async throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        XCUIDevice.shared.orientation = isPad ? .landscapeLeft : .portrait
-    }
-
+/// Walks through the demo and takes a picture of every screen.
+final class WalkthroughTests: DemoTestCase {
     // MARK: Tests
 
     func testTour() throws {
@@ -105,14 +91,8 @@ final class WalkthroughTests: XCTestCase {
 
     func testSearching() throws {
         launch()
+        openSearch("Alte Mails durchsuchen")
         let field = app.searchFields.firstMatch
-        // The field on the start screen of the iPhone is a button that opens the real one.
-        let start = isPad ? field : app.buttons["Alte Mails durchsuchen"]
-        XCTAssert(start.waitForExistence(timeout: 20))
-        start.tap()
-        // A new simulator first explains its keyboard, in its own language.
-        let keyboardTip = app.buttons["Continue"]
-        if keyboardTip.waitForExistence(timeout: 3) { keyboardTip.tap() }
         XCTAssert(element("So findest du mehr").waitForExistence(timeout: 10))
         takePicture("suche-leer")
 
@@ -147,8 +127,7 @@ final class WalkthroughTests: XCTestCase {
         element("Rechnungen").tap()
         XCTAssert(element("Rechnungen entfernen").waitForExistence(timeout: 10))
         if !isPad { app.navigationBars.buttons.element(boundBy: 0).tap() }
-        let row = app.cells.containing(NSPredicate(format: "label CONTAINS 'Rechnungen'")).firstMatch
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        unfold("Rechnungen")
         XCTAssert(element("Strom").waitForExistence(timeout: 10))
         takePicture("ordner-offen")
 
@@ -232,7 +211,7 @@ final class WalkthroughTests: XCTestCase {
     func testEnglish() throws {
         look = "english"
         launch(language: "en")
-        lookAround(ticket: "Your ticket to Lindau", invoice: "Your invoice", overview: "Mails per month")
+        lookAround(ticket: "Your ticket to Lindau", invoice: "Your invoice", tab: "Overview", overview: "Mails per month")
     }
 
     func testOtherLanguagesGetEnglish() throws {
@@ -245,21 +224,15 @@ final class WalkthroughTests: XCTestCase {
 
     private let largeType = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
 
-    private func launch(demo: Bool = true, tour: Bool = false, language: String = "de", arguments: [String] = []) {
-        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_GB",
-                               "-fakeLanguageModel", "-hasSeenTour", tour ? "NO" : "YES"] + (demo ? ["-demo"] : []) + arguments
-        app.launch()
-    }
-
     private func lookAround(ticket: String = "Ihre Fahrkarte nach Lindau", invoice: String = "Ihre Rechnung",
-                            overview: String = "Mails pro Monat") {
+                            tab: String = "Überblick", overview: String = "Mails pro Monat") {
         XCTAssert(element(ticket).waitForExistence(timeout: 20))
         takePicture("start")
         element(invoice).tap()
         XCTAssert(app.webViews.staticTexts[invoice].waitForExistence(timeout: 20))
         takePicture("mail-html")
         if !isPad { app.navigationBars.buttons.element(boundBy: 0).tap() }
-        openOverview()
+        openOverview(tab)
         XCTAssert(element(overview).waitForExistence(timeout: 20))
         takePicture("ueberblick")
     }
@@ -273,31 +246,10 @@ final class WalkthroughTests: XCTestCase {
         XCTFail("The tour has no last page")
     }
 
-    private func openOverview() {
-        let label = look == "english" ? "Overview" : "Überblick"
-        let tab = isPad ? element(label) : app.tabBars.buttons[label]
-        XCTAssert(tab.waitForExistence(timeout: 20))
-        tab.tap()
-    }
-
     /// The number in the title "12 Treffer". How many there are depends on the date.
     private func hits() -> Int {
         let title = element(" Treffer")
         XCTAssert(title.waitForExistence(timeout: 10))
         return Int(title.label.prefix { $0.isNumber }) ?? 0
-    }
-
-    /// The first element whose label contains the text, whatever kind it is.
-    private func element(_ text: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
-    }
-
-    private func takePicture(_ name: String) {
-        // Lets transitions and web views finish, so that pictures of the same state look the same.
-        Thread.sleep(forTimeInterval: 1.5)
-        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        picture.name = "\(isPad ? "ipad" : "iphone")-\(look)-\(name)"
-        picture.lifetime = .keepAlways
-        add(picture)
     }
 }

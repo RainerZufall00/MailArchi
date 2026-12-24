@@ -66,7 +66,7 @@ nonisolated enum SentenceSearch {
 
     private static func askModel(about text: String) async throws -> Parts {
         #if DEBUG
-        if isFaked { return Parts(sender: "Hellstrom", keywords: ["Rechnung"]) }
+        if isFaked { return Parts(sender: "Hellstrom", keywords: [text.lowercased().contains("invoice") ? "invoice" : "Rechnung"]) }
         #endif
         // Always the same answer for the same sentence.
         let options = GenerationOptions(samplingMode: .greedy)

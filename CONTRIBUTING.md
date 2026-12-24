@@ -13,6 +13,7 @@ post an API key, a server address or a real mail.
 | `Config` | Build settings and `Info.plist` |
 | `tools/fixtures` | Invented mails and a script that records a real server's answers to them |
 | `tools/icon` | Draws the app icon |
+| `tools/store` | Puts headlines above the pictures for the App Store and the README, see [docs/APP_STORE.md](docs/APP_STORE.md) |
 
 ## Tests
 

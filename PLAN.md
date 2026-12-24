@@ -251,7 +251,7 @@ Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safar
 
 ## Etappen
 
-**Stand 24. Dezember 2026:** Etappe 0 ist fertig. Etappe 1 bis 6 sind geschrieben, und ein Test tippt sich auf iPhone und iPad durch alle Ansichten der Demo. Es fehlen die Prüfungen mit dem echten Server und auf dem Gerät: Verbindung, Satzsuche, Flugmodus und Face ID. Aus Etappe 7 gibt es App-Icon, Datenschutztext, [Store-Texte](docs/APP_STORE.md) und Demo-Modus.
+**Stand 24. Dezember 2026:** Etappe 0 ist fertig. Etappe 1 bis 6 sind geschrieben, und ein Test tippt sich auf iPhone und iPad durch alle Ansichten der Demo. Es fehlen die Prüfungen mit dem echten Server und auf dem Gerät: Verbindung, Satzsuche, Flugmodus und Face ID. Aus Etappe 7 gibt es App-Icon, Datenschutztext, [Store-Texte](docs/APP_STORE.md), Demo-Modus und ein Werkzeug für die Store-Bilder.
 
 | Nr. | Etappe | Fertig, wenn |
 | --- | --- | --- |
