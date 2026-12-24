@@ -161,37 +161,42 @@ private struct PushedMail: View {
 private struct ColumnsView: View {
     /// The page is what the sidebar marks. A search is no entry of it, so the sidebar marks nothing then.
     @Binding var place: Place
-    @State private var columns = NavigationSplitViewVisibility.automatic
+    /// Only for the iPhone. The iPad knows best how many columns it has room for.
+    @State private var columns = NavigationSplitViewVisibility.doubleColumn
 
     var body: some View {
         // Unlike a `Group`, a stack stays the same view when the columns change. The folders are loaded only once.
         ZStack {
             if place.page == .overview {
                 // Nothing belongs next to the overview, so it gets the space of the list and the mail.
-                NavigationSplitView(columnVisibility: $columns) {
+                NavigationSplitView {
                     sidebar
                 } detail: {
                     NavigationStack { OverviewView { place.page = .mails($0) } }
                 }
+            } else if UIDevice.current.userInterfaceIdiom == .phone {
+                NavigationSplitView(columnVisibility: $columns) { sidebar } content: { list } detail: { mail }
             } else {
-                NavigationSplitView(columnVisibility: $columns) {
-                    sidebar
-                } content: {
-                    ResultsView(request: request, selection: $place.open)
-                        .navigationSplitViewColumnWidth(min: 340, ideal: 376)
-                } detail: {
-                    // Its own stack, so the toolbar of a mail belongs to this column.
-                    NavigationStack {
-                        if let open = place.open {
-                            MailView(open: open) { place.open = $0 }
-                        } else {
-                            ContentUnavailableView("Keine Mail ausgewählt", systemImage: "envelope.open")
-                        }
-                    }
-                }
+                NavigationSplitView { sidebar } content: { list } detail: { mail }
             }
         }
         .loadsFolders()
+    }
+
+    private var list: some View {
+        ResultsView(request: request, selection: $place.open)
+            .navigationSplitViewColumnWidth(min: 340, ideal: 376)
+    }
+
+    /// Its own stack, so the toolbar of a mail belongs to this column.
+    private var mail: some View {
+        NavigationStack {
+            if let open = place.open {
+                MailView(open: open) { place.open = $0 }
+            } else {
+                ContentUnavailableView("Keine Mail ausgewählt", systemImage: "envelope.open")
+            }
+        }
     }
 
     private var sidebar: some View {
@@ -227,7 +232,7 @@ private struct ColumnsView: View {
     /// For choices in the sidebar. On an iPhone it lies on top of the list and has to make way for it.
     private func choose(_ page: Place.Page) {
         place.page = page
-        columns = .automatic
+        columns = .doubleColumn
     }
 
     /// What the list shows. The overview has no filters that a search could start from.
