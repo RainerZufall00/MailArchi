@@ -280,7 +280,8 @@ final class WalkthroughTests: DemoTestCase {
         takePicture("ueberblick")
         openNewest(newest, ticket: ticket)
         takePicture("neueste")
-        element(invoice).tap()
+        // With large type, the middle of the row can lie under the search field.
+        element(invoice).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
         XCTAssert(app.webViews.staticTexts[invoice].waitForExistence(timeout: 20))
         takePicture("mail-html")
         // The iPad shows them next to the mail.
