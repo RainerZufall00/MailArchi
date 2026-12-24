@@ -79,15 +79,19 @@ public final class OverviewModel {
     /// Counts what is missing in the current range. Bars appear one by one.
     public func loadBars(everything: Bool = false, now: Date = .now, today: MailDate = .now()) async {
         await restore()
+        // The chart that asked may be gone by now, and nobody would end what starts here.
+        guard !Task.isCancelled else { return }
         self.today = today
-        isCountingBars = true
+        let missing = periods.filter { period in
+            // The current month and year still grow.
+            let lifetime = period.contains(today) ? Self.hour : Self.day
+            return everything || !isFresh(counted[period]?.counted, for: lifetime, now: now)
+        }
+        isCountingBars = !missing.isEmpty
         // After a change of the range, the next call is already counting.
         defer { if !Task.isCancelled { isCountingBars = false } }
         do {
-            for period in periods {
-                // The current month and year still grow.
-                let lifetime = period.contains(today) ? Self.hour : Self.day
-                if !everything, isFresh(counted[period]?.counted, for: lifetime, now: now) { continue }
+            for period in missing {
                 counted[period] = try await count(period, now: now)
             }
             barsError = nil

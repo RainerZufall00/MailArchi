@@ -116,6 +116,18 @@ struct OverviewTests {
         #expect(await api.searches.count == 24 + 2 + 24 + 24)
     }
 
+    /// Turning an iPhone shows the chart, takes it away and shows another one.
+    @Test func doesNotSeemToCountForAChartThatIsGone() async {
+        let model = OverviewModel(api: FakeAPI(), store: nil)
+        let gone = Task { await model.loadBars(now: morning, today: today) }
+        gone.cancel()
+        await gone.value
+        #expect(!model.isCountingBars)
+        await model.loadBars(now: morning, today: today)
+        #expect(!model.isCountingBars)
+        #expect(model.bar(for: model.periods[0]) != nil)
+    }
+
     @Test func goesBackAsFarAsThereAreMails() async {
         let api = FakeAPI { request, _ in
             MailPage(items: request.order == .oldest ? [summary(1, sent: "2024-06-10")] : [], totalItems: 1)
