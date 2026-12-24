@@ -8,6 +8,10 @@ class DemoTestCase: XCTestCase {
     var look = "light"
 
     var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    /// Whether folders, list and mail stand side by side. Otherwise there are tabs.
+    var hasColumns: Bool { isPad }
+    /// Starts the names of the pictures.
+    var device: String { isPad ? "ipad" : "iphone" }
 
     override func setUp() async throws {
         continueAfterFailure = false
@@ -23,8 +27,8 @@ class DemoTestCase: XCTestCase {
 
     /// - Parameter label: what the field is called in the language of the app.
     func openSearch(_ label: String) {
-        // The field on the start screen of the iPhone is a button that opens the real one.
-        let field = isPad ? app.searchFields.firstMatch : app.buttons[label]
+        // With tabs, the field on the start screen is a button that opens the real one.
+        let field = hasColumns ? app.searchFields.firstMatch : app.buttons[label]
         XCTAssert(field.waitForExistence(timeout: 20))
         field.tap()
         // A new simulator first explains its keyboard, in its own language.
@@ -39,7 +43,7 @@ class DemoTestCase: XCTestCase {
     }
 
     func openOverview(_ label: String = "Überblick") {
-        let tab = isPad ? element(label) : app.tabBars.buttons[label]
+        let tab = hasColumns ? element(label) : app.tabBars.buttons[label]
         XCTAssert(tab.waitForExistence(timeout: 20))
         tab.tap()
     }
@@ -53,7 +57,7 @@ class DemoTestCase: XCTestCase {
         // Lets transitions and web views finish, so that pictures of the same state look the same.
         Thread.sleep(forTimeInterval: 1.5)
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        picture.name = "\(isPad ? "ipad" : "iphone")-\(look)-\(name)"
+        picture.name = "\(device)-\(look)-\(name)"
         picture.lifetime = .keepAlways
         add(picture)
     }

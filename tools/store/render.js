@@ -14,39 +14,43 @@ const TARGET = path.join(ROOT, 'docs/app-store');
 
 const LOGO = fileURL(path.join(ROOT, 'MailArchi/Assets.xcassets/Logo.imageset/Logo.png'));
 
-/// 6.9" and 13". App Store Connect scales them down for the smaller devices. `screen` is the width of the device's screen.
+/// The sizes of App Store Connect: 6.9", 13" and both displays of the iPhone Duo. `screen` is the width of the screen in the
+/// picture.
 const sizes = {
   iphone: { width: 1320, height: 2868, screen: 1000, radius: 140, bezel: 20, margin: 104, top: 150, title: 118, text: 54 },
   ipad: { width: 2752, height: 2064, screen: 2170, radius: 44, bezel: 30, margin: 291, top: 104, title: 112, text: 54 },
+  'duo-outer': { width: 1398, height: 2034, screen: 930, radius: 96, bezel: 20, margin: 110, top: 120, title: 104, text: 50 },
+  'duo-inner': { width: 2853, height: 2007, screen: 2130, radius: 90, bezel: 26, margin: 361, top: 100, title: 112, text: 54 },
 };
 
+const texts = {
+  start: { de: ['Alte Mails\nschnell gefunden', 'Dein eigener Mail-Archiver in der Tasche'],
+    en: ['Find that\nold mail', 'Your own Mail-Archiver in your pocket'] },
+  sentence: { de: ['Schreib einfach,\nwas du suchst', 'Dein iPhone macht daraus Filter'],
+    en: ['Just say what\nyou’re looking for', 'Your iPhone turns it into filters'] },
+  results: { de: ['Eingrenzen\nmit einem Tipp', 'Absender, Zeitraum, Ordner und Konto'],
+    en: ['Narrow it down\nwith a tap', 'Sender, dates, folder and account'] },
+  mail: { de: ['Lesen wie\nam ersten Tag', 'Newsletter, Rechnungen und Anhänge'],
+    en: ['Read it like\nthe day it came', 'Newsletters, invoices and attachments'] },
+  overview: { de: ['Dein Archiv\nin Zahlen', 'Verlauf, häufigste Absender und Konten'],
+    en: ['Your archive\nin numbers', 'History, top senders and accounts'] },
+  folders: { de: ['Stöbern wie\nim Postfach', 'Alle Konten und Ordner an einem Ort'],
+    en: ['Browse it like\nyour mailbox', 'All accounts and folders in one place'] },
+  readOnly: { de: ['Liest nur.\nLöscht nichts.', 'Mit Face ID geschützt, ohne Werbung'],
+    en: ['Only reads.\nNever deletes.', 'Protected by Face ID, free of ads'] },
+  columns: { de: ['Alles nebeneinander', 'Ordner, Liste und Mail auf einen Blick'],
+    en: ['Everything side by side', 'Folders, list and mail at a glance'] },
+  unfolded: { de: ['Aufklappen, mehr sehen', 'Ordner, Liste und Mail nebeneinander'],
+    en: ['Unfold it, see more', 'Folders, list and mail side by side'] },
+};
+
+/// Picture, look and text, in the order for the store. Half of them are light, half are dark.
 const panels = {
-  iphone: [
-    { picture: 'start', de: ['Alte Mails\nschnell gefunden', 'Dein eigener Mail-Archiver in der Tasche'],
-      en: ['Find that\nold mail', 'Your own Mail-Archiver in your pocket'] },
-    { picture: 'sentence', de: ['Schreib einfach,\nwas du suchst', 'Dein iPhone macht daraus Filter'],
-      en: ['Just say what\nyou’re looking for', 'Your iPhone turns it into filters'] },
-    { picture: 'results', de: ['Eingrenzen\nmit einem Tipp', 'Absender, Zeitraum, Ordner und Konto'],
-      en: ['Narrow it down\nwith a tap', 'Sender, dates, folder and account'] },
-    { picture: 'mail', de: ['Lesen wie\nam ersten Tag', 'Newsletter, Rechnungen und Anhänge'],
-      en: ['Read it like\nthe day it came', 'Newsletters, invoices and attachments'] },
-    { picture: 'overview', de: ['Dein Archiv\nin Zahlen', 'Verlauf, häufigste Absender und Konten'],
-      en: ['Your archive\nin numbers', 'History, top senders and accounts'] },
-    { picture: 'folders', de: ['Stöbern wie\nim Postfach', 'Alle Konten und Ordner an einem Ort'],
-      en: ['Browse it like\nyour mailbox', 'All accounts and folders in one place'] },
-    { picture: 'dark', isDark: true, de: ['Liest nur.\nLöscht nichts.', 'Mit Face ID geschützt, ohne Werbung'],
-      en: ['Only reads.\nNever deletes.', 'Protected by Face ID, free of ads'] },
-  ],
-  ipad: [
-    { picture: 'mail', de: ['Alles nebeneinander', 'Ordner, Liste und Mail auf einen Blick'],
-      en: ['Everything side by side', 'Folders, list and mail at a glance'] },
-    { picture: 'overview', de: ['Dein Archiv in Zahlen', 'Verlauf, häufigste Absender und Konten'],
-      en: ['Your archive in numbers', 'History, top senders and accounts'] },
-    { picture: 'results', de: ['Alte Mails schnell gefunden', 'Mit Filtern oder einem ganzen Satz'],
-      en: ['Find that old mail', 'With filters or a whole sentence'] },
-    { picture: 'dark', isDark: true, de: ['Liest nur. Löscht nichts.', 'Mit Face ID geschützt, ohne Werbung'],
-      en: ['Only reads. Never deletes.', 'Protected by Face ID, free of ads'] },
-  ],
+  iphone: [['start', 'light', 'start'], ['sentence', 'dark', 'sentence'], ['results', 'light', 'results'], ['mail', 'dark', 'mail'],
+    ['overview', 'light', 'overview'], ['folders', 'dark', 'folders'], ['start', 'both', 'readOnly']],
+  ipad: [['mail', 'light', 'columns'], ['overview', 'dark', 'overview'], ['results', 'light', 'results'], ['mail', 'both', 'readOnly']],
+  'duo-inner': [['mail', 'light', 'unfolded'], ['overview', 'dark', 'overview'], ['results', 'light', 'results'], ['mail', 'both', 'readOnly']],
+  'duo-outer': [['start', 'light', 'start'], ['sentence', 'dark', 'sentence'], ['overview', 'light', 'overview'], ['folders', 'dark', 'folders']],
 };
 
 function fileURL(file) {
@@ -80,9 +84,11 @@ function postmark({ x, y, size, turn }) {
 
 const style = `
   * { margin: 0; box-sizing: border-box }
-  body { position: relative; overflow: hidden; font-family: 'Inter Display', 'Inter', sans-serif; color: #fff;
-         background: linear-gradient(165deg, #12838f, #075660 70%) }
-  body.dark { background: linear-gradient(165deg, #21363a, #0b1415 70%) }
+  body { position: relative; overflow: hidden; font-family: 'Inter Display', 'Inter', sans-serif; color: #fff }
+  .layer { position: absolute; inset: 0; background: linear-gradient(165deg, #12838f, #075660 70%) }
+  .layer.dark { background: linear-gradient(165deg, #21363a, #0b1415 70%) }
+  /* Both looks in one panel: the dark one covers the right half, cut at a slant. */
+  body.both .layer.dark { clip-path: polygon(64% 0, 100% 0, 100% 100%, 36% 100%) }
   h1 { font-weight: 700; line-height: 1.08; letter-spacing: -0.022em; white-space: pre-line }
   p { font-family: 'Inter', sans-serif; line-height: 1.35; color: rgb(255 255 255 / 0.82) }
   svg { position: absolute; overflow: visible; filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.28)) }
@@ -97,28 +103,38 @@ function device(picture, { screen, radius, bezel }, place) {
     <img src="${fileURL(picture)}" style="border-radius: ${radius}px"></div>`;
 }
 
-function panel(kind, number, { picture, isDark, ...texts }, language) {
+/// One look of a panel: everything but the text.
+function layer(kind, number, picture, language, look, below) {
   const size = sizes[kind];
-  const [title, text] = texts[language];
-  const lines = title.split('\n').length;
-  const below = size.top + lines * size.title * 1.08 + size.text * 1.35 + 24;
   const pick = (i) => senders[(number * 2 + i) % senders.length];
   // One in the corner, like on a letter. The others look out from behind the device, in other places on every panel.
   const isLeft = number % 2 === 1;
   const edge = (size.width - size.screen) / 2;
-  const [w, h, s] = [size.width, size.height, kind === 'iphone' ? 300 : 330];
+  const [w, h, s] = [size.width, size.height, size.width > size.height ? 330 : 300];
   const stamps = [
     stamp(pick(0), { x: w - s * (isLeft ? 0.78 : 0.86), y: s * (isLeft ? -0.12 : -0.2), size: s, turn: isLeft ? 13 : -9 }),
     stamp(pick(1), { x: isLeft ? edge - s * 0.78 : edge - s * 0.86, y: h * (isLeft ? 0.62 : 0.46), size: s, turn: isLeft ? -12 : 10 }),
     stamp(pick(2), { x: w - edge - s * (isLeft ? 0.18 : 0.12), y: h * (isLeft ? 0.78 : 0.7), size: s, turn: isLeft ? 9 : -14 }),
   ].join('');
-  return `<body class="${isDark ? 'dark' : ''}" style="width: ${w}px; height: ${h}px">
+  return `<div class="layer ${look}">
     ${postmark({ x: w * 0.42, y: size.top - 90, size: w * 0.72, turn: -8 })}${stamps}
+    ${device(path.join(PICTURES, `${kind}-${language}-${look}-${picture}.png`), size, `left: ${edge - size.bezel}px; top: ${below + 64}px`)}
+  </div>`;
+}
+
+function panel(kind, number, [picture, look, text], language) {
+  const size = sizes[kind];
+  const isWide = size.width > size.height;
+  const [title, line] = texts[text][language];
+  const lines = isWide ? 1 : title.split('\n').length;
+  const below = size.top + lines * size.title * 1.08 + size.text * 1.35 + 24;
+  const looks = look === 'both' ? ['light', 'dark'] : [look];
+  return `<body class="${look}" style="width: ${size.width}px; height: ${size.height}px">
+    ${looks.map((l) => layer(kind, number, picture, language, l, below)).join('')}
     <div style="position: absolute; left: ${size.margin}px; top: ${size.top}px">
-      <h1 style="font-size: ${size.title}px">${title}</h1>
-      <p style="font-size: ${size.text}px; margin-top: 24px">${text}</p>
+      <h1 style="font-size: ${size.title}px">${isWide ? title.replace('\n', ' ') : title}</h1>
+      <p style="font-size: ${size.text}px; margin-top: 24px">${line}</p>
     </div>
-    ${device(path.join(PICTURES, `${kind}-${language}-${picture}.png`), size, `left: ${edge - size.bezel}px; top: ${below + 64}px`)}
   </body>`;
 }
 
@@ -126,7 +142,7 @@ function panel(kind, number, { picture, isDark, ...texts }, language) {
 function header() {
   const phone = { screen: 372, radius: 52, bezel: 9 };
   const place = [[930, 40, -12], [1500, 600, 13], [860, 480, 8], [1590, 70, 11], [1650, 390, -10]];
-  return `<body style="width: 1800px; height: 772px">
+  return `<body style="width: 1800px; height: 772px"><div class="layer">
     ${postmark({ x: 620, y: -40, size: 900, turn: -8 })}
     ${place.map(([x, y, turn], i) => stamp(senders[i], { x, y, size: 210, turn })).join('')}
     <div style="position: absolute; left: 110px; top: 150px; width: 760px">
@@ -134,7 +150,7 @@ function header() {
       <h1 style="font-size: 92px; margin-top: 40px">Find that\nold mail</h1>
       <p style="font-size: 34px; margin-top: 26px">Your own Mail-Archiver,<br>on iPhone and iPad.</p>
     </div>
-    ${device(path.join(PICTURES, 'iphone-en-start.png'), phone, 'left: 1180px; top: 84px')}
+    ${device(path.join(PICTURES, 'iphone-en-light-start.png'), phone, 'left: 1180px; top: 84px')}</div>
   </body>`;
 }
 
@@ -152,7 +168,7 @@ function header() {
   for (const [kind, list] of Object.entries(panels)) {
     for (const language of ['de', 'en']) {
       for (const [i, item] of list.entries()) {
-        await save(panel(kind, i, item, language), sizes[kind], path.join(TARGET, language, `${kind}-${i + 1}-${item.picture}.jpg`));
+        await save(panel(kind, i, item, language), sizes[kind], path.join(TARGET, language, `${kind}-${i + 1}-${item[2]}.jpg`));
       }
     }
   }

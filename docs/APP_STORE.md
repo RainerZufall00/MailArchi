@@ -86,13 +86,21 @@ MailArchi is free and open source. It is an unofficial client and not part of th
 
 ## Pictures
 
-In `app-store/<language>/`, numbered in the order for the store: seven for the iPhone (6.9", 1320 × 2868) and four for the iPad
-(13", 2752 × 2064). App Store Connect scales them for the other sizes. From April 2027 on, it also wants pictures of the
-iPhone Duo, those are missing.
+In `app-store/<language>/`, numbered in the order for the store, half of them light and half dark:
+
+| Files | Device | Size |
+| --- | --- | --- |
+| `iphone-1` to `iphone-7` | iPhone 6.9", scaled by App Store Connect for the smaller ones | 1320 × 2868 |
+| `ipad-1` to `ipad-4` | iPad 13" | 2752 × 2064 |
+| `duo-outer-1` to `duo-outer-4` | iPhone Duo, closed | 1398 × 2034 |
+| `duo-inner-1` to `duo-inner-4` | iPhone Duo, open | 2853 × 2007 |
+
+The ones for the iPhone Duo put a badge on the product page. From April 2027 on, they are required.
 
 To renew them after a change:
 
-1. Actions → CI → Run workflow, with "App Store" switched on. A Mac walks through the demo in both languages.
+1. Actions → CI → Run workflow, with "App Store" switched on. A Mac walks through the demo in both languages
+   and looks, which takes about an hour.
 2. Download the artifact `screenshots` and unpack it.
 3. `node tools/store/render.js <folder>` puts the headlines above them. The texts are at the top of that file.
 

@@ -3,7 +3,7 @@
 # build/screenshots. Also checks that every text of the app has a translation.
 #
 #     ci_scripts/ui_tests.sh          runs all tests
-#     ci_scripts/ui_tests.sh store    only takes the pictures for tools/store, in German and English
+#     ci_scripts/ui_tests.sh store    only takes the pictures for tools/store, in German and English. Needs Xcode 27.3.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -11,7 +11,7 @@ rm -rf build
 mkdir -p build/screenshots
 
 if [ "${1:-}" = store ]; then
-  DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)") LANGUAGES=(de_DE en_GB) TESTS=-only-testing:MailArchiUITests/StoreTests
+  DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)" "iPhone Duo") LANGUAGES=(de_DE en_GB) TESTS=-only-testing:MailArchiUITests/StoreTests
 else
   DEVICES=("iPhone 18 Pro" "iPad Pro 11-inch (M5)") LANGUAGES=("") TESTS=-skip-testing:MailArchiUITests/StoreTests
 fi
