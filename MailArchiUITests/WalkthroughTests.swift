@@ -334,6 +334,7 @@ final class WalkthroughTests: DemoTestCase {
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
+        XCTAssert(app.searchFields.firstMatch.waitForExistence(timeout: 10), "The sidebar stands next to it")
         takePicture("ueberblick-quer")
         XCUIDevice.shared.orientation = .portrait
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))

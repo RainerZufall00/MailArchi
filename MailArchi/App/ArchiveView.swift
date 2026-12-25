@@ -309,7 +309,8 @@ private struct ColumnsView: View {
     @Binding var place: Place
     /// The iPad knows best how many columns it has room for.
     @State private var columns = ColumnsView.isPhone ? NavigationSplitViewVisibility.doubleColumn : .automatic
-    @State private var overviewColumns = NavigationSplitViewVisibility.automatic
+    /// On an iPhone, the automatic choice would hide the sidebar, and with it the search field.
+    @State private var overviewColumns = ColumnsView.isPhone ? NavigationSplitViewVisibility.all : .automatic
     @State private var isTyping = false
 
     private static let isPhone = UIDevice.current.userInterfaceIdiom == .phone
