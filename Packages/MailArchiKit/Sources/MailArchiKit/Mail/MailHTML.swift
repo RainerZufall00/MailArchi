@@ -39,9 +39,11 @@ public enum MailHTML {
     public static func printout(of mail: MailDetail, fields: [(name: String, value: String)], images: [InlineImage] = []) -> String {
         let rows = fields.filter { !$0.value.isEmpty }
             .map { "<tr><th>\(escaped($0.name))</th><td>\(escaped($0.value))</td></tr>" }
+        // Paper usually gets no backgrounds. White text on a dark one would disappear.
         // The mail's own styles come later in the page. Without `!important`, they would also change this part.
         let head = """
             <style>
+            html { -webkit-print-color-adjust: exact }
             img { max-width: 100%; height: auto }
             #mailarchi, #mailarchi * { all: revert; color: #000 !important; background: none !important; \
             font-family: -apple-system, sans-serif !important; text-align: left !important }

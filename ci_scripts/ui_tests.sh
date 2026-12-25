@@ -74,15 +74,6 @@ XCODEBUILD=(xcodebuild -project MailArchi.xcodeproj -scheme MailArchi -derivedDa
 echo "==> Build"
 "${XCODEBUILD[@]}" -quiet build-for-testing -destination 'generic/platform=iOS Simulator' 2>&1 | tee build/build.log
 
-echo "==> DEBUG intents"
-find build/derived/Build/Products -path "*MailArchi.app/Metadata.appintents*" -type f
-python3 - <<'PY' || true
-import glob, json
-for f in glob.glob("build/derived/Build/Products/*/MailArchi.app/Metadata.appintents/extract.actionsdata"):
-    d = json.load(open(f))
-    print("debug", json.dumps({k: d.get(k) for k in ("actions", "autoShortcuts", "autoShortcutProviderMangledName", "shortcutTileColor")})[:6000])
-PY
-find build/derived/Build/Products -path "*MailArchi.app/*" -name "AppShortcuts*"
 echo "==> Translations"
 python3 ci_scripts/check_translations.py build/derived
 

@@ -85,6 +85,7 @@ struct MailTests {
         #expect(page.contains("<h1>Müller &amp; &lt;Söhne&gt;</h1>"))
         #expect(page.contains("<th>Von</th><td>Jo &lt;jo@example.org&gt;</td>"))
         #expect(!page.contains("Kopie"))
+        #expect(page.contains("print-color-adjust: exact"))
         #expect(page.contains("a &lt; b\n&quot;c&quot;</div>"))
     }
 

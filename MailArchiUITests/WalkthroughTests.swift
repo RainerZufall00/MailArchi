@@ -103,10 +103,17 @@ final class WalkthroughTests: DemoTestCase {
         app.buttons["Teilen"].firstMatch.tap()
         XCTAssert(app.buttons["Als PDF teilen"].waitForExistence(timeout: 10))
         takePicture("teilen")
-        // The dialog shows the pages of the PDF.
-        app.buttons["Drucken"].tap()
-        Thread.sleep(forTimeInterval: 5)
-        takePicture("drucken")
+        // The dialog shows the pages of the PDF. A slow Mac needs a while to make them.
+        let close = app.buttons.matching(NSPredicate(format: "label IN {'Schließen', 'Abbrechen', 'Close', 'Cancel'}")).firstMatch
+        for (button, picture) in [("Drucken", "drucken"), ("Als PDF teilen", "pdf-teilen")] {
+            if !app.buttons[button].exists { app.buttons["Teilen"].firstMatch.tap() }
+            app.buttons[button].tap()
+            XCTAssert(close.waitForExistence(timeout: 60))
+            Thread.sleep(forTimeInterval: 3)
+            takePicture(picture)
+            close.tap()
+            XCTAssert(close.waitForNonExistence(timeout: 20))
+        }
     }
 
     func testInvoice() throws {
