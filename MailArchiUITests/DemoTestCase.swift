@@ -28,6 +28,9 @@ class DemoTestCase: XCTestCase {
     func launch(demo: Bool = true, tour: Bool = false, language: String = "de", arguments: [String] = []) {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_GB",
                                "-fakeLanguageModel", "-hasSeenTour", tour ? "NO" : "YES"] + (demo ? ["-demo"] : []) + arguments
+        // XCTest logs every element that it looks at, from inside the app, and waits until the Mac has written it down.
+        // On a busy Mac, that took minutes, and the test timed out.
+        app.launchEnvironment = ["OS_ACTIVITY_MODE": "disable", "OS_ACTIVITY_DT_MODE": "NO"]
         app.launch()
     }
 
