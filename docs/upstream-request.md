@@ -1,7 +1,7 @@
 # Requests to Mail-Archiver
 
 What the API of Mail-Archiver would need for things the app can't solve on its own. Mail-Archiver collects feature
-requests in [Discussions, category Ideas](https://github.com/s1t5/mail-archiver/discussions/categories/ideas). Four of
+requests in [Discussions, category Ideas](https://github.com/s1t5/mail-archiver/discussions/categories/ideas). Five of
 ours fit to requests that already exist, as of 25 December 2026. The first three are posted.
 
 ## 1. Comment on [#614: display names in the API](https://github.com/s1t5/mail-archiver/discussions/614)
@@ -42,7 +42,7 @@ ours fit to requests that already exist, as of 25 December 2026. The first three
 **Describe the solution you'd like**
 
 > An endpoint such as `GET /api/v1/stats/history` that returns what the dashboard shows, limited to the accounts the key
-> has access to: mails per month, incoming and outgoing, and the top senders.
+> has access to: mails per month, incoming and outgoing, the top senders, and the storage used per account.
 
 **Additional context**
 
@@ -71,3 +71,27 @@ ours fit to requests that already exist, as of 25 December 2026. The first three
 
 > A field `preview` with roughly the first 200 characters of the plain text in the results of `GET /emails`. It could be
 > optional (`includePreview=true`), so that nothing changes for existing clients.
+
+## For later versions
+
+Not needed for version 1.0, and not posted yet.
+
+**Comment on [#392: simple attachment search](https://github.com/s1t5/mail-archiver/discussions/392)**
+
+> This would be useful in the API as well, for example as `attachmentName=invoice*.pdf` in `GET /emails`. An app could
+> then offer a list of all PDFs.
+
+**New discussion: QR code for a new API key**
+
+**Title:** `[Feature]: QR code for a new API key`
+
+**Is your feature request related to a problem?**
+
+> The key is shown once and is far too long to type on a phone. People have to send it to themselves somehow, and that
+> is exactly what they shouldn't do with a key.
+
+**Describe the solution you'd like**
+
+> A QR code next to the new key, containing the server's address and the key, for example as JSON:
+> `{"url": "https://archive.example.org", "key": "ma_…"}`. Mail-Archiver already draws QR codes for two-factor
+> authentication. Any client could scan it.
