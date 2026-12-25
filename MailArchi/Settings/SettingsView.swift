@@ -156,7 +156,10 @@ private struct PrivacyView: View {
                 Text("Viele Mails enthalten nur Links zu Bildern. Beim Öffnen lädt die App sie vom Server des Absenders. Er kann daran sehen, wann und von welcher IP-Adresse du die Mail geöffnet hast.")
             }
             Section("Was auf dem Gerät liegt") {
-                Text("Der API-Schlüssel liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht.")
+                Text("API-Schlüssel und zusätzliche Anmeldung liegen im Schlüsselbund. Zuletzt geöffnete Mails, deine Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht.")
+            }
+            Section("Widget und Siri") {
+                Text("Das Widget zeigt nur, wie viele Mails und Anhänge im Archiv sind, auch ohne Face ID. Siri gibt der App deinen Suchtext und bekommt keine Mails.")
             }
             Section("Suche in Alltagssprache") {
                 Text("Apples Sprachmodell läuft auf deinem Gerät und sieht keine Mails.")

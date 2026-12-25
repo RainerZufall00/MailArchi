@@ -136,6 +136,8 @@ Alle Aufrufe liegen unter `/api/v1`, Anmeldung mit `Authorization: Bearer ma_…
 - **404 ist mehrdeutig:** API ausgeschaltet, Mail gelöscht oder kein Zugriff. Bei jedem 404 fragt die App `/accounts` ab. Kommt dort 200, ist nur die Mail weg. Kommt auch dort 404, weist die App auf `Api__Enabled=true` hin.
 - **Leere Kontenliste:** Der Verbindungstest meldet Erfolg, aber dem Nutzer ist kein Postfach zugewiesen. Die App sagt das ausdrücklich.
 - **HTML statt JSON:** Vor dem Server steht eine Anmeldeseite, zum Beispiel vom Reverse Proxy. Die App erkennt das und erklärt es.
+- **Zusätzliche Anmeldung:** Nimmt der Dienst vor dem Server Zugangsdaten in Kopfzeilen an, wie Cloudflare Access mit seinen Service-Tokens, schickt die App sie bei jeder Anfrage mit. Sie liegen im Schlüsselbund. `Authorization` geht nicht, darin steht der Key.
+- **Gesprächsverläufe:** Die API sagt nicht, welche Mail auf welche antwortet. „Gleicher Betreff“ ersetzt das, so gut es geht: `subject:"…"` nimmt den Betreff wörtlich, ohne „Re:“ und „AW:“ davor.
 - **403 bei Downloads:** Der Server kann Anhänge und komplette Mails sperren. Dann erscheint ein Platzhalter mit Erklärung.
 
 ### Überblick
@@ -183,6 +185,10 @@ Die App wartet nicht darauf. Der MIME-Leser ist gebaut und könnte mit `contentI
 | Zuletzt geöffnete Mails ohne Netz lesen | 5 |
 | Drei Spalten und Tastaturkürzel auf dem iPad | 5 |
 | Vom Balken im Überblick direkt zu den Mails des Monats | 5 |
+| Aus einer Mail zu allen Mails desselben Absenders oder mit demselben Betreff | 3 |
+| Mail als PDF teilen oder drucken, Wörter im Text finden | 3 |
+| Suchen merken, sie stehen über den Postfächern | 2 |
+| Suche über Siri, Kurzbefehle und ein Widget starten | 6 |
 | Face ID statt Anmeldung, Inhalte im App-Umschalter verdeckt | 6 |
 
 ### Woran man es merkt
@@ -198,7 +204,7 @@ Die App wartet nicht darauf. Der MIME-Leser ist gebaut und könnte mit `contentI
 
 Mails werden nicht auf Verdacht vorgeladen: Jeder Abruf stünde als „geöffnet“ im Zugriffsprotokoll.
 
-Spotlight und Widgets bleiben trotz des nativen Anspruchs draußen. Sie würden Mail-Inhalte außerhalb der Face-ID-Sperre zeigen.
+Widget, Siri und Kurzbefehle führen nur in die App, hinter die Face-ID-Sperre. Das Widget zeigt dazu die Zahl der Mails und Anhänge, Siri bekommt keine Mails. Spotlight bleibt draußen, weil es Mail-Inhalte außerhalb der Sperre zeigen würde.
 
 ### Wie es geprüft wird
 
@@ -298,7 +304,7 @@ Der Key gehört nicht in den Chat und nicht ins Repo.
 
 ## Nicht in Version 1
 
-Schreibfunktionen, Push, Threads, Widgets, Spotlight, Kurzbefehle, mehrere Server in der Oberfläche, QR-Code, Filter nach Anhängen.
+Schreibfunktionen, Push, Threads, Spotlight, mehrere Server in der Oberfläche, QR-Code, Filter nach Anhängen.
 
 ## Quellen
 

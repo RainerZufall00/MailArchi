@@ -601,6 +601,22 @@
         }
       }
     },
+    "API-Schlüssel und zusätzliche Anmeldung liegen im Schlüsselbund. Zuletzt geöffnete Mails, deine Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Schlüssel und zusätzliche Anmeldung liegen im Schlüsselbund. Zuletzt geöffnete Mails, deine Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The API key and the extra login are in the keychain. The mails opened last, your searches and the numbers in the overview are encrypted in the app. Signing out deletes everything."
+          }
+        }
+      }
+    },
     "App sperren" : {
       "localizations" : {
         "de" : {
@@ -937,6 +953,38 @@
         }
       }
     },
+    "Das Widget zeigt die wichtigsten Zahlen und führt direkt zur Suche." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Widget zeigt die wichtigsten Zahlen und führt direkt zur Suche."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The widget shows the key numbers and leads straight to the search."
+          }
+        }
+      }
+    },
+    "Das Widget zeigt nur, wie viele Mails und Anhänge im Archiv sind, auch ohne Face ID. Siri gibt der App deinen Suchtext und bekommt keine Mails." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Widget zeigt nur, wie viele Mails und Anhänge im Archiv sind, auch ohne Face ID. Siri gibt der App deinen Suchtext und bekommt keine Mails."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The widget only shows how many mails and attachments are in the archive, also without Face ID. Siri hands your search text to the app and doesn’t get any mails."
+          }
+        }
+      }
+    },
     "Datenbank: %@" : {
       "localizations" : {
         "de" : {
@@ -1029,22 +1077,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leave the demo"
-          }
-        }
-      }
-    },
-    "Der API-Schlüssel liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der API-Schlüssel liegt im Schlüsselbund. Zuletzt geöffnete Mails, deine letzten Suchen und die Zahlen im Überblick liegen verschlüsselt in der App. Beim Abmelden wird alles gelöscht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The API key is in the keychain. Recently opened mails, your recent searches and the numbers in the overview are stored encrypted in the app. Signing out deletes all of it."
           }
         }
       }
@@ -1477,6 +1509,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Downloads are blocked on this server. Only the person who runs Mail-Archiver can change that."
+          }
+        }
+      }
+    },
+    "Drucke eine Mail, oder teile sie als PDF." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucke eine Mail, oder teile sie als PDF."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print a mail, or share it as a PDF."
           }
         }
       }
@@ -2553,6 +2601,22 @@
         }
       }
     },
+    "Merke dir Suchen, die du oft brauchst. Sie stehen dann über deinen Postfächern." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merke dir Suchen, die du oft brauchst. Sie stehen dann über deinen Postfächern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin the searches you need often. They stand above your mailboxes."
+          }
+        }
+      }
+    },
     "Mit Anhang" : {
       "localizations" : {
         "de" : {
@@ -2581,22 +2645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try it with sample mails"
-          }
-        }
-      }
-    },
-    "Mit den Pfeilen blätterst du zur nächsten Mail." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit den Pfeilen blätterst du zur nächsten Mail."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The arrows take you to the next mail."
           }
         }
       }
@@ -2885,6 +2933,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Direction"
+          }
+        }
+      }
+    },
+    "Sag zu Siri: „Mails suchen in MailArchi“. Die Treffer erscheinen in der App." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag zu Siri: „Mails suchen in MailArchi“. Die Treffer erscheinen in der App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell Siri: “Search mails in MailArchi”. The results show up in the app."
           }
         }
       }
@@ -3193,6 +3257,22 @@
         }
       }
     },
+    "Suche in langen Mails nach einem Wort." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche in langen Mails nach einem Wort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look for a word in long mails."
+          }
+        }
+      }
+    },
     "Suche merken" : {
       "localizations" : {
         "de" : {
@@ -3241,22 +3321,6 @@
         }
       }
     },
-    "Teile einen Anhang oder die ganze Mail, oder sichere sie in „Dateien“." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teile einen Anhang oder die ganze Mail, oder sichere sie in „Dateien“."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share an attachment or the whole mail, or save it to Files."
-          }
-        }
-      }
-    },
     "Teilen" : {
       "localizations" : {
         "de" : {
@@ -3285,6 +3349,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap an account or a sender to see their mails."
+          }
+        }
+      }
+    },
+    "Unter dem Betreff findest du alle Mails vom selben Absender oder mit demselben Betreff." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dem Betreff findest du alle Mails vom selben Absender oder mit demselben Betreff."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below the subject, you get to all mails from the same sender or with the same subject."
           }
         }
       }
@@ -3573,6 +3653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Value"
+          }
+        }
+      }
+    },
+    "Widget und Siri" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget und Siri"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget and Siri"
           }
         }
       }

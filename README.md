@@ -23,9 +23,13 @@
 - **Search** by words, sender, dates, folder, account and direction. Every filter is a chip you can change or remove.
 - **Search with a whole sentence:** "invoice from Hellstrom last year" becomes sender, keyword and dates. Apple's language
   model does this on the device and never sees a mail. Needs Apple Intelligence.
+- **Pin** the searches you need often. They stand above your mailboxes.
 - **Read** newsletters, plain mails and attachments in native views. E-invoices (XRechnung) open as a readable PDF. No
   JavaScript runs in mails.
+- **From a mail,** go to everything from the same sender or with the same subject, find a word in it, print it or share it
+  as a PDF.
 - **Overview:** the archive in numbers, by month and year, with top senders and the state of each account.
+- **Siri, Shortcuts and a widget** lead straight to the search. The widget only shows numbers, and Siri never gets a mail.
 - **Offline:** the last 200 mails you opened stay readable, encrypted on the device.
 - **Private:** Face ID protects the app, and the app switcher shows no content. There are no ads and no analytics.
 
@@ -53,6 +57,10 @@ You need a Mail-Archiver with its API switched on and an API key. The key should
 2. Create a user without admin rights and assign the mailboxes to it. Without mailboxes the app has nothing to show.
 3. Sign in as that user and create an API key.
 4. Enter the address of the server and the key in the app.
+
+If something like Cloudflare Access stands in front of your server, open "Extra login in front of the server" and enter the
+headers it wants, for example those of a service token. That works for everything that accepts a login in a header other
+than `Authorization`, which the API key needs. If yours doesn't, exclude the path `/api` from it.
 
 The app only talks to your server. How you reach it from outside, for example with a VPN, is up to you.
 

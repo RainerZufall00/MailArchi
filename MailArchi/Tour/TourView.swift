@@ -98,22 +98,26 @@ enum TourPage: CaseIterable {
         case .search: [
             Point("line.3.horizontal.decrease", "Kombiniere Filter für Konto, Zeitraum, Ordner und Richtung."),
             Point("arrow.up.arrow.down", "Sortiere nach Datum, Absender oder Betreff."),
-            Point("sidebar.left", "Ganz links liegen deine Postfächer und Ordner. Auf dem iPhone wischst du nach rechts dorthin.")
+            Point("sidebar.left", "Ganz links liegen deine Postfächer und Ordner. Auf dem iPhone wischst du nach rechts dorthin."),
+            Point("pin", "Merke dir Suchen, die du oft brauchst. Sie stehen dann über deinen Postfächern.")
         ]
         case .sentences: [
             Point("sparkles", "Schreib ins Suchfeld, was du suchst, und tippe auf „Als Satz verstehen“."),
             Point("slider.horizontal.3", "Daraus werden Filter, die du einzeln ändern oder entfernen kannst."),
-            Point("lock", "Apples Sprachmodell läuft auf deinem Gerät und sieht keine Mails.")
+            Point("lock", "Apples Sprachmodell läuft auf deinem Gerät und sieht keine Mails."),
+            Point("mic", "Sag zu Siri: „Mails suchen in MailArchi“. Die Treffer erscheinen in der App.")
         ]
         case .reading: [
             Point("paperclip", "Anhänge öffnen sich direkt in der App. E-Rechnungen erscheinen als lesbares PDF."),
-            Point("square.and.arrow.up", "Teile einen Anhang oder die ganze Mail, oder sichere sie in „Dateien“."),
-            Point("chevron.up.chevron.down", "Mit den Pfeilen blätterst du zur nächsten Mail.")
+            Point("person.crop.circle", "Unter dem Betreff findest du alle Mails vom selben Absender oder mit demselben Betreff."),
+            Point("text.magnifyingglass", "Suche in langen Mails nach einem Wort."),
+            Point("printer", "Drucke eine Mail, oder teile sie als PDF.")
         ]
         case .overview: [
             Point("chart.bar", "Empfangene und gesendete Mails, nach Monaten oder Jahren."),
             Point("person.2", "Wer dir am häufigsten schreibt und ob alle Konten abgeglichen sind."),
-            Point("hand.tap", "Tippe auf ein Konto oder einen Absender, um die Mails dazu zu sehen.")
+            Point("hand.tap", "Tippe auf ein Konto oder einen Absender, um die Mails dazu zu sehen."),
+            Point("widget.small", "Das Widget zeigt die wichtigsten Zahlen und führt direkt zur Suche.")
         ]
         case .safety: [
             Point("faceid", "Face ID, Touch ID oder der Gerätecode schützen dein Archiv."),

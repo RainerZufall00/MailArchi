@@ -9,8 +9,9 @@ post an API key, a server address or a real mail.
 | --- | --- |
 | `Packages/MailArchiKit` | Everything that doesn't need a screen: API client, search rules, mail parsing, offline store, demo archive |
 | `MailArchi` | The app, in SwiftUI. As little logic as possible |
+| `MailArchiWidget` | The widget. It shares colours and texts with the app and gets its numbers through an app group |
 | `MailArchiUITests` | Walks through the demo and takes a picture of every screen |
-| `Config` | Build settings and `Info.plist` |
+| `Config` | Build settings, entitlements and the `Info.plist` of app and widget |
 | `tools/fixtures` | Invented mails and a script that records a real server's answers to them |
 | `tools/icon` | Draws the app icon |
 | `tools/store` | Puts headlines above the pictures for the App Store and the README, see [docs/APP_STORE.md](docs/APP_STORE.md) |
@@ -33,6 +34,8 @@ To check the rules against a real Mail-Archiver, see [tools/fixtures/README.md](
   an entry in `MailArchi/Localizable.xcstrings`, also German: devices with any other language get English, and so would
   every text without a German entry. CI fails if one is missing.
 - The app never writes to the archive.
+- Nothing from a mail leaves the app's lock: widget, Siri and shortcuts only lead into the app. Two numbers in the widget are
+  the only exception.
 - Searches only run when the user asks for them: every request is an entry in the server's access log.
 - Times of mails are wall clock times without a time zone. Use `MailDate`, never `Date` with the device's time zone.
 - Whatever the user types goes through `SearchText`. The server ignores what it can't parse and would return every mail.

@@ -19,11 +19,15 @@ MailArchi durchsucht dein eigenes Mail-Archiv auf iPhone und iPad. Du brauchst d
 
 FINDEN
 • Suche nach Wörtern, Absender, Zeitraum, Ordner und Konto. Jeder Filter lässt sich einzeln ändern oder entfernen.
+• Suchen merken, die du oft brauchst.
 • Suche in Alltagssprache: Aus „Rechnung von den Stadtwerken letzten Sommer“ werden Absender, Stichwort und Zeitraum. Das erledigt dein Gerät selbst. Nötig ist Apple Intelligence.
+• Siri, Kurzbefehle und ein Widget führen direkt zur Suche.
 
 LESEN
 • Newsletter, einfache Mails und Anhänge in einer aufgeräumten Ansicht, hell und dunkel.
 • E-Rechnungen (XRechnung) erscheinen als lesbares PDF.
+• Von einer Mail zu allen Mails desselben Absenders oder mit demselben Betreff.
+• Mails drucken oder als PDF teilen, Wörter im Text finden.
 • Die zuletzt geöffneten Mails bleiben ohne Internet lesbar.
 • Drei Spalten auf dem iPad.
 
@@ -33,6 +37,7 @@ LESEN
 PRIVAT
 • Die App spricht nur mit deinem Server. Keine Werbung, keine Statistik, kein Benutzerkonto beim Entwickler.
 • Face ID, Touch ID oder der Gerätecode schützen dein Archiv.
+• Auch für Server hinter einer zusätzlichen Anmeldung wie Cloudflare Access.
 • Verlinkte Bilder in Mails kommen wie in anderen Mail-Apps vom Server des Absenders.
 
 Ohne Server kannst du die App mit erfundenen Beispielmails ausprobieren.
@@ -55,11 +60,15 @@ MailArchi searches your own mail archive on iPhone and iPad. It needs a server t
 
 FIND
 • Search by words, sender, dates, folder and account. Every filter can be changed or removed on its own.
+• Pin the searches you need often.
 • Search in plain language: “invoice from the power company last summer” becomes sender, keyword and dates. Your device does this by itself. It needs Apple Intelligence.
+• Siri, Shortcuts and a widget lead straight to the search.
 
 READ
 • Newsletters, plain mails and attachments in a tidy view, light and dark.
 • E-invoices (XRechnung) appear as a readable PDF.
+• From one mail to all mails from the same sender or with the same subject.
+• Print mails or share them as a PDF, find words in the text.
 • The mails you opened last stay readable without a connection.
 • Three columns on the iPad.
 
@@ -69,6 +78,7 @@ OVERVIEW
 PRIVATE
 • The app only talks to your server. No ads, no analytics, no account with the developer.
 • Face ID, Touch ID or the passcode protect your archive.
+• Also for servers behind an extra login such as Cloudflare Access.
 • As in other mail apps, linked images in mails come from the sender's server.
 
 Without a server, you can try the app with invented sample mails.
