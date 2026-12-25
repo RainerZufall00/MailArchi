@@ -20,7 +20,43 @@ struct Drawer<Panel: View, Content: View>: View {
     /// How much of the panel is in sight, from 0 to 1.
     private var share: CGFloat { min(max((isOpen ? 1 : 0) + drag / way, 0), 1) }
 
+    private let variant = UserDefaults.standard.integer(forKey: "drawer")
+
     var body: some View {
+        if variant == 4 { split } else { joined }
+    }
+
+    private var split: some View {
+        content
+            .accessibilityHidden(isOpen)
+            .onGeometryChange(for: CGFloat.self) { min($0.size.width - 56, 360) } action: { width = $0 }
+            .gesture(pan(isEnabled: opensWithSwipe && !isOpen))
+            .overlay {
+                if share > 0 {
+                    ZStack(alignment: .leading) {
+                        shade
+                        panel
+                            .frame(width: width)
+                            .background { surface }
+                            .offset(x: (share - 1) * way)
+                    }
+                    .gesture(pan(isEnabled: isOpen))
+                }
+            }
+    }
+
+    private func pan(isEnabled: Bool) -> SidewaysPan {
+        SidewaysPan(isEnabled: isEnabled, goesRight: !isOpen) { distance in
+            drag = distance
+        } onEnd: { distance in
+            withAnimation(.snappy) {
+                isOpen = distance > (isOpen ? -way : way) / 2
+                drag = 0
+            }
+        }
+    }
+
+    private var joined: some View {
         content
             .accessibilityHidden(isOpen)
             .onGeometryChange(for: CGFloat.self) { min($0.size.width - 56, 360) } action: { width = $0 }
@@ -38,19 +74,19 @@ struct Drawer<Panel: View, Content: View>: View {
                         .accessibilityAction(.escape, close)
                 }
             }
-            .gesture(SidewaysPan(isEnabled: isOpen || opensWithSwipe, goesRight: !isOpen) { distance in
-                drag = distance
-            } onEnd: { distance in
-                withAnimation(.snappy) {
-                    isOpen = distance > (isOpen ? -way : way) / 2
-                    drag = 0
-                }
-            })
+            .gesture(pan(isEnabled: variant == 5 ? !isOpen : isOpen || opensWithSwipe))
+    }
+
+    @ViewBuilder private var tappable: some View {
+        if variant == 2 {
+            Color.black.contentShape(.rect).onTapGesture(perform: close)
+        } else {
+            Button(action: close) { Color.black }.buttonStyle(.plain)
+        }
     }
 
     private var shade: some View {
-        Button(action: close) { Color.black }
-            .buttonStyle(.plain)
+        tappable
             .ignoresSafeArea()
             .opacity(share * 0.35)
             .accessibilityLabel("Schließen")
@@ -108,6 +144,11 @@ private struct SidewaysPan: UIGestureRecognizerRepresentable {
             guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
             let velocity = pan.velocity(in: pan.view)
             return abs(velocity.x) > abs(velocity.y) && (velocity.x > 0) == goesRight
+        }
+
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            UserDefaults.standard.integer(forKey: "drawer") == 3
         }
 
         /// A finger can also slide along these to choose something.
