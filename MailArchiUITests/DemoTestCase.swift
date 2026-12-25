@@ -37,8 +37,14 @@ class DemoTestCase: XCTestCase {
         // Without columns, the field on the main screens is a button that opens the real one.
         let field = hasColumns ? app.searchFields.firstMatch : app.buttons[label]
         XCTAssert(field.waitForExistence(timeout: 20))
+        startTyping(in: field)
+    }
+
+    /// Text that arrives before the keyboard gets lost, and a slow Mac takes its time to show it.
+    func startTyping(in field: XCUIElement) {
         field.tap()
         skipKeyboardTip()
+        XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 30))
     }
 
     /// A new simulator first explains its keyboard, in its own language.

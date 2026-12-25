@@ -26,8 +26,10 @@ final class WalkthroughTests: DemoTestCase {
         XCTAssert(address.waitForExistence(timeout: 20))
         takePicture("verbinden")
 
-        address.tap()
+        startTyping(in: address)
         address.typeText("http://archiv.example.org\n")
+        // The return key moves on to the next field.
+        Thread.sleep(forTimeInterval: 1)
         app.secureTextFields.firstMatch.typeText("ma_test\n")
         XCTAssert(element("Diese Adresse braucht HTTPS").waitForExistence(timeout: 10))
         takePicture("verbinden-fehler")
