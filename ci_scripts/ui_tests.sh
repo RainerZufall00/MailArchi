@@ -33,13 +33,45 @@ runtimes = sorted((r for r in devices if "iOS-" in r), key=lambda r: [int(n) for
 print(next(d["udid"] for r in runtimes for d in devices[r] if d["name"] == sys.argv[1]))' "$1"
 }
 
+# $1: result of the tests. Saves its pictures and lists its failures.
+# The files have random names. The manifest knows the real ones, each followed by "_<number>_<ID>.png".
+collect() {
+  python3 - "$1" <<'PYTHON'
+import json, re, shutil, subprocess, sys
+
+def xcresulttool(*arguments):
+    return subprocess.run(["xcrun", "xcresulttool", *arguments], stdout=subprocess.PIPE, text=True, check=True).stdout
+
+result = sys.argv[1]
+for failure in json.loads(xcresulttool("get", "test-results", "summary", "--path", result)).get("testFailures", []):
+    print("::error::" + " ".join(f"{failure.get('testName')}: {failure.get('failureText')}".split()))
+folder = result.replace("results", "attachments")
+xcresulttool("export", "attachments", "--path", result, "--output-path", folder)
+for test in json.load(open(f"{folder}/manifest.json")):
+    for file in test["attachments"]:
+        # Failed tests also attach descriptions. Their names contain characters that can't be uploaded.
+        if not file["exportedFileName"].endswith(".png"):
+            continue
+        name = re.sub(r"_\d+_[0-9A-F-]{36}(?=\.)", "", file["suggestedHumanReadableName"])
+        shutil.copy(f"{folder}/{file['exportedFileName']}", f"build/screenshots/{name}")
+        # Pictures always come in portrait. The iPad lies on its side, except where the name says otherwise.
+        if name.startswith("duo-inner"):
+            turn = "90"
+        elif (name.startswith("ipad") and "hochkant" not in name) or "quer" in name:
+            turn = "270"
+        else:
+            continue
+        subprocess.run(["sips", "--rotate", turn, f"build/screenshots/{name}"], stdout=subprocess.DEVNULL, check=True)
+PYTHON
+}
+
 XCODEBUILD=(xcodebuild -project MailArchi.xcodeproj -scheme MailArchi -derivedDataPath build/derived
-            CODE_SIGNING_ALLOWED=NO ARCHS=arm64 -quiet
+            CODE_SIGNING_ALLOWED=NO ARCHS=arm64
             # Shows all errors at once. Without a Mac at hand, every round trip to CI counts.
             -IDEBuildingContinueBuildingAfterErrors=YES)
 
 echo "==> Build"
-"${XCODEBUILD[@]}" build-for-testing -destination 'generic/platform=iOS Simulator' 2>&1 | tee build/build.log
+"${XCODEBUILD[@]}" -quiet build-for-testing -destination 'generic/platform=iOS Simulator' 2>&1 | tee build/build.log
 
 echo "==> Translations"
 python3 ci_scripts/check_translations.py build/derived
@@ -54,6 +86,11 @@ if [[ "${DEVICES[*]}" == *Duo* ]]; then
   for _ in {1..60}; do [ -z "$(duo)" ] || break; sleep 5; done
   [ -n "$(duo)" ] || { echo "::error::There is no iPhone Duo with iOS $NEWEST"; exit 1; }
 fi
+
+# Only shows how each test ended and how long it took. The rest would be thousands of lines.
+run_tests() {
+  "${TEST[@]}" 2>&1 | tee build/test.log | { grep --line-buffered -iE "^test case .*(passed|failed|skipped)|error:" || true; }
+}
 
 echo "==> Test"
 STATUS=0
@@ -75,18 +112,20 @@ for DEVICE in "${DEVICES[@]}"; do
     RESULT=$ID$LANGUAGE.xcresult
     TEST=("${XCODEBUILD[@]}" test-without-building "${TESTS[@]}" -resultBundlePath "build/results/$RESULT"
           -destination "platform=iOS Simulator,id=$ID")
-    if ! "${TEST[@]}" 2>&1 | tee build/test.log; then
+    if ! run_tests; then
       # On a slow Mac, the runner of the tests sometimes gives up while it still loads. No test has started then.
       if grep -q "while preparing to run tests" build/test.log; then
         echo "==> The tests didn't start, try again"
         mkdir -p build/not-started
         mv "build/results/$RESULT" build/not-started/
-        "${TEST[@]}" || STATUS=$?
+        run_tests || STATUS=1
       else
         STATUS=1
       fi
     fi
     xcrun simctl shutdown "$ID" || true
+    # Not at the end of the script, so that a run that is cut off keeps the pictures of the first device.
+    collect "build/results/$RESULT"
   done
 done
 
@@ -97,32 +136,4 @@ for REPORT in ~/Library/Logs/DiagnosticReports/MailArchi*.ips; do
   cp "$REPORT" build/screenshots/
 done
 
-# The files have random names. The manifest knows the real ones, each followed by "_<number>_<ID>.png".
-python3 - <<'PYTHON'
-import glob, json, re, shutil, subprocess
-
-def xcresulttool(*arguments):
-    return subprocess.run(["xcrun", "xcresulttool", *arguments], stdout=subprocess.PIPE, text=True, check=True).stdout
-
-for result in glob.glob("build/results/*.xcresult"):
-    for failure in json.loads(xcresulttool("get", "test-results", "summary", "--path", result)).get("testFailures", []):
-        print("::error::" + " ".join(f"{failure.get('testName')}: {failure.get('failureText')}".split()))
-    folder = result.replace("results", "attachments")
-    xcresulttool("export", "attachments", "--path", result, "--output-path", folder)
-    for test in json.load(open(f"{folder}/manifest.json")):
-        for file in test["attachments"]:
-            # Failed tests also attach descriptions. Their names contain characters that can't be uploaded.
-            if not file["exportedFileName"].endswith(".png"):
-                continue
-            name = re.sub(r"_\d+_[0-9A-F-]{36}(?=\.)", "", file["suggestedHumanReadableName"])
-            shutil.copy(f"{folder}/{file['exportedFileName']}", f"build/screenshots/{name}")
-            # Pictures always come in portrait. The iPad lies on its side, except where the name says otherwise.
-            if name.startswith("duo-inner"):
-                turn = "90"
-            elif (name.startswith("ipad") and "hochkant" not in name) or "quer" in name:
-                turn = "270"
-            else:
-                continue
-            subprocess.run(["sips", "--rotate", turn, f"build/screenshots/{name}"], stdout=subprocess.DEVNULL, check=True)
-PYTHON
 exit $STATUS

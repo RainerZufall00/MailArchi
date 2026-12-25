@@ -41,7 +41,7 @@ jobs:
     name: App
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
     runs-on: xcode-27
-    timeout-minutes: ${{ inputs.store && 120 || 60 }}
+    timeout-minutes: ${{ inputs.store && 120 || 90 }}
     env:
       # Pinned, so a new Xcode on the runner doesn't turn builds red overnight.
       # Only 27.3 can unfold the iPhone Duo for its pictures.
