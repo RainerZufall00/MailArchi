@@ -59,6 +59,23 @@ final class SystemTests: DemoTestCase {
         takePicture("kurzbefehle-4")
     }
 
+    func testStress() throws {
+        try XCTSkipIf(isPad)
+        continueAfterFailure = true
+        for round in 1...60 {
+            let start = Date.now
+            let widget = round % 2 == 0
+            launch(arguments: widget ? [] : ["-noWidget", "YES"])
+            openMainScreen("Neueste Mails")
+            let list = element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20)
+            let listTime = Date.now.timeIntervalSince(start)
+            element("Ihre Rechnung").tap()
+            let mail = app.webViews.staticTexts["Ihre Rechnung"].waitForExistence(timeout: 60)
+            print("STRESS \(round) widget \(widget) list \(list) \(Int(listTime)) mail \(mail) \(Int(Date.now.timeIntervalSince(start)))")
+            app.terminate()
+        }
+    }
+
     /// Lets the demo count its mails and register its shortcut, and goes to the home screen.
     private func prepare() throws {
         try XCTSkipIf(isPad)
@@ -73,7 +90,7 @@ final class SystemTests: DemoTestCase {
     /// The search is open, and the user can type at once. A slow Mac needs a while to get there.
     private func expectSearch() {
         XCTAssert(element("How to find more").waitForExistence(timeout: 60))
-        XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 30))
+        waitForKeyboard()
     }
 
     private func label(_ text: String, in app: XCUIApplication) -> XCUIElement {

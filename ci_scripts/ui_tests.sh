@@ -93,6 +93,17 @@ run_tests() {
   "${TEST[@]}" 2>&1 | tee build/test.log | { grep --line-buffered -iE "^test case .*(passed|failed|skipped)|error:" || true; }
 }
 
+# DEBUG: records what the app does while it doesn't answer.
+( while sleep 0.5; do
+    if [ -s /tmp/mailarchi-hang ]; then
+      P=$(cat /tmp/mailarchi-hang); rm -f /tmp/mailarchi-hang
+      sample "$P" 2 -file "build/screenshots/hang-$(date +%H%M%S).txt" >/dev/null 2>&1 || true
+      uptime >> build/screenshots/load.log
+    fi
+  done ) &
+WATCH=$!
+trap 'kill $WATCH; cp /tmp/mailarchi.log build/screenshots/ || true; grep -h "STRESS" build/test*.log | tail -100 || true' EXIT
+
 echo "==> Test"
 STATUS=0
 # One device after the other: two running simulators are too much for the runner, and tests time out.
@@ -127,6 +138,9 @@ for DEVICE in "${DEVICES[@]}"; do
     xcrun simctl shutdown "$ID" || true
     # Not at the end of the script, so that a run that is cut off keeps the pictures of the first device.
     collect "build/results/$RESULT"
+    # The steps of every test, with their times.
+    mv build/test.log "build/test $DEVICE$LANGUAGE.log"
+    cp build/test*.log build/screenshots/
   done
 done
 

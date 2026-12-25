@@ -26,7 +26,8 @@ final class WalkthroughTests: DemoTestCase {
         XCTAssert(address.waitForExistence(timeout: 20))
         takePicture("verbinden")
 
-        startTyping(in: address)
+        address.tap()
+        waitForKeyboard()
         address.typeText("http://archiv.example.org\n")
         // The return key moves on to the next field.
         Thread.sleep(forTimeInterval: 1)

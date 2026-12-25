@@ -6,6 +6,10 @@ struct MailArchiApp: App {
     @State private var session = Session()
     @State private var lock = AppLock()
 
+    #if DEBUG
+    init() { Watchdog.start() }
+    #endif
+
     var body: some Scene {
         WindowGroup {
             RootView()

@@ -98,7 +98,8 @@ struct ConnectView: View {
         .scrollDismissesKeyboard(.interactively)
         .frame(maxWidth: 620)
         .frame(maxWidth: .infinity)
-        .background(Color(.systemGroupedBackground))
+        // Also below the keyboard, which is translucent.
+        .background { Color(.systemGroupedBackground).ignoresSafeArea() }
         .onChange(of: [address, key]) { problem = nil }
         .onChange(of: headers) { problem = nil }
     }

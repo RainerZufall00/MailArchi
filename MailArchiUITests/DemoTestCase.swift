@@ -37,13 +37,13 @@ class DemoTestCase: XCTestCase {
         // Without columns, the field on the main screens is a button that opens the real one.
         let field = hasColumns ? app.searchFields.firstMatch : app.buttons[label]
         XCTAssert(field.waitForExistence(timeout: 20))
-        startTyping(in: field)
+        field.tap()
+        skipKeyboardTip()
+        waitForKeyboard()
     }
 
     /// Text that arrives before the keyboard gets lost, and a slow Mac takes its time to show it.
-    func startTyping(in field: XCUIElement) {
-        field.tap()
-        skipKeyboardTip()
+    func waitForKeyboard() {
         XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 30))
     }
 
