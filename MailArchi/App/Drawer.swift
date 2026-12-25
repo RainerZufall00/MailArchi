@@ -17,36 +17,36 @@ struct Drawer<Panel: View, Content: View>: View {
 
     /// The way the panel takes until it is out of sight.
     private var way: CGFloat { width + margin }
+    private var isInSight: Bool { isOpen || drag > 0 }
     /// How much of the panel is in sight, from 0 to 1.
     private var share: CGFloat { min(max((isOpen ? 1 : 0) + drag / way, 0), 1) }
 
-    private let variant = UserDefaults.standard.integer(forKey: "drawer")
-
     var body: some View {
-        if variant == 4 { split } else { joined }
-    }
-
-    private var split: some View {
         content
             .accessibilityHidden(isOpen)
             .onGeometryChange(for: CGFloat.self) { min($0.size.width - 56, 360) } action: { width = $0 }
-            .gesture(pan(isEnabled: opensWithSwipe && !isOpen))
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.leading } action: { margin = $0 }
+            .gesture(pan(goesRight: true, isEnabled: opensWithSwipe && !isOpen))
             .overlay {
-                if share > 0 {
-                    ZStack(alignment: .leading) {
+                ZStack(alignment: .leading) {
+                    if isInSight {
                         shade
                         panel
                             .frame(width: width)
                             .background { surface }
                             .offset(x: (share - 1) * way)
+                            .transition(.offset(x: -way))
+                            .accessibilityAction(.escape, close)
                     }
-                    .gesture(pan(isEnabled: isOpen))
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                // With one gesture around everything, taps on the shade would get lost.
+                .gesture(pan(goesRight: false, isEnabled: isOpen))
             }
     }
 
-    private func pan(isEnabled: Bool) -> SidewaysPan {
-        SidewaysPan(isEnabled: isEnabled, goesRight: !isOpen) { distance in
+    private func pan(goesRight: Bool, isEnabled: Bool) -> SidewaysPan {
+        SidewaysPan(isEnabled: isEnabled, goesRight: goesRight) { distance in
             drag = distance
         } onEnd: { distance in
             withAnimation(.snappy) {
@@ -56,37 +56,9 @@ struct Drawer<Panel: View, Content: View>: View {
         }
     }
 
-    private var joined: some View {
-        content
-            .accessibilityHidden(isOpen)
-            .onGeometryChange(for: CGFloat.self) { min($0.size.width - 56, 360) } action: { width = $0 }
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.leading } action: { margin = $0 }
-            .overlay {
-                if share > 0 { shade }
-            }
-            .overlay(alignment: .leading) {
-                if share > 0 {
-                    panel
-                        .frame(width: width)
-                        .background { surface }
-                        .offset(x: (share - 1) * way)
-                        .transition(.offset(x: -way))
-                        .accessibilityAction(.escape, close)
-                }
-            }
-            .gesture(pan(isEnabled: variant == 5 ? !isOpen : isOpen || opensWithSwipe))
-    }
-
-    @ViewBuilder private var tappable: some View {
-        if variant == 2 {
-            Color.black.contentShape(.rect).onTapGesture(perform: close)
-        } else {
-            Button(action: close) { Color.black }.buttonStyle(.plain)
-        }
-    }
-
     private var shade: some View {
-        tappable
+        Button(action: close) { Color.black }
+            .buttonStyle(.plain)
             .ignoresSafeArea()
             .opacity(share * 0.35)
             .accessibilityLabel("Schließen")
@@ -144,11 +116,6 @@ private struct SidewaysPan: UIGestureRecognizerRepresentable {
             guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
             let velocity = pan.velocity(in: pan.view)
             return abs(velocity.x) > abs(velocity.y) && (velocity.x > 0) == goesRight
-        }
-
-        func gestureRecognizer(_ recognizer: UIGestureRecognizer,
-                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-            UserDefaults.standard.integer(forKey: "drawer") == 3
         }
 
         /// A finger can also slide along these to choose something.
