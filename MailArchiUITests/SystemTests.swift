@@ -36,8 +36,7 @@ final class SystemTests: DemoTestCase {
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
         label("215", in: springboard).tap()
-        XCTAssert(app.wait(for: .runningForeground, timeout: 20))
-        Thread.sleep(forTimeInterval: 5)
+        XCTAssert(element("Mails per month").waitForExistence(timeout: 60))
         takePicture("widget-zahl")
     }
 

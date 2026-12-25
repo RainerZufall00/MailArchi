@@ -54,7 +54,7 @@ private struct ArchiveWidgetView: View {
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 if let numbers {
-                    // On the small widget, everything leads to the search.
+                    // Everything else leads to the search.
                     Link(destination: AppLink.overview.url) { row(of: numbers) }
                 } else {
                     Text("Öffne MailArchi, dann stehen hier deine Zahlen.")
