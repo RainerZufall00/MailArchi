@@ -59,7 +59,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 
 | Thema | Empfehlung | Muss feststehen bis |
 | --- | --- | --- |
-| Anfrage an Mail-Archiver | Fünf kleine Erweiterungen der API erbitten; der Text liegt in [docs/upstream-request.md](docs/upstream-request.md) | Jederzeit, die App wartet nicht darauf |
+| Anfrage an Mail-Archiver | Fünf kleine Erweiterungen der API erbitten, drei davon als Kommentar zu bestehenden Vorschlägen; die Texte liegen in [docs/upstream-request.md](docs/upstream-request.md) | Jederzeit, die App wartet nicht darauf |
 | Bundle-ID | `de.mailarchi.app`, änderbar in `Config/Base.xcconfig` | Erster TestFlight-Upload, danach ist sie fest |
 
 Die Nähe des Namens zu Mail-Archiver ist gewollt, der Nutzer hat ihn geprüft. Ob er im App Store frei ist, zeigt erst die Reservierung in App Store Connect.
@@ -159,7 +159,7 @@ Einen Aufruf für das ganze Dashboard gibt es nicht. Die App setzt es zusammen, 
 
 ### Anfrage an Mail-Archiver
 
-Fünf kleine Erweiterungen würden die App deutlich vereinfachen. Der Text liegt in [docs/upstream-request.md](docs/upstream-request.md), gestellt wird die Anfrage vom Nutzer.
+Fünf kleine Erweiterungen würden die App deutlich vereinfachen. Die Texte liegen in [docs/upstream-request.md](docs/upstream-request.md), gepostet werden sie vom Nutzer.
 
 | Wunsch | Nutzen |
 | --- | --- |

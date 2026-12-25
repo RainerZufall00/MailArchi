@@ -1,31 +1,53 @@
-# Request to Mail-Archiver
+# Requests to Mail-Archiver
 
-Text for an issue or for [discussion 369](https://github.com/s1t5/mail-archiver/discussions/369). Measured against
-commit `852a78f`.
+What the API of Mail-Archiver would need for things the app can't solve on its own. Mail-Archiver collects feature
+requests in [Discussions, category Ideas](https://github.com/s1t5/mail-archiver/discussions/categories/ideas). Three of
+ours fit to requests that already exist, as of 25 December 2026. In the order in which they would help:
 
----
+## 1. Comment on [#614: display names in the API](https://github.com/s1t5/mail-archiver/discussions/614)
 
-**API: five small additions that would help clients**
+> +1 from me. I'm building a free, open-source, read-only iOS client on top of the API
+> ([MailArchi](https://github.com/RainerZufall00/MailArchi)), and this would help it the most. Right now, the list shows
+> `pm77@mailbox.example` instead of "Petra Mustermann".
+>
+> One addition: it would be great if `from:` and `to:` also searched the display name. Today, `from:Mustermann` finds
+> nothing if the name isn't part of the address, but a name is what people remember about an old mail.
+>
+> I'm happy to test.
 
-Hi, and thank you for the API! I'm building a free, open-source iOS client
-([MailArchi](https://github.com/RainerZufall00/MailArchi), read-only), and it already works well. Five things can't be
-solved in a client. In the order in which they would help:
+## 2. Comment on [#615: Content-IDs of attachments](https://github.com/s1t5/mail-archiver/discussions/615)
 
-1. **`contentId` in the attachment list of `GET /emails/{id}`.** HTML mails refer to inline images as `cid:…`, but the
-   list doesn't say which attachment that is. A client has to download the whole `.eml`, including every attachment, to
-   show a logo. With the `contentId`, it could load just that image.
-2. **The sender's display name** in `GET /emails` and `GET /emails/{id}`. Both only return the bare address, so a list
-   shows `pm77@mailbox.example` instead of "Petra Mustermann".
-3. **`from:` and `to:` also searching the display name.** `from:Mustermann` finds nothing if the name isn't part of the
-   address.
-4. **The numbers of the dashboard**, for example as `GET /stats/history`: mails per month and top senders. A client can
-   count the months with one search each, but every count is an entry in the access log, and top senders can only be
-   counted in a sample.
-5. **A filter for mails with attachments**, for example `hasAttachments=true` in `GET /emails`. The list says which
-   mails have some, but a client can't search for them.
+> +1, my iOS client ([MailArchi](https://github.com/RainerZufall00/MailArchi)) has the same problem. To show a logo
+> inside an HTML mail, it has to download the whole `.eml`, including every attachment, and each of these downloads is
+> an entry in the access log. With a `contentId`, it could load just that image.
+>
+> I'm happy to test.
 
-One note on the documentation: `sentDate` is described as UTC, but the API returns the server's local time
-(`TimeZone__DisplayTimeZoneId`) without an offset. Adding the offset, or a sentence in `API.md`, would spare others the
-surprise.
+## 3. Comment on [#331: search "Has Attachment"](https://github.com/s1t5/mail-archiver/discussions/331)
 
-I'm happy to test. Is any of this something you'd consider?
+> This would also be useful in the API, for example as `hasAttachments=true` in `GET /emails`. The results already say
+> which mails have attachments, but a client can't search for them.
+
+## 4. [New discussion](https://github.com/s1t5/mail-archiver/discussions/new?category=ideas): dashboard statistics
+
+**Title:** `[Feature]: Dashboard statistics in the API`
+
+**Is your feature request related to a problem?**
+
+> I'm building a free, open-source, read-only iOS client ([MailArchi](https://github.com/RainerZufall00/MailArchi)) and
+> would like to show the numbers of the dashboard there. `GET /stats` is for admins and only has the totals. A client can
+> count the mails per month with one search each, but that takes dozens of requests, and every one of them is an entry in
+> the access log. The top senders can only be counted in a sample of the newest mails.
+
+**Describe the solution you'd like**
+
+> An endpoint such as `GET /api/v1/stats/history` that returns what the dashboard shows, limited to the accounts the key
+> has access to: mails per month, incoming and outgoing, and the top senders.
+
+**Additional context**
+
+> Thank you for the API, it already works well! I'm happy to test.
+>
+> One note on the documentation while I'm here: `API.md` says that all timestamps are UTC, but `sentDate` comes in the
+> server's local time (`TimeZone__DisplayTimeZoneId`) without an offset. Adding the offset, or a sentence in `API.md`,
+> would spare others the surprise.
