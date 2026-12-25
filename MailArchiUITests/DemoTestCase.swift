@@ -42,8 +42,8 @@ class DemoTestCase: XCTestCase {
     }
 
     /// A new simulator first explains its keyboard, in its own language.
-    func skipKeyboardTip() {
-        let button = app.buttons.matching(NSPredicate(format: "label IN {'Continue', 'Fortfahren', 'Weiter'}")).firstMatch
+    func skipKeyboardTip(in app: XCUIApplication? = nil) {
+        let button = (app ?? self.app).buttons.matching(NSPredicate(format: "label IN {'Continue', 'Fortfahren', 'Weiter'}")).firstMatch
         if button.waitForExistence(timeout: 3) { button.tap() }
     }
 
