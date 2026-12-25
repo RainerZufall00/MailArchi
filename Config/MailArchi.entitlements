@@ -2,10 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- For the app and its widget. -->
-	<key>com.apple.security.application-groups</key>
+	<key>keychain-access-groups</key>
 	<array>
-		<string>$(APP_GROUP)</string>
+		<!-- New entries end up in the first group. The widget has no access to it, so the API key is safe from it. -->
+		<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+		<string>$(SHARED_KEYCHAIN)</string>
 	</array>
 </dict>
 </plist>

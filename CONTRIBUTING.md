@@ -9,7 +9,7 @@ post an API key, a server address or a real mail.
 | --- | --- |
 | `Packages/MailArchiKit` | Everything that doesn't need a screen: API client, search rules, mail parsing, offline store, demo archive |
 | `MailArchi` | The app, in SwiftUI. As little logic as possible |
-| `MailArchiWidget` | The widget. It shares colours and texts with the app and gets its numbers through an app group |
+| `MailArchiWidget` | The widget. It shares colours and texts with the app and gets its numbers through a shared part of the keychain |
 | `MailArchiUITests` | Walks through the demo and takes a picture of every screen |
 | `Config` | Build settings, entitlements and the `Info.plist` of app and widget |
 | `tools/fixtures` | Invented mails and a script that records a real server's answers to them |

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(Security)
+import Security
+#endif
 
 /// What the widget shows. Only numbers, because everyone who holds the device can see it, without Face ID.
 public struct WidgetNumbers: Codable, Hashable, Sendable {
@@ -11,23 +14,38 @@ public struct WidgetNumbers: Codable, Hashable, Sendable {
         self.attachments = attachments
         self.counted = counted
     }
+}
 
-    private static let key = "numbers"
-
-    /// The defaults that app and widget share. Their name has to be in the entitlements of both.
-    private static var defaults: UserDefaults? {
-        (Bundle.main.object(forInfoDictionaryKey: "AppGroup") as? String).flatMap(UserDefaults.init(suiteName:))
+#if canImport(Security)
+/// App and widget share the numbers through the keychain. An app group is the usual way, but it has to be registered
+/// with Apple first. This needs nothing.
+extension WidgetNumbers {
+    /// Nil if the target lacks the name of the shared part of the keychain. It also has to be in its entitlements.
+    private static var entry: [CFString: Any]? {
+        guard let group = Bundle.main.object(forInfoDictionaryKey: "SharedKeychain") as? String else { return nil }
+        return [kSecClass: kSecClassGenericPassword, kSecAttrService: "widget-numbers", kSecAttrAccessGroup: group]
     }
 
     public static func load() -> WidgetNumbers? {
-        defaults?.data(forKey: key).flatMap { try? JSONDecoder().decode(WidgetNumbers.self, from: $0) }
+        guard var entry else { return nil }
+        entry[kSecReturnData] = true
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(entry as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
+        return try? JSONDecoder().decode(WidgetNumbers.self, from: data)
     }
 
     /// Nil removes them.
     public static func save(_ numbers: WidgetNumbers?) {
-        defaults?.set(numbers.flatMap { try? JSONEncoder().encode($0) }, forKey: key)
+        guard var entry else { return }
+        SecItemDelete(entry as CFDictionary)
+        guard let numbers else { return }
+        entry[kSecValueData] = try? JSONEncoder().encode(numbers)
+        // The widget is also on the lock screen.
+        entry[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(entry as CFDictionary, nil)
     }
 }
+#endif
 
 /// The places in the app that the widget leads to.
 public enum AppLink: String, CaseIterable, Sendable {

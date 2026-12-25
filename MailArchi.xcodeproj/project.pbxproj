@@ -55,6 +55,7 @@
 		AA0000000000000000000059 /* Widget.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Widget.xcconfig; sourceTree = "<group>"; };
 		AA000000000000000000005D /* Widget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widget-Info.plist"; sourceTree = "<group>"; };
 		AA000000000000000000005E /* MailArchi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MailArchi.entitlements; sourceTree = "<group>"; };
+		AA0000000000000000000060 /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -146,6 +147,7 @@
 				AA000000000000000000000A /* UITests.xcconfig */,
 				AA000000000000000000000E /* Info.plist */,
 				AA000000000000000000005E /* MailArchi.entitlements */,
+				AA0000000000000000000060 /* Widget.entitlements */,
 				AA0000000000000000000059 /* Widget.xcconfig */,
 				AA000000000000000000005D /* Widget-Info.plist */,
 			);
