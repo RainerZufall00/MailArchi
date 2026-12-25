@@ -35,9 +35,9 @@ ours fit to requests that already exist, as of 25 December 2026. In the order in
 **Is your feature request related to a problem?**
 
 > I'm building a free, open-source, read-only iOS client ([MailArchi](https://github.com/RainerZufall00/MailArchi)) and
-> would like to show the numbers of the dashboard there. `GET /stats` is for admins and only has the totals. A client can
-> count the mails per month with one search each, but that takes dozens of requests, and every one of them is an entry in
-> the access log. The top senders can only be counted in a sample of the newest mails.
+> would like to show the numbers of the dashboard there. `GET /stats` only has the totals. A client can count the mails
+> per month with one search each, but that takes dozens of requests, and every one of them is an entry in the access log.
+> The top senders can only be counted in a sample of the newest mails.
 
 **Describe the solution you'd like**
 
