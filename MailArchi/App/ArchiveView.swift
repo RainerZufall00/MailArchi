@@ -17,6 +17,18 @@ struct ArchiveView: View {
                 TabsView(place: $place, tab: place.page == .overview ? .overview : .newest, newestPath: place.path)
             }
         }
+        .onChange(of: Launch.shared.sentence, initial: true) {
+            guard let sentence = Launch.shared.sentence else { return }
+            Launch.shared.sentence = nil
+            Task {
+                let request = await archive.request(for: sentence)
+                archive.remember(request)
+                Launch.shared.destination = .results(request)
+            }
+        }
+        .onChange(of: archive.overview.loaded) {
+            if !archive.isDemo { WidgetUpdate.show(archive.overview) }
+        }
         .task { await archive.start() }
         .task { await archive.loadFolders() }
         .onChange(of: scenePhase) {
@@ -58,6 +70,26 @@ nonisolated struct Place: Equatable {
     }
 }
 
+/// Runs when the widget, Siri or a shortcut wants to go somewhere.
+private struct LaunchHandler: ViewModifier {
+    @Environment(Archive.self) private var archive
+    @Environment(AppLock.self) private var lock
+    let go: (Launch.Destination) -> Void
+
+    func body(content: Content) -> some View {
+        content.onChange(of: destination, initial: true) {
+            guard let destination else { return }
+            Launch.shared.destination = nil
+            go(destination)
+        }
+    }
+
+    /// Waits until the archive is unlocked, or the keyboard would lie on top of the lock. The demo has none.
+    private var destination: Launch.Destination? {
+        lock.isLocked && !archive.isDemo ? nil : Launch.shared.destination
+    }
+}
+
 // MARK: - iPhone
 
 /// The overview and the newest mails. The mailboxes stay out of the way until they slide in from the left.
@@ -92,6 +124,18 @@ private struct TabsView: View {
                 }
             }
         }
+        .modifier(LaunchHandler(go: go))
+    }
+
+    private func go(to destination: Launch.Destination) {
+        showsMailboxes = false
+        tab = .overview
+        overviewPath = NavigationPath()
+        switch destination {
+        case .overview: break
+        case .search: overviewPath.append(NewSearch())
+        case .results(let request): overviewPath.append(request)
+        }
     }
 
     /// For what the user taps on the overview.
@@ -118,11 +162,9 @@ private struct MailboxPanel: View {
 
     var body: some View {
         List(selection: $chosen) {
-            MailboxSections { folder, label in
-                label
-                    .foregroundStyle(Color(.label), Color(.secondaryLabel))
-                    .listRowBackground(Color(.tertiarySystemBackground))
-                    .tag(folder)
+            Group {
+                PinnedSection(row: row)
+                MailboxSections(row: row)
             }
             // At an edge that isn't the edge of the screen, the system leaves less space.
             .listSectionMargins(.horizontal, 20)
@@ -138,6 +180,13 @@ private struct MailboxPanel: View {
         }
         .refreshable { await archive.loadFolders() }
         .onChange(of: chosen) { if let chosen { onChoose(chosen) } }
+    }
+
+    private func row(for request: SearchRequest, _ label: MailboxLabel) -> some View {
+        label
+            .foregroundStyle(Color(.label), Color(.secondaryLabel))
+            .listRowBackground(Color(.tertiarySystemBackground))
+            .tag(request)
     }
 }
 
@@ -176,8 +225,15 @@ private struct SearchStack<Root: View>: View {
                     PushedResults(request: SearchRequest(), isNewSearch: true) { places[1] = Place(page: .mails($0)) }
                 }
                 .navigationDestination(for: OpenMail.self) { open in
-                    // Nothing opens on top of a mail, so it is always the last one.
-                    PushedMail(open: open) { places[path.count] = Place(page: .mails($0.list.request), open: $0) }
+                    // Mails only change while they are in sight, so this one is on top.
+                    PushedMail(open: open) {
+                        places[path.count] = Place(page: .mails($0.list.request), open: $0)
+                    } search: {
+                        path.append(RelatedSearch(request: $0, depth: path.count + 1))
+                    }
+                }
+                .navigationDestination(for: RelatedSearch.self) { related in
+                    PushedResults(request: related.request) { places[related.depth] = Place(page: .mails($0)) }
                 }
         }
         // Also when the user comes back to this tab.
@@ -189,20 +245,38 @@ private struct SearchStack<Root: View>: View {
 }
 
 /// Opens the results with the keyboard. The coloured search field leads there.
-private nonisolated struct NewSearch: Hashable {}
+private nonisolated struct NewSearch: Hashable {
+    /// Two are never the same, so the widget starts over even if its last search is still open.
+    let id = UUID()
+}
+
+/// Results for something in a mail, on top of that mail.
+private nonisolated struct RelatedSearch: Hashable {
+    let request: SearchRequest
+    /// How many screens lie on the root, with this one.
+    let depth: Int
+}
 
 /// Results on top of another screen. Changing a filter changes them in place.
 private struct PushedResults: View {
     @Environment(\.dismiss) private var dismiss
-    @State var request: SearchRequest
+    @State private var request: SearchRequest
+    @State private var isTyping: Bool
     /// The user can type at once, and is back on the screen below when they cancel.
-    var isNewSearch = false
-    let onShow: (SearchRequest) -> Void
+    private let isNewSearch: Bool
+    private let onShow: (SearchRequest) -> Void
+
+    init(request: SearchRequest, isNewSearch: Bool = false, onShow: @escaping (SearchRequest) -> Void) {
+        _request = State(initialValue: request)
+        _isTyping = State(initialValue: isNewSearch)
+        self.isNewSearch = isNewSearch
+        self.onShow = onShow
+    }
 
     var body: some View {
         ResultsView(request: $request)
             .onChange(of: request, initial: true) { onShow(request) }
-            .archiveSearch(in: request, placement: .bottom, isTyping: isNewSearch) {
+            .archiveSearch(in: request, placement: .bottom, isTyping: $isTyping) {
                 request = $0
             } onEnd: {
                 if isNewSearch, request == SearchRequest() { withoutAnimation { dismiss() } }
@@ -221,9 +295,10 @@ private func withoutAnimation(_ change: () -> Void) {
 private struct PushedMail: View {
     @State var open: OpenMail
     let onShow: (OpenMail) -> Void
+    let search: (SearchRequest) -> Void
 
     var body: some View {
-        MailView(open: open) { open = $0 }
+        MailView(open: open, show: { open = $0 }, search: search)
             .onChange(of: open, initial: true) { onShow(open) }
             .toolbarVisibility(.hidden, for: .tabBar)
     }
@@ -234,21 +309,38 @@ private struct PushedMail: View {
 private struct ColumnsView: View {
     /// The page is what the sidebar marks. A search is no entry of it, so the sidebar marks nothing then.
     @Binding var place: Place
-    /// Only for the iPhone. The iPad knows best how many columns it has room for.
-    @State private var columns = NavigationSplitViewVisibility.doubleColumn
+    /// The iPad knows best how many columns it has room for.
+    @State private var columns = ColumnsView.isPhone ? NavigationSplitViewVisibility.doubleColumn : .automatic
+    @State private var overviewColumns = NavigationSplitViewVisibility.automatic
+    @State private var isTyping = false
+
+    private static let isPhone = UIDevice.current.userInterfaceIdiom == .phone
 
     var body: some View {
-        if place.page == .overview {
-            // Nothing belongs next to the overview, so it gets the space of the list and the mail.
-            NavigationSplitView {
-                sidebar
-            } detail: {
-                NavigationStack { OverviewView { place.page = .mails($0) } }
+        Group {
+            if place.page == .overview {
+                // Nothing belongs next to the overview, so it gets the space of the list and the mail.
+                NavigationSplitView(columnVisibility: $overviewColumns) {
+                    sidebar
+                } detail: {
+                    NavigationStack { OverviewView { place.page = .mails($0) } }
+                }
+            } else {
+                NavigationSplitView(columnVisibility: $columns) { sidebar } content: { list } detail: { mail }
             }
-        } else if UIDevice.current.userInterfaceIdiom == .phone {
-            NavigationSplitView(columnVisibility: $columns) { sidebar } content: { list } detail: { mail }
-        } else {
-            NavigationSplitView { sidebar } content: { list } detail: { mail }
+        }
+        .modifier(LaunchHandler(go: go))
+    }
+
+    private func go(to destination: Launch.Destination) {
+        switch destination {
+        case .overview: choose(.overview)
+        case .results(let request): choose(.mails(request))
+        case .search:
+            // The field is in the sidebar, which may be hidden.
+            columns = .all
+            overviewColumns = .all
+            isTyping = true
         }
     }
 
@@ -261,7 +353,7 @@ private struct ColumnsView: View {
     private var mail: some View {
         NavigationStack {
             if let open = place.open {
-                MailView(open: open) { place.open = $0 }
+                MailView(open: open, show: { place.open = $0 }, search: { place.page = .mails($0) })
             } else {
                 ContentUnavailableView("Keine Mail ausgewählt", systemImage: "envelope.open")
             }
@@ -275,6 +367,7 @@ private struct ColumnsView: View {
                     entry(.overview, MailboxLabel(title: Text("Überblick"), symbol: "chart.bar"))
                     entry(.mails(SearchRequest()), MailboxLabel(title: Text("Neueste Mails"), symbol: "archivebox"))
                 }
+                PinnedSection { search, label in entry(.mails(search), label) }
                 MailboxSections { folder, label in entry(.mails(folder), label) }
             }
             // The sidebar is a new one whenever the columns change, and starts at its top.
@@ -282,7 +375,7 @@ private struct ColumnsView: View {
         }
         .navigationTitle("Postfächer")
         .settingsButton()
-        .archiveSearch(in: request.wrappedValue, placement: .sidebar) { choose(.mails($0)) }
+        .archiveSearch(in: request.wrappedValue, placement: .sidebar, isTyping: $isTyping) { choose(.mails($0)) }
         // The same with two and with three columns.
         .navigationSplitViewColumnWidth(ideal: 280)
     }
@@ -299,7 +392,7 @@ private struct ColumnsView: View {
     /// For choices in the sidebar. On an iPhone it lies on top of the list and has to make way for it.
     private func choose(_ page: Place.Page) {
         place.page = page
-        columns = .doubleColumn
+        if Self.isPhone { columns = .doubleColumn }
     }
 
     /// What the list shows. The overview has no filters that a search could start from.

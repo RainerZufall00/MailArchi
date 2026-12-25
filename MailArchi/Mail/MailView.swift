@@ -8,11 +8,16 @@ struct MailView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let open: OpenMail
     let show: (OpenMail) -> Void
+    /// Opens the results for something in this mail.
+    let search: (SearchRequest) -> Void
+
+    static let width: CGFloat = 820
 
     @State private var loaded: MailModel?
+    @State private var isFinding = false
     @State private var previewedFile: URL?
     @State private var sharedFile: SharedFile?
-    @State private var isPreparingShare = false
+    @State private var isExporting = false
     @State private var problem: Explanation?
 
     /// Nil for a moment after a step to the next mail, so its header never stands above the text of the last one.
@@ -21,7 +26,7 @@ struct MailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                MailHeader(mail: open.mail, cc: model?.mail?.cc ?? "", bcc: model?.mail?.bcc ?? "")
+                MailHeader(mail: open.mail, cc: model?.mail?.cc ?? "", bcc: model?.mail?.bcc ?? "", search: search)
                 if let model {
                     AttachmentList(model: model, previewedFile: $previewedFile, sharedFile: $sharedFile, problem: $problem)
                     MissingImages(model: model)
@@ -30,13 +35,21 @@ struct MailView: View {
             }
             .padding(.horizontal)
             .padding(.bottom)
-            .frame(maxWidth: 820)
+            .frame(maxWidth: Self.width)
             .frame(maxWidth: .infinity)
         }
         // A new mail starts at the top.
         .id(open.mail.id)
+        .overlay {
+            if isFinding, let model, let mail = model.mail {
+                MailFinder(document: MailHTML.document(for: MailHTML.body(of: mail), images: model.images)) { isFinding = false }
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
+        // The find bar is there.
+        .toolbarVisibility(isFinding ? .hidden : .automatic, for: .bottomBar)
+        .onChange(of: open.mail.id) { isFinding = false }
         .task(id: open.mail.id) {
             let model = MailModel(id: open.mail.id, api: archive.api, store: archive.store)
             loaded = model
@@ -63,25 +76,37 @@ struct MailView: View {
         if horizontalSizeClass == .regular {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItemGroup(placement: .topBarTrailing) {
-                shareButton
+                shareMenu
+                findButton
                 webLink
             }
         } else {
-            ToolbarItem(placement: .bottomBar) { shareButton }
+            ToolbarItemGroup(placement: .bottomBar) {
+                shareMenu
+                findButton
+            }
             ToolbarSpacer(.flexible, placement: .bottomBar)
             ToolbarItem(placement: .bottomBar) { webLink }
         }
     }
 
-    private var shareButton: some View {
-        Button(action: share) {
-            if isPreparingShare {
+    private var shareMenu: some View {
+        Menu {
+            ExportButtons(start: export)
+        } label: {
+            if isExporting {
                 ProgressView()
             } else {
                 Label("Teilen", systemImage: "square.and.arrow.up")
             }
         }
-        .disabled(model?.mail == nil || isPreparingShare)
+        .disabled(model?.mail == nil || isExporting)
+    }
+
+    private var findButton: some View {
+        Button("In der Mail suchen", systemImage: "text.magnifyingglass") { isFinding = true }
+            .keyboardShortcut("f")
+            .disabled(model?.mail == nil)
     }
 
     @ViewBuilder
@@ -102,13 +127,13 @@ struct MailView: View {
         Task { await open.list.loadMore(after: mail) }
     }
 
-    private func share() {
+    private func export(_ export: MailExport) {
         guard let model else { return }
-        isPreparingShare = true
+        isExporting = true
         Task {
-            defer { isPreparingShare = false }
+            defer { isExporting = false }
             do throws(ArchiveError) {
-                sharedFile = SharedFile(url: try await model.messageFile())
+                sharedFile = try await export.start(with: model)
             } catch {
                 problem = error.explanation
             }
@@ -122,6 +147,7 @@ private struct MailHeader: View {
     let mail: MailSummary
     let cc: String
     let bcc: String
+    let search: (SearchRequest) -> Void
     @State private var showsAllRecipients = false
 
     var body: some View {
@@ -131,14 +157,16 @@ private struct MailHeader: View {
                 .textSelection(.enabled)
                 .accessibilityAddTraits(.isHeader)
             HStack(alignment: .top, spacing: 12) {
-                StampView(address: mail.correspondent, size: 48)
+                Button(action: searchCorrespondent) { StampView(address: mail.correspondent, size: 48) }
+                    .buttonStyle(.plain)
+                    // The button below does the same and says what it is.
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     // On one line if possible: a hyphen at the end of a line looks like a part of the address.
-                    Text(mail.from)
+                    sender
                         .font(.callout.weight(.semibold))
                         .lineLimit(showsAllRecipients ? nil : 1)
                         .minimumScaleFactor(0.7)
-                        .textSelection(.enabled)
                     Group {
                         Text("An \(mail.to)")
                             .lineLimit(showsAllRecipients ? nil : 1)
@@ -160,8 +188,48 @@ private struct MailHeader: View {
             }
             .contentShape(.rect)
             .onTapGesture { withAnimation { showsAllRecipients.toggle() } }
+            related
         }
         .padding(.top, 8)
+    }
+
+    /// In a sent mail, the other side is the recipient, and more mails of the user are of no use.
+    @ViewBuilder
+    private var sender: some View {
+        if mail.isOutgoing {
+            Text(mail.from).textSelection(.enabled)
+        } else {
+            Button(mail.from, action: searchCorrespondent)
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button("Adresse kopieren", systemImage: "document.on.document") { UIPasteboard.general.string = mail.from }
+                }
+        }
+    }
+
+    private var related: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { relatedButtons }
+            VStack(alignment: .leading, spacing: 8) { relatedButtons }
+        }
+        .font(.subheadline)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+    }
+
+    @ViewBuilder
+    private var relatedButtons: some View {
+        if mail.fromCorrespondent != nil {
+            Button(mail.isOutgoing ? "Mails vom Empfänger" : "Mails vom Absender", systemImage: "person.crop.circle",
+                   action: searchCorrespondent)
+        }
+        if let request = mail.withSameSubject {
+            Button("Gleicher Betreff", systemImage: "text.bubble") { search(request) }
+        }
+    }
+
+    private func searchCorrespondent() {
+        if let request = mail.fromCorrespondent { search(request) }
     }
 }
 

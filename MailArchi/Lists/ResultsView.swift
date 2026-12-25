@@ -31,8 +31,23 @@ struct ResultsView: View {
             // The archive loads the newest mails itself, together with what is stored.
             if list !== archive.newest { await list?.loadIfNeeded() }
         }
+        .toolbar {
+            // The others are always within reach.
+            if !isNewest, folderName == nil {
+                ToolbarItem(placement: .topBarTrailing) { pinButton }
+            }
+        }
         .sheet(item: $sharedFile) { ShareSheet(file: $0) }
         .problemAlert($problem)
+    }
+
+    private var pinButton: some View {
+        let isPinned = archive.pinnedSearches.contains(request)
+        return Button(isPinned ? "Suche nicht mehr merken" : "Suche merken", systemImage: isPinned ? "pin.fill" : "pin") {
+            archive.pin(request, !isPinned)
+        }
+        .contentTransition(.symbolEffect(.replace))
+        .sensoryFeedback(.success, trigger: isPinned) { _, isPinned in isPinned }
     }
 
     // MARK: Title
@@ -116,7 +131,9 @@ struct ResultsView: View {
         // The system fills the whole row, and its colour shines through the glass of the sidebar next to it.
         .listRowBackground(isSelected ? RoundedRectangle(cornerRadius: 16).fill(Color.accentSoft).padding(.horizontal, 8) : nil)
         .contextMenu {
-            Button("Teilen", systemImage: "square.and.arrow.up") { share(mail) }
+            Menu("Teilen", systemImage: "square.and.arrow.up") {
+                ExportButtons { export(mail, as: $0) }
+            }
             if let address = archive.address {
                 Link(destination: address.webPage(ofMail: mail.id)) { Label("Im Web öffnen", systemImage: "safari") }
             }
@@ -138,12 +155,12 @@ struct ResultsView: View {
         if isNewest { await archive.refresh() } else { await list?.reload() }
     }
 
-    private func share(_ mail: MailSummary) {
+    private func export(_ mail: MailSummary, as export: MailExport) {
         Task {
             let model = MailModel(id: mail.id, api: archive.api, store: archive.store)
             await model.load()
             do throws(ArchiveError) {
-                sharedFile = SharedFile(url: try await model.messageFile())
+                sharedFile = try await export.start(with: model)
             } catch {
                 problem = error.explanation
             }

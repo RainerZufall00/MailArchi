@@ -5,10 +5,10 @@ extension View {
     /// Adds the search field. While the user types, recent searches cover the screen.
     ///
     /// `request` is what the screen shows. A new search keeps its filters and replaces its words.
-    /// With `isTyping`, the keyboard is open from the start. `onEnd` runs when the user has searched or cancelled.
-    func archiveSearch(in request: SearchRequest, placement: ArchiveSearch.Placement, isTyping: Bool = false,
+    /// While `isTyping`, the keyboard is open. `onEnd` runs when the user has searched or cancelled.
+    func archiveSearch(in request: SearchRequest, placement: ArchiveSearch.Placement, isTyping: Binding<Bool>,
                        onSearch: @escaping (SearchRequest) -> Void, onEnd: @escaping () -> Void = {}) -> some View {
-        modifier(ArchiveSearch(request: request, placement: placement, onSearch: onSearch, onEnd: onEnd, isTyping: isTyping))
+        modifier(ArchiveSearch(request: request, placement: placement, isTyping: isTyping, onSearch: onSearch, onEnd: onEnd))
     }
 }
 
@@ -22,11 +22,11 @@ struct ArchiveSearch: ViewModifier {
     @Environment(Archive.self) private var archive
     let request: SearchRequest
     let placement: Placement
+    @Binding var isTyping: Bool
     let onSearch: (SearchRequest) -> Void
     let onEnd: () -> Void
 
     @State private var text = ""
-    @State var isTyping: Bool
 
     func body(content: Content) -> some View {
         content
@@ -52,6 +52,7 @@ struct ArchiveSearch: ViewModifier {
         var new = request
         new.text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         new.sender = nil
+        new.subject = nil
         return new
     }
 
@@ -123,18 +124,19 @@ private struct SearchSuggestions: View {
                     }
                     .listRowSeparator(.hidden)
                 }
-                if archive.recentSearches.isEmpty {
-                    tips
-                } else {
-                    Section("Letzte Suchen") {
-                        ForEach(archive.recentSearches, id: \.self) { request in
-                            Button { onSearch(request) } label: {
-                                Label { Text(request.label).lineLimit(1) } icon: { Image(systemName: "clock").foregroundStyle(.secondary) }
-                            }
-                            .foregroundStyle(.primary)
-                        }
-                        .onDelete(perform: archive.forgetSearches)
+                if !archive.pinnedSearches.isEmpty {
+                    Section("Gemerkte Suchen") {
+                        ForEach(archive.pinnedSearches, id: \.self) { row(for: $0, symbol: "pin") }
+                            .onDelete { for search in $0.map({ archive.pinnedSearches[$0] }) { archive.pin(search, false) } }
                     }
+                }
+                if !recentSearches.isEmpty {
+                    Section("Letzte Suchen") {
+                        ForEach(recentSearches, id: \.self) { row(for: $0, symbol: "clock") }
+                            .onDelete { archive.forget($0.map { recentSearches[$0] }) }
+                    }
+                } else if archive.pinnedSearches.isEmpty {
+                    tips
                 }
             } else {
                 if SentenceSearch.isAvailable, text.split(separator: " ").count > 1 {
@@ -149,6 +151,18 @@ private struct SearchSuggestions: View {
         }
         .listStyle(.plain)
         .onChange(of: text) { hasFailed = false }
+    }
+
+    /// Pinned ones already stand above.
+    private var recentSearches: [SearchRequest] {
+        archive.recentSearches.filter { !archive.pinnedSearches.contains($0) }
+    }
+
+    private func row(for request: SearchRequest, symbol: String) -> some View {
+        Button { onSearch(request) } label: {
+            Label { Text(archive.label(for: request)).lineLimit(1) } icon: { Image(systemName: symbol).foregroundStyle(.secondary) }
+        }
+        .foregroundStyle(.primary)
     }
 
     private var sentenceButton: some View {

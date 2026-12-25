@@ -38,6 +38,9 @@ struct RootView: View {
         .onChange(of: scenePhase) {
             if scenePhase == .active { session.restore() }
         }
+        .onOpenURL { url in
+            if let link = AppLink(url) { Launch.shared.open(link) }
+        }
         // The demo contains nothing worth protecting.
         .modifier(LockCover(isActive: session.archive.map { !$0.isDemo } ?? false))
     }

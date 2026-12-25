@@ -38,9 +38,13 @@ class DemoTestCase: XCTestCase {
         let field = hasColumns ? app.searchFields.firstMatch : app.buttons[label]
         XCTAssert(field.waitForExistence(timeout: 20))
         field.tap()
-        // A new simulator first explains its keyboard, in its own language.
-        let keyboardTip = app.buttons.matching(NSPredicate(format: "label IN {'Continue', 'Fortfahren', 'Weiter'}")).firstMatch
-        if keyboardTip.waitForExistence(timeout: 3) { keyboardTip.tap() }
+        skipKeyboardTip()
+    }
+
+    /// A new simulator first explains its keyboard, in its own language.
+    func skipKeyboardTip() {
+        let button = app.buttons.matching(NSPredicate(format: "label IN {'Continue', 'Fortfahren', 'Weiter'}")).firstMatch
+        if button.waitForExistence(timeout: 3) { button.tap() }
     }
 
     /// Taps the arrow of a folder. The rest of the row opens it.

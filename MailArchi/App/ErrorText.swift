@@ -37,7 +37,7 @@ extension ArchiveError {
                         symbol: "hourglass")
         case .notTheArchive:
             Explanation(title: "Dort antwortet kein Mail-Archiver",
-                        advice: "Unter der Adresse kommt eine andere Seite, zum Beispiel eine Anmeldung davor. Der Pfad /api muss ohne sie erreichbar sein.",
+                        advice: "Unter der Adresse kommt eine andere Seite. Ist es eine Anmeldung vor dem Server, nimm den Pfad /api davon aus oder trage ihre Zugangsdaten beim Verbinden mit ein.",
                         symbol: "questionmark.app")
         case .serverFailed(let status):
             Explanation(title: "Der Server meldet einen Fehler",
@@ -70,6 +70,10 @@ extension Session.ConnectionProblem {
             Explanation(title: "Diese Adresse braucht HTTPS",
                         advice: "Ohne Verschlüsselung könnte unterwegs jeder deinen Schlüssel und deine Mails mitlesen. HTTP geht nur im lokalen Netz.",
                         symbol: "lock.slash")
+        case .header(let name):
+            Explanation(title: "Die Kopfzeile „\(name)“ lässt sich nicht senden",
+                        advice: "Prüfe Name und Wert der zusätzlichen Anmeldung. „Authorization“ geht nicht, darin schickt die App den API-Schlüssel.",
+                        symbol: "text.badge.xmark")
         case .archive(let error):
             error.explanation
         case .noAccounts:

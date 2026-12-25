@@ -32,7 +32,12 @@ final class WalkthroughTests: DemoTestCase {
         XCTAssert(element("Diese Adresse braucht HTTPS").waitForExistence(timeout: 10))
         takePicture("verbinden-fehler")
 
-        // The explanation has moved the button below the edge of the screen.
+        app.swipeUp()
+        element("Zusätzliche Anmeldung vor dem Server").tap()
+        XCTAssert(element("Weitere Kopfzeile").waitForExistence(timeout: 10))
+        takePicture("verbinden-anmeldung")
+
+        // All of this has moved the button below the edge of the screen.
         app.swipeUp()
         element("Mit Beispielmails ausprobieren").tap()
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 10))
@@ -53,6 +58,55 @@ final class WalkthroughTests: DemoTestCase {
         // The preview comes from another process and is empty at first. Its text isn't always readable for tests.
         _ = element("Beispieldokument").waitForExistence(timeout: 20)
         takePicture("anhang")
+    }
+
+    func testMoreLikeThisMail() throws {
+        launch()
+        openNewest()
+        element("Ihre Rechnung").tap()
+        XCTAssert(element("Rechnung.pdf").waitForExistence(timeout: 10))
+        app.buttons["Mails vom Absender"].tap()
+        XCTAssert(element("hellstrom.example entfernen").waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(hits(), 1)
+        takePicture("mails-vom-absender")
+        // On the iPad, the mail has stayed next to the list.
+        if !isPad {
+            goBack()
+            XCTAssert(element("Rechnung.pdf").waitForExistence(timeout: 10))
+        }
+        app.buttons["Gleicher Betreff"].tap()
+        XCTAssert(element("Ihre Rechnung entfernen").waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(hits(), 0)
+        takePicture("gleicher-betreff")
+    }
+
+    func testFindingInMail() throws {
+        launch()
+        openNewest()
+        element("Ihre Rechnung").tap()
+        XCTAssert(app.webViews.staticTexts["Ihre Rechnung"].waitForExistence(timeout: 20))
+        app.buttons["In der Mail suchen"].tap()
+        XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 20))
+        skipKeyboardTip()
+        app.typeText("Rechnung")
+        takePicture("in-mail-suchen")
+        app.buttons.matching(NSPredicate(format: "label IN {'Fertig', 'Done', 'Schließen'}")).firstMatch.tap()
+        XCTAssert(app.buttons["In der Mail suchen"].waitForExistence(timeout: 10))
+        XCTAssert(element("Rechnung.pdf").isHittable, "The mail is back")
+    }
+
+    func testExport() throws {
+        launch()
+        openNewest()
+        element("Ihre Rechnung").tap()
+        XCTAssert(element("Rechnung.pdf").waitForExistence(timeout: 10))
+        app.buttons["Teilen"].firstMatch.tap()
+        XCTAssert(app.buttons["Als PDF teilen"].waitForExistence(timeout: 10))
+        takePicture("teilen")
+        // The dialog shows the pages of the PDF.
+        app.buttons["Drucken"].tap()
+        Thread.sleep(forTimeInterval: 5)
+        takePicture("drucken")
     }
 
     func testInvoice() throws {
@@ -114,6 +168,37 @@ final class WalkthroughTests: DemoTestCase {
         field.typeText("???\n")
         XCTAssert(element("Keine Treffer").waitForExistence(timeout: 10))
         takePicture("keine-treffer")
+    }
+
+    func testPinnedSearch() throws {
+        launch()
+        openSearch("Alte Mails durchsuchen")
+        app.searchFields.firstMatch.typeText("Rechnung\n")
+        XCTAssertGreaterThan(hits(), 0)
+        app.buttons["Suche merken"].tap()
+        XCTAssert(app.buttons["Suche nicht mehr merken"].waitForExistence(timeout: 10))
+        if !isPad {
+            takePicture("gemerkt")
+            goBack()
+            XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 10))
+        }
+        openSidebar()
+        XCTAssert(element("Gemerkte Suchen").waitForExistence(timeout: 10))
+        takePicture("gemerkte-suchen")
+        app.cells.containing(NSPredicate(format: "label == 'Rechnung'")).firstMatch.tap()
+        XCTAssertGreaterThan(hits(), 0)
+        XCTAssert(app.buttons["Suche nicht mehr merken"].exists)
+    }
+
+    /// The widget opens the app with the same links.
+    func testLinks() throws {
+        launch()
+        openNewest()
+        app.open(try XCTUnwrap(URL(string: "mailarchi://search")))
+        XCTAssert(element("So findest du mehr").waitForExistence(timeout: 20))
+        XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.open(try XCTUnwrap(URL(string: "mailarchi://overview")))
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
     }
 
     func testFolders() throws {

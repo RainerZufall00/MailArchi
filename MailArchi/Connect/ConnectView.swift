@@ -9,6 +9,8 @@ struct ConnectView: View {
     @Environment(AppLock.self) private var lock
     @State private var address = ""
     @State private var key = ""
+    /// Starts with what Cloudflare Access wants, the most common of these services.
+    @State private var headers = [HeaderFields(name: "CF-Access-Client-Id"), HeaderFields(name: "CF-Access-Client-Secret")]
     @State private var problem: Session.ConnectionProblem?
     @State private var isConnecting = false
     @FocusState private var focus: Field?
@@ -55,6 +57,10 @@ struct ConnectView: View {
                 }
             }
 
+            Section {
+                DisclosureGroup("Zusätzliche Anmeldung vor dem Server") { extraLogin }
+            }
+
             if let problem {
                 Section {
                     Label {
@@ -94,10 +100,39 @@ struct ConnectView: View {
         .frame(maxWidth: .infinity)
         .background(Color(.systemGroupedBackground))
         .onChange(of: [address, key]) { problem = nil }
+        .onChange(of: headers) { problem = nil }
+    }
+
+    @ViewBuilder
+    private var extraLogin: some View {
+        Text("Nur nötig, wenn ein Dienst wie Cloudflare Access vor deinem Server eine eigene Anmeldung verlangt. Die App schickt diese Kopfzeilen bei jeder Anfrage mit.")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+        ForEach($headers) { $header in
+            VStack(alignment: .leading, spacing: 6) {
+                TextField("Name der Kopfzeile", text: $header.name)
+                    .font(.footnote.monospaced())
+                    .foregroundStyle(.secondary)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                SecureField("Wert", text: $header.value)
+            }
+        }
+        Button("Weitere Kopfzeile", systemImage: "plus") { headers.append(HeaderFields()) }
     }
 
     private var isUnencrypted: Bool {
         (try? ServerAddress(address))?.isEncrypted == false
+    }
+
+    /// Those with a value.
+    private func extraHeaders() throws(Session.ConnectionProblem) -> [ExtraHeader] {
+        var result: [ExtraHeader] = []
+        for header in headers where !header.value.isEmpty {
+            guard let valid = ExtraHeader(name: header.name, value: header.value) else { throw .header(header.name) }
+            result.append(valid)
+        }
+        return result
     }
 
     private func connect() {
@@ -108,13 +143,19 @@ struct ConnectView: View {
         Task {
             defer { isConnecting = false }
             do throws(Session.ConnectionProblem) {
-                try await session.connect(to: address, key: key)
+                try await session.connect(to: address, login: Login(key: key, headers: try extraHeaders()))
             } catch {
                 let problem = error
                 withAnimation { self.problem = problem }
             }
         }
     }
+}
+
+private nonisolated struct HeaderFields: Identifiable, Equatable {
+    let id = UUID()
+    var name = ""
+    var value = ""
 }
 
 private struct KeyInstructions: View {

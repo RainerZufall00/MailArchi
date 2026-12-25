@@ -4,6 +4,9 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>MailArchi</string>
+	<!-- For WidgetNumbers, which can't read entitlements. -->
+	<key>AppGroup</key>
+	<string>$(APP_GROUP)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- Many servers run on the local network without a certificate. ServerAddress refuses http:// for all others. -->

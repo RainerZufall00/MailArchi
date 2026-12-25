@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fails if a text of the app is missing in one of its languages, or if a translation is no longer used.
+"""Fails if a text of the app or its widget is missing in one of its languages, or if a translation is no longer used.
 
     python3 ci_scripts/check_translations.py <derived data of a finished build>
 

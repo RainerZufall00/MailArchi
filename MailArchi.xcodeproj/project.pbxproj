@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		AA000000000000000000001C /* MailArchiKit in Frameworks */ = {isa = PBXBuildFile; productRef = AA000000000000000000001B /* MailArchiKit */; };
+		AA000000000000000000005C /* MailArchiKit in Frameworks */ = {isa = PBXBuildFile; productRef = AA000000000000000000005B /* MailArchiKit */; };
+		AA000000000000000000001A /* MailArchiWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000B /* MailArchiWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -18,7 +20,28 @@
 			remoteGlobalIDString = AA0000000000000000000010;
 			remoteInfo = MailArchi;
 		};
+		AA0000000000000000000019 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000050;
+			remoteInfo = MailArchiWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AA0000000000000000000014 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA000000000000000000001A /* MailArchiWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		AA0000000000000000000004 /* MailArchi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MailArchi.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -28,17 +51,40 @@
 		AA000000000000000000000C /* MailArchiKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = MailArchiKit; sourceTree = "<group>"; };
 		AA000000000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA000000000000000000000F /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		AA000000000000000000000B /* MailArchiWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MailArchiWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000059 /* Widget.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Widget.xcconfig; sourceTree = "<group>"; };
+		AA000000000000000000005D /* Widget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widget-Info.plist"; sourceTree = "<group>"; };
+		AA000000000000000000005E /* MailArchi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MailArchi.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		AA000000000000000000005F /* Exceptions for "MailArchi" folder in "MailArchiWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Assets.xcassets,
+				Localizable.xcstrings,
+			);
+			target = AA0000000000000000000050 /* MailArchiWidget */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		AA0000000000000000000006 /* MailArchi */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA000000000000000000005F /* Exceptions for "MailArchi" folder in "MailArchiWidget" target */,
+			);
 			path = MailArchi;
 			sourceTree = "<group>";
 		};
 		AA0000000000000000000007 /* MailArchiUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = MailArchiUITests;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000058 /* MailArchiWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MailArchiWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -59,6 +105,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA0000000000000000000052 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000000000000000000005C /* MailArchiKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -66,6 +120,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000006 /* MailArchi */,
+				AA0000000000000000000058 /* MailArchiWidget */,
 				AA0000000000000000000007 /* MailArchiUITests */,
 				AA000000000000000000000D /* Packages */,
 				AA0000000000000000000008 /* Config */,
@@ -77,6 +132,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000004 /* MailArchi.app */,
+				AA000000000000000000000B /* MailArchiWidget.appex */,
 				AA0000000000000000000005 /* MailArchiUITests.xctest */,
 			);
 			name = Products;
@@ -89,6 +145,9 @@
 				AA0000000000000000000009 /* App.xcconfig */,
 				AA000000000000000000000A /* UITests.xcconfig */,
 				AA000000000000000000000E /* Info.plist */,
+				AA000000000000000000005E /* MailArchi.entitlements */,
+				AA0000000000000000000059 /* Widget.xcconfig */,
+				AA000000000000000000005D /* Widget-Info.plist */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -111,10 +170,12 @@
 				AA0000000000000000000011 /* Sources */,
 				AA0000000000000000000012 /* Frameworks */,
 				AA0000000000000000000013 /* Resources */,
+				AA0000000000000000000014 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AA0000000000000000000018 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				AA0000000000000000000006 /* MailArchi */,
@@ -148,6 +209,29 @@
 			productReference = AA0000000000000000000005 /* MailArchiUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		AA0000000000000000000050 /* MailArchiWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000000055 /* Build configuration list for PBXNativeTarget "MailArchiWidget" */;
+			buildPhases = (
+				AA0000000000000000000051 /* Sources */,
+				AA0000000000000000000052 /* Frameworks */,
+				AA0000000000000000000053 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000000000000000000058 /* MailArchiWidget */,
+			);
+			name = MailArchiWidget;
+			packageProductDependencies = (
+				AA000000000000000000005B /* MailArchiKit */,
+			);
+			productName = MailArchiWidget;
+			productReference = AA000000000000000000000B /* MailArchiWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -159,6 +243,9 @@
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					AA0000000000000000000010 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					AA0000000000000000000050 = {
 						CreatedOnToolsVersion = 27.0;
 					};
 					AA0000000000000000000020 = {
@@ -186,6 +273,7 @@
 			projectRoot = "";
 			targets = (
 				AA0000000000000000000010 /* MailArchi */,
+				AA0000000000000000000050 /* MailArchiWidget */,
 				AA0000000000000000000020 /* MailArchiUITests */,
 			);
 		};
@@ -200,6 +288,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AA0000000000000000000023 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000053 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -223,6 +318,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA0000000000000000000051 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -230,6 +332,11 @@
 			isa = PBXTargetDependency;
 			target = AA0000000000000000000010 /* MailArchi */;
 			targetProxy = AA0000000000000000000029 /* PBXContainerItemProxy */;
+		};
+		AA0000000000000000000018 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000050 /* MailArchiWidget */;
+			targetProxy = AA0000000000000000000019 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -314,6 +421,20 @@
 			};
 			name = Release;
 		};
+		AA0000000000000000000056 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA0000000000000000000059 /* Widget.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		AA0000000000000000000057 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA0000000000000000000059 /* Widget.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -344,6 +465,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		AA0000000000000000000055 /* Build configuration list for PBXNativeTarget "MailArchiWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000056 /* Debug */,
+				AA0000000000000000000057 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -355,6 +485,10 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		AA000000000000000000001B /* MailArchiKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MailArchiKit;
+		};
+		AA000000000000000000005B /* MailArchiKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MailArchiKit;
 		};

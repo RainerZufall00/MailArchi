@@ -26,6 +26,9 @@ struct FilterBar: View {
                 if let sender = request.sender {
                     Chip(Text(sender), symbol: "person") { change { $0.sender = nil } }
                 }
+                if let subject = request.subject {
+                    Chip(Text(subject), symbol: "text.bubble") { change { $0.subject = nil } }
+                }
                 // Active ones first, so they are visible without scrolling.
                 ForEach(filters.filter(isActive), id: \.self, content: chip)
                 ForEach(filters.filter { !isActive($0) }, id: \.self, content: chip)
@@ -103,7 +106,7 @@ struct FilterBar: View {
             Chip(request.folder.map { Text(FolderName.display($0)) } ?? Text("Ordner"), symbol: "folder",
                  action: { sheet = .folder }, remove: request.folder == nil ? nil : { change { $0.folder = nil } })
         case .direction:
-            Chip(directionLabel, symbol: "arrow.left.arrow.right",
+            Chip(request.direction.map { Text($0.label) } ?? Text("Richtung"), symbol: "arrow.left.arrow.right",
                  remove: request.direction == nil ? nil : { change { $0.direction = nil } }) {
                 Button("Empfangen") { change { $0.direction = .incoming } }
                 Button("Gesendet") { change { $0.direction = .outgoing } }
@@ -115,14 +118,6 @@ struct FilterBar: View {
                     Button(order.label) { change { $0.order = order } }
                 }
             }
-        }
-    }
-
-    private var directionLabel: Text {
-        switch request.direction {
-        case .incoming: Text("Empfangen")
-        case .outgoing: Text("Gesendet")
-        case nil: Text("Richtung")
         }
     }
 }

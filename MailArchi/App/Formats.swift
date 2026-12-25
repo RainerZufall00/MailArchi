@@ -79,10 +79,20 @@ extension MailOrder {
     }
 }
 
-extension SearchRequest {
-    /// One line for the list of recent searches.
+extension MailDirection {
     var label: String {
-        [text, sender, folder.map(FolderName.display), period?.label, order?.label].compactMap(\.self).filter { !$0.isEmpty }
+        switch self {
+        case .incoming: String(localized: "Empfangen")
+        case .outgoing: String(localized: "Gesendet")
+        }
+    }
+}
+
+extension SearchRequest {
+    /// Everything but the account, whose name only the archive knows.
+    var label: String {
+        [text, sender, subject, folder.map(FolderName.display), direction?.label, period?.label, order?.label]
+            .compactMap(\.self).filter { !$0.isEmpty }
             .joined(separator: " · ")
     }
 }

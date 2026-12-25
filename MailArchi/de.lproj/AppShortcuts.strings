@@ -1,0 +1,4 @@
+/* What the user can say to Siri, see SearchIntent.swift. */
+"Suche in ${applicationName}" = "Suche in ${applicationName}";
+"Mails suchen in ${applicationName}" = "Mails suchen in ${applicationName}";
+"Durchsuche ${applicationName}" = "Durchsuche ${applicationName}";

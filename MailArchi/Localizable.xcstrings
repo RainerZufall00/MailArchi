@@ -361,6 +361,22 @@
         }
       }
     },
+    "Adresse kopieren" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy address"
+          }
+        }
+      }
+    },
     "Adresse, zum Beispiel archiv.example.org" : {
       "localizations" : {
         "de" : {
@@ -441,6 +457,22 @@
         }
       }
     },
+    "Als PDF teilen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als PDF teilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share as PDF"
+          }
+        }
+      }
+    },
     "Als Satz verstehen" : {
       "localizations" : {
         "de" : {
@@ -469,6 +501,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search old mails"
+          }
+        }
+      }
+    },
+    "An" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To"
           }
         }
       }
@@ -777,6 +825,22 @@
         }
       }
     },
+    "Blindkopie" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blindkopie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bcc"
+          }
+        }
+      }
+    },
     "Blindkopie an %@" : {
       "localizations" : {
         "de" : {
@@ -901,6 +965,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Datum" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
           }
         }
       }
@@ -1241,6 +1321,22 @@
         }
       }
     },
+    "Die Kopfzeile „%@“ lässt sich nicht senden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kopfzeile „%@“ lässt sich nicht senden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The header “%@” can’t be sent"
+          }
+        }
+      }
+    },
     "Diese Adresse braucht HTTPS" : {
       "localizations" : {
         "de" : {
@@ -1381,6 +1477,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Downloads are blocked on this server. Only the person who runs Mail-Archiver can change that."
+          }
+        }
+      }
+    },
+    "Drucken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print"
           }
         }
       }
@@ -1673,6 +1785,22 @@
         }
       }
     },
+    "Führt direkt zur Suche und zeigt, wie viel in deinem Archiv steckt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt direkt zur Suche und zeigt, wie viel in deinem Archiv steckt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes you straight to the search and shows how much is in your archive."
+          }
+        }
+      }
+    },
     "Ganz links liegen deine Postfächer und Ordner. Auf dem iPhone wischst du nach rechts dorthin." : {
       "localizations" : {
         "de" : {
@@ -1685,6 +1813,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your mailboxes and folders are on the far left. On the iPhone, swipe right to get there."
+          }
+        }
+      }
+    },
+    "Gemerkte Suchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemerkte Suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinned searches"
           }
         }
       }
@@ -1801,6 +1945,22 @@
         }
       }
     },
+    "Gleicher Betreff" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleicher Betreff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same subject"
+          }
+        }
+      }
+    },
     "Hellstrom" : {
       "localizations" : {
         "de" : {
@@ -1909,6 +2069,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open on the web"
+          }
+        }
+      }
+    },
+    "In der Mail suchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Mail suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in mail"
           }
         }
       }
@@ -2069,6 +2245,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
+          }
+        }
+      }
+    },
+    "Kopie" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cc"
           }
         }
       }
@@ -2281,6 +2473,54 @@
         }
       }
     },
+    "Mails suchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search mails"
+          }
+        }
+      }
+    },
+    "Mails vom Absender" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails vom Absender"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails from sender"
+          }
+        }
+      }
+    },
+    "Mails vom Empfänger" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails vom Empfänger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails from recipient"
+          }
+        }
+      }
+    },
     "Mails werden gezählt …" : {
       "localizations" : {
         "de" : {
@@ -2377,6 +2617,22 @@
         }
       }
     },
+    "Name der Kopfzeile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name der Kopfzeile"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header name"
+          }
+        }
+      }
+    },
     "Neueste Mails" : {
       "localizations" : {
         "de" : {
@@ -2405,6 +2661,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Never synced"
+          }
+        }
+      }
+    },
+    "Nur nötig, wenn ein Dienst wie Cloudflare Access vor deinem Server eine eigene Anmeldung verlangt. Die App schickt diese Kopfzeilen bei jeder Anfrage mit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur nötig, wenn ein Dienst wie Cloudflare Access vor deinem Server eine eigene Anmeldung verlangt. Die App schickt diese Kopfzeilen bei jeder Anfrage mit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only needed if a service such as Cloudflare Access in front of your server wants a login of its own. The app sends these headers with every request."
           }
         }
       }
@@ -2549,6 +2821,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check your internet connection. If the server is at home, you need your VPN while you’re out."
+          }
+        }
+      }
+    },
+    "Prüfe Name und Wert der zusätzlichen Anmeldung. „Authorization“ geht nicht, darin schickt die App den API-Schlüssel." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe Name und Wert der zusätzlichen Anmeldung. „Authorization“ geht nicht, darin schickt die App den API-Schlüssel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the name and value of the extra login. “Authorization” isn’t possible, because the app sends the API key in it."
           }
         }
       }
@@ -2857,6 +3145,22 @@
         }
       }
     },
+    "Stand: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As of %@"
+          }
+        }
+      }
+    },
     "Suche" : {
       "localizations" : {
         "de" : {
@@ -2885,6 +3189,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search in plain language"
+          }
+        }
+      }
+    },
+    "Suche merken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche merken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin search"
+          }
+        }
+      }
+    },
+    "Suche nicht mehr merken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nicht mehr merken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpin search"
+          }
+        }
+      }
+    },
+    "Suchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
           }
         }
       }
@@ -2937,18 +3289,18 @@
         }
       }
     },
-    "Unter der Adresse kommt eine andere Seite, zum Beispiel eine Anmeldung davor. Der Pfad /api muss ohne sie erreichbar sein." : {
+    "Unter der Adresse kommt eine andere Seite. Ist es eine Anmeldung vor dem Server, nimm den Pfad /api davon aus oder trage ihre Zugangsdaten beim Verbinden mit ein." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unter der Adresse kommt eine andere Seite, zum Beispiel eine Anmeldung davor. Der Pfad /api muss ohne sie erreichbar sein."
+            "value" : "Unter der Adresse kommt eine andere Seite. Ist es eine Anmeldung vor dem Server, nimm den Pfad /api davon aus oder trage ihre Zugangsdaten beim Verbinden mit ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The address shows another page, for example a login in front of the server. The path /api has to be reachable without it."
+            "value" : "The address shows another page. If it is a login in front of the server, exclude the path /api from it, or enter its credentials when you connect."
           }
         }
       }
@@ -3177,6 +3529,22 @@
         }
       }
     },
+    "Weitere Kopfzeile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Kopfzeile"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add header"
+          }
+        }
+      }
+    },
     "Wer dir am häufigsten schreibt und ob alle Konten abgeglichen sind." : {
       "localizations" : {
         "de" : {
@@ -3189,6 +3557,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Who writes to you most, and whether all accounts are synced."
+          }
+        }
+      }
+    },
+    "Wert" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value"
           }
         }
       }
@@ -3305,6 +3689,22 @@
         }
       }
     },
+    "Zusätzliche Anmeldung vor dem Server" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusätzliche Anmeldung vor dem Server"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra login in front of the server"
+          }
+        }
+      }
+    },
     "Älteste Mail" : {
       "localizations" : {
         "de" : {
@@ -3333,6 +3733,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oldest first"
+          }
+        }
+      }
+    },
+    "Öffne MailArchi, dann stehen hier deine Zahlen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne MailArchi, dann stehen hier deine Zahlen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open MailArchi, and your numbers will show up here."
+          }
+        }
+      }
+    },
+    "Öffnet MailArchi mit den Treffern. Auch ganze Sätze gehen, zum Beispiel „Rechnung von Hellstrom letzten Sommer“." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet MailArchi mit den Treffern. Auch ganze Sätze gehen, zum Beispiel „Rechnung von Hellstrom letzten Sommer“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens MailArchi with the results. Whole sentences work, too, for example “Invoice from Hellstrom last summer”."
           }
         }
       }

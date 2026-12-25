@@ -2,7 +2,7 @@
 # Builds the app, walks through its demo on an iPhone and an iPad simulator, and saves the pictures to
 # build/screenshots. Also checks that every text of the app has a translation.
 #
-#     ci_scripts/ui_tests.sh              runs all tests
+#     ci_scripts/ui_tests.sh              runs all tests, except those of the widget and the shortcut (SystemTests)
 #     ci_scripts/ui_tests.sh store all    only takes the pictures for tools/store, in German and English. Needs
 #                                         Xcode 27.3. With the name of a device instead of "all": only on that one.
 #     ci_scripts/ui_tests.sh only WalkthroughTests/testTour
@@ -14,12 +14,14 @@ rm -rf build
 mkdir -p build/screenshots
 
 if [ "${1:-}" = store ]; then
-  DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)" "iPhone Duo") LANGUAGES=(de_DE en_GB) TESTS=-only-testing:MailArchiUITests/StoreTests
+  DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)" "iPhone Duo") LANGUAGES=(de_DE en_GB)
+  TESTS=(-only-testing:MailArchiUITests/StoreTests)
   [ "${2:-all}" = all ] || DEVICES=("$2")
 else
   # The large iPhone, because it has columns when it lies on its side.
-  DEVICES=("iPhone 18 Pro Max" "iPad Pro 11-inch (M5)") LANGUAGES=("") TESTS=-skip-testing:MailArchiUITests/StoreTests
-  [ "${1:-}" != only ] || TESTS=-only-testing:MailArchiUITests/$2
+  DEVICES=("iPhone 18 Pro Max" "iPad Pro 11-inch (M5)") LANGUAGES=("")
+  TESTS=(-skip-testing:MailArchiUITests/StoreTests -skip-testing:MailArchiUITests/SystemTests)
+  [ "${1:-}" != only ] || TESTS=(-only-testing:"MailArchiUITests/$2")
 fi
 
 # $1: name of a device. Prints the ID of its simulator with the newest iOS. Not every runtime has every device.
@@ -71,7 +73,7 @@ for DEVICE in "${DEVICES[@]}"; do
         --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
     fi
     RESULT=$ID$LANGUAGE.xcresult
-    TEST=("${XCODEBUILD[@]}" test-without-building "$TESTS" -resultBundlePath "build/results/$RESULT"
+    TEST=("${XCODEBUILD[@]}" test-without-building "${TESTS[@]}" -resultBundlePath "build/results/$RESULT"
           -destination "platform=iOS Simulator,id=$ID")
     if ! "${TEST[@]}" 2>&1 | tee build/test.log; then
       # On a slow Mac, the runner of the tests sometimes gives up while it still loads. No test has started then.
@@ -89,7 +91,7 @@ for DEVICE in "${DEVICES[@]}"; do
 done
 
 # A crash looks like any other failed test. Its report tells them apart.
-for REPORT in ~/Library/Logs/DiagnosticReports/MailArchi-*.ips; do
+for REPORT in ~/Library/Logs/DiagnosticReports/MailArchi*.ips; do
   [ -e "$REPORT" ] || continue
   echo "::error::The app crashed, see $(basename "$REPORT")"
   cp "$REPORT" build/screenshots/
