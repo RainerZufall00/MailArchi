@@ -1,8 +1,8 @@
 # Requests to Mail-Archiver
 
 What the API of Mail-Archiver would need for things the app can't solve on its own. Mail-Archiver collects feature
-requests in [Discussions, category Ideas](https://github.com/s1t5/mail-archiver/discussions/categories/ideas). Three of
-ours fit to requests that already exist, as of 25 December 2026. In the order in which they would help:
+requests in [Discussions, category Ideas](https://github.com/s1t5/mail-archiver/discussions/categories/ideas). Four of
+ours fit to requests that already exist, as of 25 December 2026. The first three are posted.
 
 ## 1. Comment on [#614: display names in the API](https://github.com/s1t5/mail-archiver/discussions/614)
 
@@ -51,3 +51,23 @@ ours fit to requests that already exist, as of 25 December 2026. In the order in
 > One note on the documentation while I'm here: `API.md` says that all timestamps are UTC, but `sentDate` comes in the
 > server's local time (`TimeZone__DisplayTimeZoneId`) without an offset. Adding the offset, or a sentence in `API.md`,
 > would spare others the surprise.
+
+## 5. Comment on [#343: thread display](https://github.com/s1t5/mail-archiver/discussions/343)
+
+> This would help API clients, too. `GET /emails/{id}` already returns the `messageId`. With `inReplyTo` and
+> `references` next to it, and a way to search for them, a client could show the whole conversation around a mail.
+> Today, it can only search for the same subject.
+
+## 6. New discussion, less important: a preview of the text
+
+**Title:** `[Feature]: Text preview in the API's mail list`
+
+**Is your feature request related to a problem?**
+
+> `GET /emails` returns subject and addresses, but nothing of the text. To show a line of preview below the subject, as
+> mail apps do, a client would have to load every single mail with `GET /emails/{id}`.
+
+**Describe the solution you'd like**
+
+> A field `preview` with roughly the first 200 characters of the plain text in the results of `GET /emails`. It could be
+> optional (`includePreview=true`), so that nothing changes for existing clients.
