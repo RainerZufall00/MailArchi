@@ -28,8 +28,9 @@ final class SystemTests: DemoTestCase {
         let hasNumbers = label("215", in: springboard).waitForExistence(timeout: 20)
         takePicture("widget-startbildschirm")
         XCTAssert(hasNumbers)
-        // The home screen has a button with the same name below the widget.
-        springboard.staticTexts.matching(identifier: "Search").allElementsBoundByIndex.min { $0.frame.minY < $1.frame.minY }?.tap()
+        // By its place below the number, because the home screen has a button with the same name.
+        label("215", in: springboard).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .withOffset(CGVector(dx: 20, dy: 90)).tap()
         XCTAssert(element("How to find more").waitForExistence(timeout: 20))
         takePicture("widget-suche")
         XCUIDevice.shared.press(.home)
