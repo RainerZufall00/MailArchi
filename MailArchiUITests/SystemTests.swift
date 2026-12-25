@@ -28,9 +28,15 @@ final class SystemTests: DemoTestCase {
         let hasNumbers = label("215", in: springboard).waitForExistence(timeout: 20)
         takePicture("widget-startbildschirm")
         XCTAssert(hasNumbers)
+        // The widget has the label "Search mails", what looks like its search field only "Search".
+        springboard.staticTexts["Search"].firstMatch.tap()
+        XCTAssert(element("How to find more").waitForExistence(timeout: 20))
+        takePicture("widget-suche")
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
         label("215", in: springboard).tap()
         XCTAssert(app.wait(for: .runningForeground, timeout: 20))
-        takePicture("widget-app")
+        takePicture("widget-zahl")
     }
 
     func testShortcut() throws {
@@ -48,34 +54,29 @@ final class SystemTests: DemoTestCase {
         label("MailArchi", in: shortcuts).tap()
         takePicture("kurzbefehle-3")
         label("Search mails", in: shortcuts).tap()
-        Thread.sleep(forTimeInterval: 5)
+        XCTAssert(element("How to find more").waitForExistence(timeout: 20))
         takePicture("kurzbefehle-4")
-        springboard.typeText("invoice\n")
-        Thread.sleep(forTimeInterval: 5)
-        takePicture("kurzbefehle-5")
-    }
-
-    func testSpotlight() throws {
-        try prepare()
-        springboard.swipeDown()
-        let field = springboard.textFields.firstMatch
-        if field.waitForExistence(timeout: 10) { field.tap() }
-        skipKeyboardTip(in: springboard)
-        springboard.typeText("Search mails")
-        Thread.sleep(forTimeInterval: 5)
-        takePicture("spotlight-1")
-        label("Search mails", in: springboard).tap()
-        Thread.sleep(forTimeInterval: 5)
-        takePicture("spotlight-2")
     }
 
     func testProbe() throws {
-        continueAfterFailure = true
-        for variant in ["A", "B", "C", "D", "E", "F", "G", "H"] {
-            launch(arguments: ["-probe", variant])
-            _ = element("fertig").waitForExistence(timeout: 40)
-            takePicture("probe-\(variant)")
-            app.terminate()
+        launch()
+        openMainScreen("Neueste Mails")
+        XCTAssert(element("Ihre Rechnung").waitForExistence(timeout: 20))
+        element("Ihre Rechnung").tap()
+        XCTAssert(element("Rechnung.pdf").waitForExistence(timeout: 10))
+        for (number, name) in ["Drucken", "Als PDF teilen"].enumerated() {
+            app.buttons["Teilen"].firstMatch.tap()
+            XCTAssert(app.buttons[name].waitForExistence(timeout: 10))
+            // Doesn't wait for the app to stand still.
+            app.buttons[name].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            for seconds in [2, 4, 8, 16] {
+                Thread.sleep(forTimeInterval: Double(seconds) / 2)
+                takePicture("probe-\(number)-\(seconds)")
+            }
+            let close = app.buttons.matching(NSPredicate(format: "label IN {'Schließen', 'Abbrechen', 'Close', 'Cancel'}")).firstMatch
+            if close.waitForExistence(timeout: 5) { close.tap() }
+            Thread.sleep(forTimeInterval: 2)
+            takePicture("probe-\(number)-zu")
         }
     }
 

@@ -16,9 +16,22 @@ enum MailExport {
         let document = MailHTML.printout(of: mail, fields: Self.fields(of: mail, model.attachments), images: model.images)
         let file = try await model.save(pdf: await Paper.pdf(of: document))
         if self == .pdf { return SharedFile(url: file) }
+        Probe.log("saved, presented: \(Self.presented)")
+        // The share menu may still be closing. The dialog would silently stay away then.
+        let limit = ContinuousClock.now + .seconds(3)
+        while Self.presented != nil, ContinuousClock.now < limit { try? await Task.sleep(for: .milliseconds(50)) }
+        Probe.log("free, presented: \(Self.presented)")
         UIPrintInteractionController.shared.printingItem = file
-        UIPrintInteractionController.shared.present(animated: true)
+        let shown = UIPrintInteractionController.shared.present(animated: true) { _, done, error in
+            Probe.log("closed \(done) \(String(describing: error))")
+        }
+        Probe.log("shown \(shown), presented: \(Self.presented)")
         return nil
+    }
+
+    private static var presented: String? {
+        let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        return window?.rootViewController?.presentedViewController.map { "\(type(of: $0))" }
     }
 
     private static func fields(of mail: MailDetail, _ attachments: [MailAttachment]) -> [(name: String, value: String)] {
@@ -49,6 +62,7 @@ private enum Paper {
     }
 
     static func pdf(of document: String) async -> Data {
+        Probe.log("start")
         let sheet = sheet
         let navigation = MailNavigation()
         let view = WKWebView(frame: sheet, configuration: .forMails)
@@ -58,10 +72,14 @@ private enum Paper {
         // Pictures from a slow server must not hold up the rest.
         let limit = ContinuousClock.now + .seconds(15)
         while view.isLoading, ContinuousClock.now < limit { try? await Task.sleep(for: .milliseconds(100)) }
+        // The web view doesn't keep it.
+        withExtendedLifetime(navigation) {}
+        Probe.log("loaded: \(!view.isLoading)")
 
         let renderer = SheetRenderer(sheet: sheet)
         renderer.addPrintFormatter(view.viewPrintFormatter(), startingAtPageAt: 0)
         renderer.prepare(forDrawingPages: NSRange(0..<renderer.numberOfPages))
+        Probe.log("pages: \(renderer.numberOfPages)")
         return UIGraphicsPDFRenderer(bounds: sheet).pdfData { context in
             for page in 0..<renderer.numberOfPages {
                 context.beginPage()

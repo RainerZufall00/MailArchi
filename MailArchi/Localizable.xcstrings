@@ -2937,18 +2937,18 @@
         }
       }
     },
-    "Sag zu Siri: „Mails suchen in MailArchi“. Die Treffer erscheinen in der App." : {
+    "Sag zu Siri: „Mails suchen in MailArchi“. Dann ist das Suchfeld gleich offen." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag zu Siri: „Mails suchen in MailArchi“. Die Treffer erscheinen in der App."
+            "value" : "Sag zu Siri: „Mails suchen in MailArchi“. Dann ist das Suchfeld gleich offen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tell Siri: “Search mails in MailArchi”. The results show up in the app."
+            "value" : "Tell Siri: “Search mails in MailArchi”, and you can start typing right away."
           }
         }
       }

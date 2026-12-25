@@ -14,9 +14,7 @@ struct MailArchiApp: App {
                 #if DEBUG
                 // For the UI tests: `XCUIDevice.appearance` changes nothing in the simulators of CI.
                 .preferredColorScheme(ProcessInfo.processInfo.arguments.contains("-dark") ? .dark : nil)
-                .overlay {
-                    if let probe = UserDefaults.standard.string(forKey: "probe") { Probe(variant: probe).background(.white) }
-                }
+                .overlay(alignment: .center) { ProbeView() }
                 #endif
         }
     }

@@ -12,7 +12,12 @@ struct SearchIntent: ShowInAppSearchResultsIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        Launch.shared.sentence = criteria.term
+        // Empty if the phrase or the shortcut says nothing about what to look for.
+        if criteria.term.allSatisfy(\.isWhitespace) {
+            Launch.shared.open(.search)
+        } else {
+            Launch.shared.sentence = criteria.term
+        }
         return .result()
     }
 }

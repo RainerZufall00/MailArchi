@@ -105,7 +105,7 @@ enum TourPage: CaseIterable {
             Point("sparkles", "Schreib ins Suchfeld, was du suchst, und tippe auf „Als Satz verstehen“."),
             Point("slider.horizontal.3", "Daraus werden Filter, die du einzeln ändern oder entfernen kannst."),
             Point("lock", "Apples Sprachmodell läuft auf deinem Gerät und sieht keine Mails."),
-            Point("mic", "Sag zu Siri: „Mails suchen in MailArchi“. Die Treffer erscheinen in der App.")
+            Point("mic", "Sag zu Siri: „Mails suchen in MailArchi“. Dann ist das Suchfeld gleich offen.")
         ]
         case .reading: [
             Point("paperclip", "Anhänge öffnen sich direkt in der App. E-Rechnungen erscheinen als lesbares PDF."),
