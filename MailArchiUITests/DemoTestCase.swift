@@ -34,7 +34,7 @@ class DemoTestCase: XCTestCase {
     /// - Parameter label: what the field is called in the language of the app.
     func openSearch(_ label: String) {
         if hasColumns { openSidebar() }
-        // Without columns, the field on the overview is a button that opens the real one.
+        // Without columns, the field on the main screens is a button that opens the real one.
         let field = hasColumns ? app.searchFields.firstMatch : app.buttons[label]
         XCTAssert(field.waitForExistence(timeout: 20))
         field.tap()
@@ -49,12 +49,17 @@ class DemoTestCase: XCTestCase {
         row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     }
 
-    /// Opens an entry of the mailboxes, like "Neueste Mails".
-    func openMailbox(_ label: String) {
-        openSidebar()
-        let entry = app.cells.containing(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
-        XCTAssert(entry.waitForExistence(timeout: 20))
-        entry.tap()
+    /// Opens the overview or the newest mails.
+    func openMainScreen(_ label: String) {
+        XCTAssert(element(label).waitForExistence(timeout: 20))
+        if hasColumns {
+            openSidebar()
+            return app.cells.containing(NSPredicate(format: "label CONTAINS %@", label)).firstMatch.tap()
+        }
+        if app.tabBars.firstMatch.exists { return app.tabBars.buttons[label].tap() }
+        // The iPhone Duo has its tabs at the right edge, and they are no tab bar for tests. A title can have the same name.
+        let matches = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label))
+        matches.allElementsBoundByIndex.max { $0.frame.midX < $1.frame.midX }?.tap()
     }
 
     func goBack() {
@@ -63,10 +68,10 @@ class DemoTestCase: XCTestCase {
         button.tap()
     }
 
-    /// Shows the mailboxes. Without columns, they lie below the screen that is open, which has to be the only one on top.
-    /// Next to two other columns, only the iPad has room for them.
+    /// Shows the mailboxes. Without columns, this needs a main screen. Next to two other columns, only the iPad has room
+    /// for them.
     func openSidebar() {
-        if !hasColumns { return goBack() }
+        if !hasColumns { return app.buttons["mailboxes"].firstMatch.tap() }
         XCTAssert(app.cells.firstMatch.waitForExistence(timeout: 20))
         if app.searchFields.firstMatch.waitForExistence(timeout: isPad ? 20 : 2) { return }
         let button = app.buttons["ToggleSidebar"]

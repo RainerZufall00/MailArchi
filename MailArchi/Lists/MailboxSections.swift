@@ -1,22 +1,8 @@
 import MailArchiKit
 import SwiftUI
 
-/// What lies on the far left on every device: the overview, the newest mails and the folders of all accounts, as
-/// sections of a list. What a row does is up to the list.
+/// The folder trees of all accounts, as sections of a list. What a row does is up to the list.
 struct MailboxSections<Row: View>: View {
-    @ViewBuilder let row: (Place.Page, MailboxLabel) -> Row
-
-    var body: some View {
-        Section {
-            row(.overview, MailboxLabel(title: Text("Überblick"), symbol: "chart.bar"))
-            row(.mails(SearchRequest()), MailboxLabel(title: Text("Neueste Mails"), symbol: "archivebox"))
-        }
-        FolderSections { folder, label in row(.mails(folder), label) }
-    }
-}
-
-/// The folder trees of all accounts, as sections of a list.
-struct FolderSections<Row: View>: View {
     @Environment(Archive.self) private var archive
     @ViewBuilder let row: (SearchRequest, MailboxLabel) -> Row
 
@@ -49,8 +35,6 @@ private struct AccountSection<Row: View>: View {
             if isUnfolded {
                 ForEach(folders.rows(unfolded: unfolded)) { line in
                     row(SearchRequest(accountId: account.id, folder: line.folder.fullPath), label(for: line))
-                        // One arrow per row is enough.
-                        .navigationLinkIndicatorVisibility(line.folder.children.isEmpty ? .automatic : .hidden)
                 }
             }
         } header: {

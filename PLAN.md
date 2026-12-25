@@ -29,8 +29,8 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 | Server | Einer in der Oberfläche, Datenmodell für mehrere vorbereitet |
 | HTTP | Nur für lokale Adressen und mit Warnung, sonst HTTPS |
 | Offline | Zuletzt geöffnete Mails |
-| Hauptseite | Der Überblick, auf dem iPhone mit farbigem Suchfeld unten und Hinweis auf die Satzsuche |
-| Postfächer | Liegen auf jedem Gerät ganz links: Überblick, neueste Mails und die Ordner je Konto. Konten lassen sich einklappen, die App merkt es sich. Auf dem iPhone wischt man wie in Apple Mail nach rechts dorthin, Tabs gibt es keine |
+| Hauptseiten | Überblick und neueste Mails, auf dem iPhone als zwei Tabs, jeweils mit farbigem Suchfeld unten und Hinweis auf die Satzsuche. Die App startet mit dem Überblick |
+| Postfächer | Liegen auf jedem Gerät ganz links, mit den Ordnern je Konto. Konten lassen sich einklappen, die App merkt es sich. Auf dem iPhone schieben sie sich nur bei Bedarf über die Hauptseite: mit einem Wisch nach rechts oder dem Knopf oben links |
 | Erster Start | Kurze Tour mit allen Funktionen, überspringbar und in den Einstellungen wieder aufrufbar |
 | Überblick | Zahlen und Verlauf des Archivs wie im Dashboard der Weboberfläche, soweit die API sie hergibt |
 | Eingebettete Bilder | Automatisch bis etwa 5 MB, darüber auf Knopfdruck |
@@ -43,7 +43,7 @@ Sie soll sich anfühlen wie eine App von Apple, nicht wie eine verpackte Webseit
 ### Gesetzt, falls kein Widerspruch kommt
 
 - **Oberfläche:** SwiftUI mit den Bedienelementen des Systems. Nur der Inhalt von HTML-Mails läuft über WebKit; Kopfzeile, Anhänge und reine Textmails sind nativ.
-- **Suchfeld:** Auf dem iPhone sitzt es überall unten, auch beim Tippen, in Mail-Listen und bei den Postfächern. Auf dem iPad steht es oben in der Seitenleiste.
+- **Suchfeld:** Auf dem iPhone sitzt es überall unten, auch beim Tippen und in Mail-Listen. Auf dem iPad steht es oben in der Seitenleiste.
 - **Entwurf zuerst:** Die Hauptansichten wurden als Bilder abgestimmt, bevor sie gebaut wurden.
 - **API-Key:** einfügen und Verbindung testen, QR-Code später. Der Key gehört einem eigenen Nutzer ohne Admin-Rechte. In der App heißt er „API-Schlüssel“ wie in der Weboberfläche.
 - **Suchwörter nach der Suche:** Sie wandern aus dem Suchfeld in die Chips. Das Feld ist danach leer für die nächste Suche, und jeder Teil lässt sich einzeln entfernen.

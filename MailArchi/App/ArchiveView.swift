@@ -1,7 +1,7 @@
 import MailArchiKit
 import SwiftUI
 
-/// The main screen: one screen on top of the other on the iPhone, columns where there is room for them.
+/// The main screen: tabs on the iPhone, columns where there is room for them.
 struct ArchiveView: View {
     @Environment(Archive.self) private var archive
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -14,7 +14,7 @@ struct ArchiveView: View {
             if horizontalSizeClass == .regular {
                 ColumnsView(place: $place)
             } else {
-                StackView(place: $place, path: place.path)
+                TabsView(place: $place, tab: place.page == .overview ? .overview : .newest, newestPath: place.path)
             }
         }
         .task { await archive.start() }
@@ -37,7 +37,7 @@ nonisolated struct OpenMail: Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(mail.id) }
 }
 
-/// Where the user is. Stack and columns hand it to each other when an iPhone Duo is unfolded, a large iPhone is turned
+/// Where the user is. Tabs and columns hand it to each other when an iPhone Duo is unfolded, a large iPhone is turned
 /// or a window on the iPad becomes narrow.
 nonisolated struct Place: Equatable {
     nonisolated enum Page: Hashable {
@@ -48,9 +48,11 @@ nonisolated struct Place: Equatable {
     var page = Page.overview
     var open: OpenMail?
 
-    /// The screens that lie on top of the mailboxes when there is only one column.
+    /// The screens that lie on top of the newest mails when there is only one column.
     var path: NavigationPath {
-        var path = NavigationPath([page])
+        var path = NavigationPath()
+        guard case .mails(let request) = page else { return path }
+        if request != SearchRequest() { path.append(request) }
         if let open { path.append(open) }
         return path
     }
@@ -58,69 +60,134 @@ nonisolated struct Place: Equatable {
 
 // MARK: - iPhone
 
-/// Everything lies on top of the mailboxes, so swiping back always ends there, like in Apple's Mail. The app starts
-/// with the overview on top.
-private struct StackView: View {
-    /// Opened by the search field of the overview.
-    private nonisolated struct NewSearch: Hashable {}
+/// The overview and the newest mails. The mailboxes stay out of the way until they slide in from the left.
+private struct TabsView: View {
+    enum Item { case overview, newest }
 
-    @Environment(Archive.self) private var archive
     @Binding var place: Place
-    @State var path: NavigationPath
+    @State var tab: Item
+    @State var newestPath: NavigationPath
+    @State private var overviewPath = NavigationPath()
+    @State private var showsMailboxes = false
 
-    /// What the screens on top of the mailboxes show, by their depth. The path can't tell, because lists and mails
-    /// change in place.
+    /// The screens on top of the current tab.
+    private var path: Binding<NavigationPath> { tab == .overview ? $overviewPath : $newestPath }
+
+    var body: some View {
+        Drawer(isOpen: $showsMailboxes, opensWithSwipe: path.wrappedValue.isEmpty) {
+            MailboxPanel(onChoose: open)
+        } content: {
+            TabView(selection: $tab) {
+                Tab("Überblick", systemImage: "chart.bar", value: .overview) {
+                    SearchStack(place: $place, path: $overviewPath, start: .overview, showsMailboxes: $showsMailboxes) {
+                        OverviewView(onShow: show)
+                    }
+                }
+                Tab("Neueste Mails", systemImage: "archivebox", value: .newest) {
+                    SearchStack(place: $place, path: $newestPath, start: .mails(SearchRequest()),
+                                showsMailboxes: $showsMailboxes) {
+                        // This screen always shows the newest mails. Filters open on top of it.
+                        ResultsView(request: Binding { SearchRequest() } set: { newestPath.append($0) })
+                    }
+                }
+            }
+        }
+    }
+
+    /// For what the user taps on the overview.
+    private func show(_ request: SearchRequest) {
+        if request == SearchRequest() {
+            newestPath = NavigationPath()
+            tab = .newest
+        } else {
+            overviewPath.append(request)
+        }
+    }
+
+    private func open(_ mailbox: SearchRequest) {
+        // The panel uncovers it.
+        withoutAnimation { path.wrappedValue.append(mailbox) }
+        withAnimation(.snappy) { showsMailboxes = false }
+    }
+}
+
+private struct MailboxPanel: View {
+    @Environment(Archive.self) private var archive
+    let onChoose: (SearchRequest) -> Void
+    @State private var chosen: SearchRequest?
+
+    var body: some View {
+        List(selection: $chosen) {
+            MailboxSections { folder, label in
+                label
+                    .foregroundStyle(Color(.label), Color(.secondaryLabel))
+                    .listRowBackground(Color(.tertiarySystemBackground))
+                    .tag(folder)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .safeAreaBar(edge: .top) {
+            Text("Postfächer")
+                .font(.largeTitle.bold())
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+        }
+        .refreshable { await archive.loadFolders() }
+        .onChange(of: chosen) { if let chosen { onChoose(chosen) } }
+    }
+}
+
+/// A tab with the searches and mails that open on top of it.
+private struct SearchStack<Root: View>: View {
+    @Binding var place: Place
+    @Binding var path: NavigationPath
+    /// What the root shows.
+    let start: Place.Page
+    @Binding var showsMailboxes: Bool
+    @ViewBuilder let root: Root
+
+    /// What the screens on top of the root show, by their depth. The path can't tell, because lists and mails change
+    /// in place.
     @State private var places: [Int: Place] = [:]
 
     var body: some View {
         NavigationStack(path: $path) {
-            mailboxes
-                .navigationDestination(for: Place.Page.self) { page in
-                    switch page {
-                    case .overview:
-                        overview.onAppear { places[1] = Place(page: .overview) }
-                    case .mails(let request):
-                        PushedResults(request: request) { places[1] = Place(page: .mails($0)) }
+            root
+                .safeAreaBar(edge: .bottom) {
+                    SearchFieldButton { withoutAnimation { path.append(NewSearch()) } }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Postfächer", systemImage: "sidebar.left") {
+                            withAnimation(.snappy) { showsMailboxes = true }
+                        }
+                        .accessibilityIdentifier("mailboxes")
                     }
                 }
-                // Only the overview leads to more results.
+                .settingsButton()
                 .navigationDestination(for: SearchRequest.self) { request in
-                    PushedResults(request: request) { places[2] = Place(page: .mails($0)) }
+                    PushedResults(request: request) { places[1] = Place(page: .mails($0)) }
                 }
                 .navigationDestination(for: NewSearch.self) { _ in
-                    PushedResults(request: SearchRequest(), isNewSearch: true) { places[2] = Place(page: .mails($0)) }
+                    PushedResults(request: SearchRequest(), isNewSearch: true) { places[1] = Place(page: .mails($0)) }
                 }
                 .navigationDestination(for: OpenMail.self) { open in
                     // Nothing opens on top of a mail, so it is always the last one.
                     PushedMail(open: open) { places[path.count] = Place(page: .mails($0.list.request), open: $0) }
                 }
         }
-        // The mailboxes are no place of their own. In columns, they stand next to what was open last.
-        .onChange(of: places[path.count]) { _, new in
-            if let new { place = new }
-        }
+        // Also when the user comes back to this tab.
+        .onAppear { if let current { place = current } }
+        .onChange(of: current) { if let current { place = current } }
     }
 
-    private var mailboxes: some View {
-        List {
-            MailboxSections { page, label in
-                NavigationLink(value: page) { label }
-            }
-        }
-        .navigationTitle("Postfächer")
-        .settingsButton()
-        .refreshable { await archive.loadFolders() }
-        .archiveSearch(in: SearchRequest(), placement: .bottom) { path.append(Place.Page.mails($0)) }
-    }
-
-    private var overview: some View {
-        OverviewView { path.append($0) }
-            .safeAreaBar(edge: .bottom) {
-                SearchFieldButton { withoutAnimation { path.append(NewSearch()) } }
-            }
-            .settingsButton()
-    }
+    private var current: Place? { path.isEmpty ? Place(page: start) : places[path.count] }
 }
+
+/// Opens the results with the keyboard. The coloured search field leads there.
+private nonisolated struct NewSearch: Hashable {}
 
 /// Results on top of another screen. Changing a filter changes them in place.
 private struct PushedResults: View {
@@ -138,10 +205,11 @@ private struct PushedResults: View {
             } onEnd: {
                 if isNewSearch, request == SearchRequest() { withoutAnimation { dismiss() } }
             }
+            .toolbarVisibility(.hidden, for: .tabBar)
     }
 }
 
-/// The search field should seem to open where it is, although it is on another screen.
+/// For a screen that opens on top of another one without seeming to move.
 private func withoutAnimation(_ change: () -> Void) {
     var transaction = Transaction()
     transaction.disablesAnimations = true
@@ -155,6 +223,7 @@ private struct PushedMail: View {
     var body: some View {
         MailView(open: open) { open = $0 }
             .onChange(of: open, initial: true) { onShow(open) }
+            .toolbarVisibility(.hidden, for: .tabBar)
     }
 }
 
@@ -200,7 +269,11 @@ private struct ColumnsView: View {
     private var sidebar: some View {
         ScrollViewReader { proxy in
             List(selection: selection) {
-                MailboxSections { page, label in entry(page, label) }
+                Section {
+                    entry(.overview, MailboxLabel(title: Text("Überblick"), symbol: "chart.bar"))
+                    entry(.mails(SearchRequest()), MailboxLabel(title: Text("Neueste Mails"), symbol: "archivebox"))
+                }
+                MailboxSections { folder, label in entry(.mails(folder), label) }
             }
             // The sidebar is a new one whenever the columns change, and starts at its top.
             .onAppear { proxy.scrollTo(place.page) }

@@ -120,9 +120,8 @@ final class WalkthroughTests: DemoTestCase {
         launch()
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
         if !isPad {
-            // The mailboxes lie to the left of everything.
-            let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5))
-            edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+            XCTAssertFalse(element("Familie").exists, "The mailboxes stay out of the way")
+            openSidebar()
         }
         XCTAssert(element("Familie").waitForExistence(timeout: 20))
         takePicture("postfaecher")
@@ -136,7 +135,11 @@ final class WalkthroughTests: DemoTestCase {
         // A folder with subfolders opens like any other, only its arrow unfolds it.
         element("Rechnungen").tap()
         XCTAssert(element("Rechnungen entfernen").waitForExistence(timeout: 10))
-        if !isPad { goBack() }
+        if !isPad {
+            goBack()
+            XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 10), "The folder was open on top of the overview")
+            openSidebar()
+        }
         unfold("Rechnungen")
         XCTAssert(element("Strom").waitForExistence(timeout: 10))
         takePicture("ordner-offen")
@@ -144,6 +147,35 @@ final class WalkthroughTests: DemoTestCase {
         element("Familie").tap()
         XCTAssert(element("Treffen am Wochenende").waitForExistence(timeout: 10))
         takePicture("ordner-familie")
+    }
+
+    func testSwipingToMailboxes() throws {
+        try XCTSkipIf(isPad, "Has them next to the list")
+        launch()
+        XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
+        let folder = element("Familie")
+        app.swipeRight()
+        XCTAssert(folder.waitForExistence(timeout: 10))
+        app.swipeLeft()
+        XCTAssert(folder.waitForNonExistence(timeout: 10))
+
+        // Neither a mail nor the filters get in the way.
+        openNewest()
+        element("Ihre Rechnung").swipeRight()
+        XCTAssert(folder.waitForExistence(timeout: 10))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)).tap()
+        XCTAssert(folder.waitForNonExistence(timeout: 10))
+        app.buttons["Zeitraum"].swipeLeft()
+        app.buttons["Richtung"].swipeRight()
+        XCTAssertFalse(folder.waitForExistence(timeout: 3), "The filters come back first")
+
+        // On top of a main screen, the same swipe leads back.
+        element("Ihre Rechnung").tap()
+        XCTAssert(element("Rechnung.pdf").waitForExistence(timeout: 10))
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5))
+        edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        XCTAssert(element("Rechnung.pdf").waitForNonExistence(timeout: 10))
+        XCTAssertFalse(folder.exists)
     }
 
     func testOverview() throws {
@@ -160,7 +192,7 @@ final class WalkthroughTests: DemoTestCase {
         element("Mails zeigen").tap()
         XCTAssert(element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 10))
 
-        if isPad { openMailbox("Überblick") } else { goBack() }
+        if isPad { openMainScreen("Überblick") } else { goBack() }
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mails' AND label CONTAINS 'Empfangen'")).firstMatch.tap()
         XCTAssert(app.navigationBars["Neueste Mails"].waitForExistence(timeout: 10))
     }
@@ -204,7 +236,7 @@ final class WalkthroughTests: DemoTestCase {
         goBack()
         XCTAssert(row.waitForExistence(timeout: 10))
 
-        openMailbox("Überblick")
+        openMainScreen("Überblick")
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssert(element("Mails pro Monat").waitForExistence(timeout: 20))
@@ -270,7 +302,7 @@ final class WalkthroughTests: DemoTestCase {
     private let largeType = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
 
     private func openNewest(_ label: String = "Neueste Mails", ticket: String = "Ihre Fahrkarte nach Lindau") {
-        openMailbox(label)
+        openMainScreen(label)
         XCTAssert(element(ticket).waitForExistence(timeout: 20))
     }
 
@@ -287,8 +319,7 @@ final class WalkthroughTests: DemoTestCase {
         // The iPad shows them next to the mail.
         if isPad { return }
         goBack()
-        goBack()
-        XCTAssert(app.cells.firstMatch.waitForExistence(timeout: 10))
+        openSidebar()
         takePicture("postfaecher")
     }
 

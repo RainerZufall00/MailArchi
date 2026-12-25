@@ -64,7 +64,7 @@ struct ArchiveSearch: ViewModifier {
     }
 }
 
-/// Leads to the search. It stands on the overview in colour, because finding mails is what the app is for. A real
+/// Leads to the search. It stands on the main screens in colour, because finding mails is what the app is for. A real
 /// search field is always grey.
 struct SearchFieldButton: View {
     let action: () -> Void

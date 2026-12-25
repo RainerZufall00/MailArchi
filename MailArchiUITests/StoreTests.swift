@@ -28,7 +28,7 @@ final class StoreTests: DemoTestCase {
 
     func testReading() throws {
         try inEveryLook {
-            openMailbox(text("Neueste Mails", "Newest mails"))
+            openMainScreen(text("Neueste Mails", "Newest mails"))
             XCTAssert(element(text("Ihre Fahrkarte nach Lindau", "Your ticket to Lindau")).waitForExistence(timeout: 20))
             takePicture("newest")
             openInvoice()
@@ -76,7 +76,7 @@ final class StoreTests: DemoTestCase {
         look = isGerman ? "de" : "en"
         try show(on: .duoOuter)
         launch(language: look)
-        openMailbox(text("Neueste Mails", "Newest mails"))
+        openMainScreen(text("Neueste Mails", "Newest mails"))
         XCTAssert(row.waitForExistence(timeout: 20))
         openInvoice()
 

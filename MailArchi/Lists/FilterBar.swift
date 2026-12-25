@@ -243,7 +243,7 @@ private struct FolderPicker: View {
     var body: some View {
         NavigationStack {
             List(selection: $picked) {
-                FolderSections { folder, label in label.tag(folder) }
+                MailboxSections { folder, label in label.tag(folder) }
             }
             .onChange(of: picked) { _, picked in
                 guard let picked else { return }
