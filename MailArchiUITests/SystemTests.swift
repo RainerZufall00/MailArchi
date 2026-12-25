@@ -31,12 +31,13 @@ final class SystemTests: DemoTestCase {
         // By its place below the number, because the home screen has a button with the same name.
         label("215", in: springboard).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .withOffset(CGVector(dx: 20, dy: 90)).tap()
-        XCTAssert(element("How to find more").waitForExistence(timeout: 20))
+        expectSearch()
         takePicture("widget-suche")
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
         label("215", in: springboard).tap()
         XCTAssert(app.wait(for: .runningForeground, timeout: 20))
+        Thread.sleep(forTimeInterval: 5)
         takePicture("widget-zahl")
     }
 
@@ -55,7 +56,7 @@ final class SystemTests: DemoTestCase {
         label("MailArchi", in: shortcuts).tap()
         takePicture("kurzbefehle-3")
         label("Search mails", in: shortcuts).tap()
-        XCTAssert(element("How to find more").waitForExistence(timeout: 20))
+        expectSearch()
         takePicture("kurzbefehle-4")
     }
 
@@ -68,6 +69,12 @@ final class SystemTests: DemoTestCase {
         Thread.sleep(forTimeInterval: 3)
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
+    }
+
+    /// The search is open, and the user can type at once. A slow Mac needs a while to get there.
+    private func expectSearch() {
+        XCTAssert(element("How to find more").waitForExistence(timeout: 60))
+        XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 30))
     }
 
     private func label(_ text: String, in app: XCUIApplication) -> XCUIElement {
