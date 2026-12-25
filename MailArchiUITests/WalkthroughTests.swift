@@ -312,8 +312,12 @@ final class WalkthroughTests: DemoTestCase {
         takePicture("ueberblick")
         openNewest(newest, ticket: ticket)
         takePicture("neueste")
-        // With large type, the middle of the row can lie under the search field.
-        element(invoice).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        if !isPad {
+            // With large type, the row lies under the search field at first.
+            let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            middle.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+        }
+        element(invoice).tap()
         XCTAssert(app.webViews.staticTexts[invoice].waitForExistence(timeout: 20))
         takePicture("mail-html")
         // The iPad shows them next to the mail.

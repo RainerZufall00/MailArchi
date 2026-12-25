@@ -124,6 +124,8 @@ private struct MailboxPanel: View {
                     .listRowBackground(Color(.tertiarySystemBackground))
                     .tag(folder)
             }
+            // At an edge that isn't the edge of the screen, the system leaves less space.
+            .listSectionMargins(.horizontal, 20)
         }
         .scrollContentBackground(.hidden)
         .safeAreaBar(edge: .top) {
