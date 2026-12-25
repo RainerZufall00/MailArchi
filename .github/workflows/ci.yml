@@ -63,8 +63,6 @@ jobs:
         env:
           STORE: ${{ inputs.store }}
           ONLY: ${{ inputs.test }}
-        # DEBUG: ends before the job does, so that the results are still kept.
-        timeout-minutes: 75
         run: ci_scripts/ui_tests.sh ${STORE:+store "$STORE"} ${ONLY:+only "$ONLY"}
 
       - name: Keep the screenshots

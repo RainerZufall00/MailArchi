@@ -59,29 +59,6 @@ final class SystemTests: DemoTestCase {
         takePicture("kurzbefehle-4")
     }
 
-    func testStress() throws {
-        try XCTSkipIf(isPad)
-        continueAfterFailure = true
-        let end = Date.now.addingTimeInterval(20 * 60)
-        for round in 1...60 where Date.now < end {
-            let start = Date.now
-            let widget = round % 2 == 0
-            launch(arguments: widget ? [] : ["-noWidget", "YES"])
-            openMainScreen("Neueste Mails")
-            let list = element("Ihre Fahrkarte nach Lindau").waitForExistence(timeout: 20)
-            let listTime = Date.now.timeIntervalSince(start)
-            guard list else {
-                print("STRESS \(round) widget \(widget) no list \(Int(listTime))")
-                takePicture("stress-\(round)")
-                continue
-            }
-            element("Ihre Rechnung").tap()
-            let mail = app.webViews.staticTexts["Ihre Rechnung"].waitForExistence(timeout: 60)
-            print("STRESS \(round) widget \(widget) list \(list) \(Int(listTime)) mail \(mail) \(Int(Date.now.timeIntervalSince(start)))")
-            app.terminate()
-        }
-    }
-
     /// Lets the demo count its mails and register its shortcut, and goes to the home screen.
     private func prepare() throws {
         try XCTSkipIf(isPad)

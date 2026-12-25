@@ -22,7 +22,6 @@ else
   DEVICES=("iPhone 18 Pro Max" "iPad Pro 11-inch (M5)") LANGUAGES=("")
   TESTS=(-skip-testing:MailArchiUITests/StoreTests -skip-testing:MailArchiUITests/SystemTests)
   [ "${1:-}" != only ] || TESTS=(-only-testing:"MailArchiUITests/$2")
-  [[ "${2:-}" != *Stress* ]] || DEVICES=("iPhone 18 Pro Max")
 fi
 
 # $1: name of a device. Prints the ID of its simulator with the newest iOS. Not every runtime has every device.
@@ -72,9 +71,6 @@ XCODEBUILD=(xcodebuild -project MailArchi.xcodeproj -scheme MailArchi -derivedDa
             # Shows all errors at once. Without a Mac at hand, every round trip to CI counts.
             -IDEBuildingContinueBuildingAfterErrors=YES)
 
-# The Mac would spend its time on indexing everything the build and the simulators write.
-[ -z "${CI:-}" ] || sudo mdutil -a -i off || true
-
 echo "==> Build"
 "${XCODEBUILD[@]}" -quiet build-for-testing -destination 'generic/platform=iOS Simulator' 2>&1 | tee build/build.log
 
@@ -94,28 +90,8 @@ fi
 
 # Only shows how each test ended and how long it took. The rest would be thousands of lines.
 run_tests() {
-  "${TEST[@]}" 2>&1 | tee build/test.log | { grep --line-buffered -iE "^test case .*(passed|failed|skipped)|error:|STRESS [0-9]" || true; }
+  "${TEST[@]}" 2>&1 | tee build/test.log | { grep --line-buffered -iE "^test case .*(passed|failed|skipped)|error:" || true; }
 }
-
-# DEBUG: records what the app does while it doesn't answer.
-# Without an output of its own, or the step would never end if it outlives this script.
-rm -f /tmp/mailarchi.log /tmp/mailarchi-hang
-( SAMPLES=0
-  for ((TICK = 0; TICK < 9000; TICK++)); do
-    sleep 0.5
-    [ $((TICK % 60)) != 0 ] || {
-      date; uptime; echo "crash reports: $(ls ~/Library/Logs/DiagnosticReports | sed 's/-20[0-9-]*.*//' | sort | uniq -c | sort -rn | head -6 | tr '\n' ' ')"
-      echo "-- time per program"; ps -Ao pcpu=,comm= | awk '{ c = $1; $1 = ""; sub(/.*\//, ""); s[$0] += c; n[$0]++ } END { for (x in s) if (s[x] > 2) printf "%6.1f %4d %s\n", s[x], n[x], x }' | sort -rn | head -14
-      echo "-- newest"; ps -Ao pid=,comm= | sort -rn | awk '{ $1 = ""; sub(/.*\//, ""); print }' | head -60 | sort | uniq -c | sort -rn | head -10
-    } >> build/screenshots/load.log 2>&1 || true
-    [ -s /tmp/mailarchi-hang ] && [ $SAMPLES -lt 25 ] || continue
-    P=$(cat /tmp/mailarchi-hang); rm -f /tmp/mailarchi-hang
-    SAMPLES=$((SAMPLES + 1))
-    sample "$P" 1 -file "build/screenshots/hang-$(date +%H%M%S).txt" || true
-    cp /tmp/mailarchi.log build/screenshots/ || true
-  done ) >/dev/null 2>&1 </dev/null &
-WATCH=$!
-trap 'kill $WATCH || true; cp /tmp/mailarchi.log build/test.log build/screenshots/ || true' EXIT
 
 echo "==> Test"
 STATUS=0
@@ -151,9 +127,6 @@ for DEVICE in "${DEVICES[@]}"; do
     xcrun simctl shutdown "$ID" || true
     # Not at the end of the script, so that a run that is cut off keeps the pictures of the first device.
     collect "build/results/$RESULT"
-    # The steps of every test, with their times.
-    mv build/test.log "build/test $DEVICE$LANGUAGE.log"
-    cp build/test*.log build/screenshots/
   done
 done
 
