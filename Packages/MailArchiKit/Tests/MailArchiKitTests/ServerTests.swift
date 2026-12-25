@@ -156,7 +156,8 @@ struct LiveServerTests {
                       key: Self.environment["MAILARCHI_TEST_KEY"] ?? "")
     }
 
-    @Test(.enabled(if: isAvailable), arguments: [
+    /// With its type written down, because the compiler takes too long to find out.
+    private static let searches: [(SearchRequest, [String])] = [
         (SearchRequest(text: "AW:Rechnung"), ["AW:Rechnung 2019-118"]),
         (SearchRequest(text: "subject:AW:Rechnung"), ["AW:Rechnung 2019-118"]),
         (SearchRequest(text: "Foo(Bar)"), ["Bericht R&D"]),
@@ -171,7 +172,9 @@ struct LiveServerTests {
         (SearchRequest(folder: "Rechnungen"), ["Ihre Rechnung für August", "Rechnung Fahrradinspektion", "Ihre Rechnungen für Juli"]),
         (SearchRequest(direction: .outgoing), ["Re: Wochenende am See"]),
         (SearchRequest(text: "???"), [])
-    ])
+    ]
+
+    @Test(.enabled(if: isAvailable), arguments: searches)
     func finds(request: SearchRequest, subjects: [String]) async throws {
         #expect(try await client().search(request, page: 1, pageSize: 50).items.map(\.subject) == subjects)
     }
