@@ -26,9 +26,7 @@ struct ArchiveView: View {
                 Launch.shared.destination = .results(request)
             }
         }
-        .onChange(of: archive.overview.loaded) {
-            if !archive.isDemo { WidgetUpdate.show(archive.overview) }
-        }
+        .onChange(of: archive.overview.loaded) { WidgetUpdate.show(archive.overview) }
         .task { await archive.start() }
         .task { await archive.loadFolders() }
         .onChange(of: scenePhase) {

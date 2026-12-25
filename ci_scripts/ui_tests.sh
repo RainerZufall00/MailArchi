@@ -66,7 +66,8 @@ PYTHON
 }
 
 XCODEBUILD=(xcodebuild -project MailArchi.xcodeproj -scheme MailArchi -derivedDataPath build/derived
-            CODE_SIGNING_ALLOWED=NO ARCHS=arm64
+            # Signed without an account. Unsigned, the widget would have no access to the numbers from the app.
+            CODE_SIGN_IDENTITY=- ARCHS=arm64
             # Shows all errors at once. Without a Mac at hand, every round trip to CI counts.
             -IDEBuildingContinueBuildingAfterErrors=YES)
 

@@ -100,8 +100,8 @@ final class Session {
         if archive?.isDemo == false {
             Keychain.removeAll()
             UserDefaults.standard.removeObject(forKey: Self.serversKey)
-            WidgetUpdate.show(nil)
         }
+        WidgetUpdate.show(nil)
         archive = nil
     }
 
