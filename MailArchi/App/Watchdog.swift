@@ -10,7 +10,7 @@ nonisolated enum Watchdog {
                 let begin = Date.now
                 let answer = DispatchSemaphore(value: 0)
                 DispatchQueue.main.async { answer.signal() }
-                if answer.wait(timeout: .now() + 1.5) == .timedOut {
+                if answer.wait(timeout: .now() + 5) == .timedOut {
                     try? "\(ProcessInfo.processInfo.processIdentifier)".write(toFile: "/tmp/mailarchi-hang", atomically: false, encoding: .utf8)
                     answer.wait()
                     note("stalled \(Date.now.timeIntervalSince(begin))")

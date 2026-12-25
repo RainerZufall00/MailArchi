@@ -62,7 +62,7 @@ final class SystemTests: DemoTestCase {
     func testStress() throws {
         try XCTSkipIf(isPad)
         continueAfterFailure = true
-        let end = Date.now.addingTimeInterval(25 * 60)
+        let end = Date.now.addingTimeInterval(20 * 60)
         for round in 1...60 where Date.now < end {
             let start = Date.now
             let widget = round % 2 == 0

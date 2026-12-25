@@ -72,6 +72,9 @@ XCODEBUILD=(xcodebuild -project MailArchi.xcodeproj -scheme MailArchi -derivedDa
             # Shows all errors at once. Without a Mac at hand, every round trip to CI counts.
             -IDEBuildingContinueBuildingAfterErrors=YES)
 
+# The Mac would spend its time on indexing everything the build and the simulators write.
+[ -z "${CI:-}" ] || sudo mdutil -a -i off || true
+
 echo "==> Build"
 "${XCODEBUILD[@]}" -quiet build-for-testing -destination 'generic/platform=iOS Simulator' 2>&1 | tee build/build.log
 
@@ -100,7 +103,11 @@ rm -f /tmp/mailarchi.log /tmp/mailarchi-hang
 ( SAMPLES=0
   for ((TICK = 0; TICK < 9000; TICK++)); do
     sleep 0.5
-    [ $((TICK % 60)) != 0 ] || { date; top -l 1 -o cpu -n 8 -stats pid,command,cpu,mem; } >> build/screenshots/load.log 2>&1 || true
+    [ $((TICK % 60)) != 0 ] || {
+      date; uptime; echo "crash reports: $(ls ~/Library/Logs/DiagnosticReports | sed 's/-20[0-9-]*.*//' | sort | uniq -c | sort -rn | head -6 | tr '\n' ' ')"
+      echo "-- time per program"; ps -Ao pcpu=,comm= | awk '{ c = $1; $1 = ""; sub(/.*\//, ""); s[$0] += c; n[$0]++ } END { for (x in s) if (s[x] > 2) printf "%6.1f %4d %s\n", s[x], n[x], x }' | sort -rn | head -14
+      echo "-- newest"; ps -Ao pid=,comm= | sort -rn | awk '{ $1 = ""; sub(/.*\//, ""); print }' | head -60 | sort | uniq -c | sort -rn | head -10
+    } >> build/screenshots/load.log 2>&1 || true
     [ -s /tmp/mailarchi-hang ] && [ $SAMPLES -lt 25 ] || continue
     P=$(cat /tmp/mailarchi-hang); rm -f /tmp/mailarchi-hang
     SAMPLES=$((SAMPLES + 1))
