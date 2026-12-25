@@ -7,16 +7,19 @@ import FoundationNetworking
 public struct ArchiveClient: ArchiveAPI {
     let address: ServerAddress
     let key: String
+    let headers: [ExtraHeader]
     let session: URLSession
 
-    public init(address: ServerAddress, key: String) {
-        self.init(address: address, key: key, configuration: .ephemeral)
+    /// - Parameter headers: for a login in front of the server.
+    public init(address: ServerAddress, key: String, headers: [ExtraHeader] = []) {
+        self.init(address: address, key: key, headers: headers, configuration: .ephemeral)
     }
 
     /// Mails are cached by `OfflineStore` only, never in URLSession's own cache or cookies.
-    init(address: ServerAddress, key: String, configuration: URLSessionConfiguration) {
+    init(address: ServerAddress, key: String, headers: [ExtraHeader] = [], configuration: URLSessionConfiguration) {
         self.address = address
         self.key = key
+        self.headers = headers
         configuration.timeoutIntervalForRequest = 30
         session = URLSession(configuration: configuration, delegate: RedirectBlocker(), delegateQueue: nil)
     }
@@ -94,6 +97,7 @@ public struct ArchiveClient: ArchiveAPI {
 
     private func send(_ path: String, query: [URLQueryItem] = []) async throws(ArchiveError) -> (Data, HTTPURLResponse) {
         var request = URLRequest(url: url(path, query: query))
+        for header in headers { request.setValue(header.value, forHTTPHeaderField: header.name) }
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         do {
             let (data, response) = try await session.data(for: request)
@@ -124,7 +128,7 @@ public struct ArchiveClient: ArchiveAPI {
     }
 }
 
-/// Keeps the API key from following a redirect to another server.
+/// Keeps the API key and the other headers from following a redirect to another server.
 private final class RedirectBlocker: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {

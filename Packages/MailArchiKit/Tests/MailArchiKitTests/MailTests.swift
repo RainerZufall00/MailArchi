@@ -68,6 +68,17 @@ struct MailTests {
         #expect(page.contains("html:root body { height: auto !important"))
     }
 
+    @Test func printsHeaderAndText() throws {
+        var mail: MailDetail = try decodedFixture("mail-text.json")
+        mail.subject = "Müller & <Söhne>"
+        mail.textBody = "a < b\n\"c\""
+        let page = MailHTML.printout(of: mail, fields: [("Von", "Jo <jo@example.org>"), ("Kopie", "")])
+        #expect(page.contains("<h1>Müller &amp; &lt;Söhne&gt;</h1>"))
+        #expect(page.contains("<th>Von</th><td>Jo &lt;jo@example.org&gt;</td>"))
+        #expect(!page.contains("Kopie"))
+        #expect(page.contains("a &lt; b\n&quot;c&quot;</div>"))
+    }
+
     @Test func blocksEverythingButImages() {
         let page = MailHTML.document(for: "<p>Hallo</p>")
         #expect(page.contains("default-src 'none'; img-src http: https: data:"))
@@ -147,6 +158,7 @@ struct MailModelTests {
         let model = MailModel(id: mail.id, api: api, store: store)
         await model.load()
         #expect(try await model.messageFile().lastPathComponent == "Bericht R&D.eml")
+        #expect(try await model.save(pdf: Data("pdf".utf8)).lastPathComponent == "Bericht R&D.pdf")
         #expect(await api.messageRequests == [true])
         await store.removeAll()
     }

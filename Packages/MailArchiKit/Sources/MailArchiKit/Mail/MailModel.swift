@@ -105,9 +105,19 @@ public final class MailModel {
 
     /// The whole mail as a file other mail apps can open.
     public func messageFile() async throws(ArchiveError) -> URL {
-        let data = try await api.message(id, original: mail?.hasRawMessage ?? false)
+        try await save(try await api.message(id, original: mail?.hasRawMessage ?? false), type: "eml")
+    }
+
+    /// Keeps a printout of the mail as a file.
+    public func save(pdf: Data) async throws(ArchiveError) -> URL {
+        try await save(pdf, type: "pdf")
+    }
+
+    /// Something made from the whole mail, named after its subject.
+    private func save(_ data: Data, type: String) async throws(ArchiveError) -> URL {
         let subject = mail.flatMap { $0.subject.isEmpty ? nil : $0.subject } ?? "Mail"
-        return try await save(data, as: MailAttachment(id: 0, fileName: "\(subject).eml", contentType: "message/rfc822", size: data.count))
+        // No attachment has the number 0.
+        return try await save(data, as: MailAttachment(id: 0, fileName: "\(subject).\(type)", contentType: "", size: data.count))
     }
 
     private func save(_ data: Data, as attachment: MailAttachment) async throws(ArchiveError) -> URL {

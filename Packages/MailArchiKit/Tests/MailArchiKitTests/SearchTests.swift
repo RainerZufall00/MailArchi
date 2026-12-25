@@ -35,9 +35,14 @@ struct SearchRequestTests {
         #expect(SearchRequest(order: .sender).queryItems(page: 1, pageSize: 50).prefix(2).map(\.value) == ["from", "asc"])
     }
 
+    @Test func searchesInTheSubject() {
+        #expect(SearchRequest(subject: "Wochenende: am See").serverQuery == #"subject:"Wochenende: am See""#)
+    }
+
     @Test func unreadableTextIsNoRequestForEverything() {
         #expect(!SearchRequest(text: "???").isSearchable)
         #expect(!SearchRequest(sender: " ").isSearchable)
+        #expect(!SearchRequest(subject: " ").isSearchable)
         #expect(SearchRequest(text: "  ").isSearchable)
     }
 
@@ -67,6 +72,34 @@ struct SearchRequestTests {
         #expect(july.contains(wallClock("2025-07-01T00:00:00")))
         #expect(july.contains(wallClock("2025-07-31T23:59:59")))
         #expect(!july.contains(wallClock("2025-08-01")))
+    }
+}
+
+struct RelatedMailsTests {
+    private func mail(_ subject: String, isOutgoing: Bool = false) -> MailSummary {
+        var mail = summary(1, from: "petra@example.org")
+        mail.subject = subject
+        mail.isOutgoing = isOutgoing
+        return mail
+    }
+
+    @Test(arguments: [
+        ("Feiertage bei uns?", "Feiertage bei uns?"),
+        ("Re: Feiertage bei uns?", "Feiertage bei uns?"),
+        ("AW: Re[2]:WG : Angebot", "Angebot"),
+        ("Regen am Freitag", "Regen am Freitag"),
+        ("Rede: Entwurf", "Rede: Entwurf"),
+        (#"Re: Angebot "Dach und Gaube" 2025"#, "Dach und Gaube"),
+        ("Re: ", nil),
+        ("", nil)
+    ])
+    func findsTheSameSubject(subject: String, part: String?) {
+        #expect(mail(subject).withSameSubject == part.map { SearchRequest(subject: $0) })
+    }
+
+    @Test func findsMailsFromTheOtherSide() {
+        #expect(mail("x").fromCorrespondent == SearchRequest(sender: "petra@example.org"))
+        #expect(mail("x", isOutgoing: true).fromCorrespondent == SearchRequest(sender: "jo@example.org"))
     }
 }
 

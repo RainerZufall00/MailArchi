@@ -64,6 +64,12 @@ struct ModelTests {
         #expect(try ArchiveJSON.decoder.decode(MailDetail.self, from: ArchiveJSON.encoder.encode(mail)) == mail)
     }
 
+    @Test func linksLeadBackToTheirPlace() throws {
+        #expect(AppLink.allCases.compactMap { AppLink($0.url) } == AppLink.allCases)
+        #expect(AppLink(try #require(URL(string: "https://search"))) == nil)
+        #expect(AppLink(try #require(URL(string: "mailarchi://delete"))) == nil)
+    }
+
     @Test func correspondentOfSentMailIsTheRecipient() {
         var mail = summary(1)
         #expect(mail.correspondent == "a@example.org")

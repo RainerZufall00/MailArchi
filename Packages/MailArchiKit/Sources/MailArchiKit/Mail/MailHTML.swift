@@ -30,6 +30,37 @@ public enum MailHTML {
             """
     }
 
+    /// The complete page for a PDF or a printer: `fields` as a table, then the mail. Always for white paper.
+    public static func printout(of mail: MailDetail, fields: [(name: String, value: String)], images: [InlineImage] = []) -> String {
+        let rows = fields.filter { !$0.value.isEmpty }
+            .map { "<tr><th>\(escaped($0.name))</th><td>\(escaped($0.value))</td></tr>" }
+        // The mail's own styles come later in the page. Without `!important`, they would also change this part.
+        let head = """
+            <style>
+            img { max-width: 100%; height: auto }
+            #mailarchi, #mailarchi * { all: revert; color: #000 !important; background: none !important; \
+            font-family: -apple-system, sans-serif !important; text-align: left !important }
+            #mailarchi { border-bottom: 1px solid #999 !important; margin: 0 0 16px !important; padding: 0 0 12px !important }
+            #mailarchi h1 { font-size: 20px !important; margin: 0 0 10px !important }
+            #mailarchi th, #mailarchi td { font-size: 13px !important; padding: 1px 12px 1px 0 !important; vertical-align: top !important }
+            #mailarchi th { font-weight: normal !important; color: #666 !important; white-space: nowrap !important }
+            </style>
+            <div id="mailarchi"><h1>\(escaped(mail.subject))</h1><table>\(rows.joined())</table></div>
+            """
+        return document(for: head + body(of: mail), images: images)
+    }
+
+    /// The mail as HTML, also if it is plain text.
+    public static func body(of mail: MailDetail) -> String {
+        mail.html ?? "<div style=\"white-space: pre-wrap\">\(escaped(mail.text))</div>"
+    }
+
+    private static func escaped(_ text: String) -> String {
+        [("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ("\"", "&quot;")].reduce(text) { text, sign in
+            text.replacingOccurrences(of: sign.0, with: sign.1)
+        }
+    }
+
     /// The images the HTML refers to but doesn't contain, as content IDs.
     public static func contentIDs(in html: String) -> Set<String> {
         Set(html.matches(of: reference).map { decoded($0.1) })

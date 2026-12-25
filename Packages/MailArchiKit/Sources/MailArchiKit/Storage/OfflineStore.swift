@@ -17,7 +17,7 @@ public struct StoredMail: Codable, Hashable, Sendable {
 public actor OfflineStore {
     /// Small things kept next to the mails.
     public enum Value: String, Sendable {
-        case newestMails, recentSearches, accounts, foldedAccounts, overview
+        case newestMails, recentSearches, pinnedSearches, accounts, foldedAccounts, overview
     }
 
     private let directory: URL
@@ -84,8 +84,20 @@ public actor OfflineStore {
 
     // MARK: Everything
 
+    /// The bytes that `removeCopies` frees.
     public func size() -> Int {
-        Self.size(of: directory)
+        copies.reduce(0) { $0 + Self.size(of: $1) }
+    }
+
+    /// Removes what the server has as well, but nothing the user has set up in the app.
+    public func removeCopies() {
+        for file in copies { try? FileManager.default.removeItem(at: file) }
+    }
+
+    private var copies: [URL] {
+        let settings = [Value.pinnedSearches, .foldedAccounts].map { "\($0.rawValue).json" }
+        let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        return (files ?? []).filter { !settings.contains($0.lastPathComponent) }
     }
 
     public func removeAll() {
@@ -161,10 +173,11 @@ public actor OfflineStore {
         }
     }
 
-    private static func size(of folder: URL) -> Int {
-        let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.fileSizeKey])
-        return files?.reduce(0) { sum, file in
-            sum + (((file as? URL).flatMap { try? $0.resourceValues(forKeys: [.fileSizeKey]) })?.fileSize ?? 0)
-        } ?? 0
+    /// Of a file, or of everything in a folder.
+    private static func size(of url: URL) -> Int {
+        let files = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.fileSizeKey])
+        return ([url] + (files?.compactMap { $0 as? URL } ?? [])).reduce(0) { sum, file in
+            sum + ((try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+        }
     }
 }

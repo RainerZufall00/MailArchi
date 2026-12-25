@@ -69,11 +69,12 @@ private final class StubProtocol: URLProtocol {
 
 @Suite(.serialized)
 struct ArchiveClientTests {
-    private func client(_ answer: @escaping (URLRequest) -> StubProtocol.Answer) throws -> ArchiveClient {
+    private func client(headers: [ExtraHeader] = [], _ answer: @escaping (URLRequest) -> StubProtocol.Answer) throws -> ArchiveClient {
         StubProtocol.answer = answer
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubProtocol.self]
-        return ArchiveClient(address: try ServerAddress("https://archiv.example.org"), key: "ma_test", configuration: configuration)
+        return ArchiveClient(address: try ServerAddress("https://archiv.example.org"), key: "ma_test", headers: headers,
+                             configuration: configuration)
     }
 
     @Test func sendsTheKey() async throws {
@@ -83,6 +84,22 @@ struct ArchiveClientTests {
             return .init(body: "[]")
         }
         #expect(try await client.accounts().isEmpty)
+    }
+
+    @Test func sendsHeadersForALoginInFrontOfTheServer() async throws {
+        let header = try #require(ExtraHeader(name: " CF-Access-Client-Id ", value: "abc.access\n"))
+        let client = try client(headers: [header]) { request in
+            #expect(request.value(forHTTPHeaderField: "CF-Access-Client-Id") == "abc.access")
+            #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer ma_test")
+            return .init(body: "[]")
+        }
+        #expect(try await client.accounts().isEmpty)
+    }
+
+    @Test(arguments: [("", "x"), ("X-Token", " "), ("X Token", "x"), ("X-Token:", "x"), ("X-Token", "a\r\nHost: b"),
+                      ("authorization", "Basic x"), ("Host", "example.org")])
+    func refusesHeadersThatWouldBreakRequests(name: String, value: String) {
+        #expect(ExtraHeader(name: name, value: value) == nil)
     }
 
     @Test(arguments: [
@@ -148,6 +165,9 @@ struct LiveServerTests {
         (SearchRequest(text: "'Bericht' <labor@example.com>"), ["Bericht R&D"]),
         (SearchRequest(text: "Rechnung", sender: "hellstrom", period: period("2025-08-01", "2025-08-31")), ["Ihre Rechnung für August"]),
         (SearchRequest(period: period("2025-07-01", "2025-07-01")), [""]),
+        (SearchRequest(subject: "AW:Rechnung"), ["AW:Rechnung 2019-118"]),
+        (SearchRequest(subject: "Bericht R&D"), ["Bericht R&D"]),
+        (SearchRequest(subject: "Wochenende am See"), ["Re: Wochenende am See", "Wochenende am See"]),
         (SearchRequest(folder: "Rechnungen"), ["Ihre Rechnung für August", "Rechnung Fahrradinspektion", "Ihre Rechnungen für Juli"]),
         (SearchRequest(direction: .outgoing), ["Re: Wochenende am See"]),
         (SearchRequest(text: "???"), [])

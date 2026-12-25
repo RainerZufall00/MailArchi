@@ -23,7 +23,7 @@ public final class OverviewModel {
     private var counted: [Period: MailBar] = [:]
     private var today = MailDate.now()
     /// When everything but the bars was brought up to date.
-    private var loaded: Date?
+    public private(set) var loaded: Date?
 
     @ObservationIgnored private var restoring: Task<Void, Never>?
     private let api: any ArchiveAPI

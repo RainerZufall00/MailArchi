@@ -66,6 +66,20 @@ struct OfflineStoreTests {
         #expect(nothing == nil)
         await store.removeAll()
     }
+
+    @Test func removingCopiesKeepsPinnedSearches() async throws {
+        let store = OfflineStore(directory: directory)
+        let pinned = [SearchRequest(text: "Rechnung")]
+        await store.save(pinned, as: .pinnedSearches)
+        await store.save([summary(1)], as: .newestMails)
+        #expect(await store.size() > 0)
+        await store.removeCopies()
+        #expect(await store.size() == 0)
+        #expect(await store.value(.pinnedSearches) == pinned)
+        let mails: [MailSummary]? = await store.value(.newestMails)
+        #expect(mails == nil)
+        await store.removeAll()
+    }
 }
 
 @MainActor

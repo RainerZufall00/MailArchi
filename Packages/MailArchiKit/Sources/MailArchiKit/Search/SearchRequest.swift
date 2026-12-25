@@ -24,6 +24,8 @@ public struct SearchRequest: Codable, Hashable, Sendable {
     public var text: String
     /// Part of the sender's address.
     public var sender: String?
+    /// Part of the subject, exactly as it is written.
+    public var subject: String?
     public var period: Period?
     public var accountId: Int?
     /// Full path of a folder. The server includes its subfolders.
@@ -32,10 +34,11 @@ public struct SearchRequest: Codable, Hashable, Sendable {
     /// Nil starts with the newest mail.
     public var order: MailOrder?
 
-    public init(text: String = "", sender: String? = nil, period: Period? = nil, accountId: Int? = nil,
-                folder: String? = nil, direction: MailDirection? = nil, order: MailOrder? = nil) {
+    public init(text: String = "", sender: String? = nil, subject: String? = nil, period: Period? = nil,
+                accountId: Int? = nil, folder: String? = nil, direction: MailDirection? = nil, order: MailOrder? = nil) {
         self.text = text
         self.sender = sender
+        self.subject = subject
         self.period = period
         self.accountId = accountId
         self.folder = folder
@@ -48,11 +51,12 @@ public struct SearchRequest: Codable, Hashable, Sendable {
 
     /// False if the user typed something, but nothing the server could search for, like `???`.
     public var isSearchable: Bool {
-        !serverQuery.isEmpty || (text.allSatisfy(\.isWhitespace) && sender == nil)
+        !serverQuery.isEmpty || (text.allSatisfy(\.isWhitespace) && sender == nil && subject == nil)
     }
 
     var serverQuery: String {
-        [SearchText.serverQuery(for: text), SearchText.field("from", Self.asInAddresses(sender ?? ""))]
+        [SearchText.serverQuery(for: text), SearchText.field("from", Self.asInAddresses(sender ?? "")),
+         SearchText.field("subject", subject ?? "")]
             .filter { !$0.isEmpty }
             .joined(separator: " ")
     }
