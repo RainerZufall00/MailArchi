@@ -23,7 +23,7 @@ enum MailExport {
 
     private static func fields(of mail: MailDetail, _ attachments: [MailAttachment]) -> [(name: String, value: String)] {
         [(String(localized: "Von"), mail.from), (String(localized: "An"), mail.to), (String(localized: "Kopie"), mail.cc),
-         (String(localized: "Blindkopie"), mail.bcc), (String(localized: "Datum"), mail.sentDate.full),
+         (String(localized: "Blindkopie"), mail.bcc ?? ""), (String(localized: "Datum"), mail.sentDate.full),
          (String(localized: "Anhänge"), attachments.map(\.fileName).joined(separator: ", "))]
     }
 }
@@ -71,7 +71,7 @@ private enum Paper {
     }
 }
 
-private final class SheetRenderer: UIPrintPageRenderer {
+private nonisolated final class SheetRenderer: UIPrintPageRenderer {
     private let sheet: CGRect
 
     init(sheet: CGRect) {

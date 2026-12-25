@@ -3,7 +3,7 @@ import AppIntents
 /// Search in MailArchi, for Siri, Spotlight and the Shortcuts app. The results open in the app, behind its lock, so
 /// Siri never reads anything from a mail.
 @AppIntent(schema: .system.searchInApp)
-nonisolated struct SearchIntent: ShowInAppSearchResultsIntent {
+struct SearchIntent: ShowInAppSearchResultsIntent {
     static let title: LocalizedStringResource = "Mails suchen"
     static let description = IntentDescription("Öffnet MailArchi mit den Treffern. Auch ganze Sätze gehen, zum Beispiel „Rechnung von Hellstrom letzten Sommer“.")
     static let searchScopes: [StringSearchScope] = [.general]
