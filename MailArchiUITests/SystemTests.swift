@@ -69,6 +69,16 @@ final class SystemTests: DemoTestCase {
         takePicture("spotlight-2")
     }
 
+    func testProbe() throws {
+        continueAfterFailure = true
+        for variant in ["A", "B", "C", "D", "E", "F", "G", "H"] {
+            launch(arguments: ["-probe", variant])
+            _ = element("fertig").waitForExistence(timeout: 40)
+            takePicture("probe-\(variant)")
+            app.terminate()
+        }
+    }
+
     /// Lets the demo count its mails and register its shortcut, and goes to the home screen.
     private func prepare() throws {
         try XCTSkipIf(isPad)

@@ -4,11 +4,15 @@ import Foundation
 public enum MailHTML {
     /// The complete page to show: the mail with its inline images filled in, and nothing but images allowed
     /// to load from the network.
-    public static func document(for html: String, images: [InlineImage] = []) -> String {
+    /// - Parameter width: for a web view that fills the screen. The mail gets margins and becomes no wider than this.
+    public static func document(for html: String, images: [InlineImage] = [], width: Int? = nil) -> String {
         // A mail with its own colours was made for a light background. A plain one follows the system's appearance.
         let style = isDesigned(html)
             ? "html { background: #fff; color-scheme: light }"
             : ":root { color-scheme: light dark } img { max-width: 100%; height: auto }"
+        let screen = width.map {
+            "html:root { min-height: 100vh !important; box-sizing: border-box; max-width: \($0)px; margin: 0 auto; padding: 0 16px }"
+        }
         // Mails bring their own <html> and <body>. HTML parsers merge those into the ones around them.
         // The app makes the page as high as its content. With "height: 100%" and a padding, which many newsletters have,
         // the content would then be higher than the page again, and so on forever.
@@ -23,6 +27,7 @@ public enum MailHTML {
             body { margin: 0; font: -apple-system-body; overflow-wrap: break-word; -webkit-text-size-adjust: 100% }
             html:root, html:root body { height: auto !important; min-height: 0 !important }
             \(style)
+            \(screen ?? "")
             </style>
             </head><body>
             \(fillIn(images, into: html))

@@ -7,6 +7,7 @@ import WebKit
 /// a web view that scrolls by itself. That works for plain text as well.
 struct MailFinder: View {
     @Environment(\.openURL) private var openURL
+    /// Made for the whole screen, because the find bar darkens everything around what it found.
     let document: String
     /// The user has closed the find bar.
     let onEnd: () -> Void
@@ -21,8 +22,6 @@ struct MailFinder: View {
                 WebView(page)
                     .webViewContentBackground(.hidden)
                     .findNavigator(isPresented: $isFinding)
-                    .padding(.horizontal)
-                    .frame(maxWidth: MailView.width)
             }
         }
         .task {

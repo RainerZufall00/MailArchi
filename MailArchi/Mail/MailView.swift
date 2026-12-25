@@ -42,7 +42,8 @@ struct MailView: View {
         .id(open.mail.id)
         .overlay {
             if isFinding, let model, let mail = model.mail {
-                MailFinder(document: MailHTML.document(for: MailHTML.body(of: mail), images: model.images)) { isFinding = false }
+                MailFinder(document: MailHTML.document(for: MailHTML.body(of: mail), images: model.images,
+                                                       width: Int(Self.width))) { isFinding = false }
             }
         }
         .navigationBarTitleDisplayMode(.inline)

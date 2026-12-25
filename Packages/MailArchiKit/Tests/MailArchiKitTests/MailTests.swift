@@ -66,6 +66,15 @@ struct MailTests {
     @Test func isAsHighAsItsContent() {
         let page = MailHTML.document(for: "<style>body { height: 100% !important; padding: 20px }</style>")
         #expect(page.contains("html:root body { height: auto !important"))
+        #expect(!page.contains("max-width: 820px"))
+    }
+
+    @Test func fillsTheScreen() throws {
+        let page = MailHTML.document(for: "<p>Hallo</p>", width: 820)
+        // The later one wins.
+        let normal = try #require(page.range(of: "min-height: 0 !important")), screen = try #require(page.range(of: "min-height: 100vh !important"))
+        #expect(normal.upperBound < screen.lowerBound)
+        #expect(page.contains("max-width: 820px"))
     }
 
     @Test func printsHeaderAndText() throws {
