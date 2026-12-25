@@ -22,6 +22,7 @@ else
   DEVICES=("iPhone 18 Pro Max" "iPad Pro 11-inch (M5)") LANGUAGES=("")
   TESTS=(-skip-testing:MailArchiUITests/StoreTests -skip-testing:MailArchiUITests/SystemTests)
   [ "${1:-}" != only ] || TESTS=(-only-testing:"MailArchiUITests/$2")
+  [[ "${2:-}" != *Stress* ]] || DEVICES=("iPhone 18 Pro Max")
 fi
 
 # $1: name of a device. Prints the ID of its simulator with the newest iOS. Not every runtime has every device.
@@ -90,19 +91,24 @@ fi
 
 # Only shows how each test ended and how long it took. The rest would be thousands of lines.
 run_tests() {
-  "${TEST[@]}" 2>&1 | tee build/test.log | { grep --line-buffered -iE "^test case .*(passed|failed|skipped)|error:" || true; }
+  "${TEST[@]}" 2>&1 | tee build/test.log | { grep --line-buffered -iE "^test case .*(passed|failed|skipped)|error:|STRESS [0-9]" || true; }
 }
 
 # DEBUG: records what the app does while it doesn't answer.
-( while sleep 0.5; do
-    if [ -s /tmp/mailarchi-hang ]; then
-      P=$(cat /tmp/mailarchi-hang); rm -f /tmp/mailarchi-hang
-      sample "$P" 2 -file "build/screenshots/hang-$(date +%H%M%S).txt" >/dev/null 2>&1 || true
-      uptime >> build/screenshots/load.log
-    fi
-  done ) &
+# Without an output of its own, or the step would never end if it outlives this script.
+rm -f /tmp/mailarchi.log /tmp/mailarchi-hang
+( SAMPLES=0
+  for ((TICK = 0; TICK < 9000; TICK++)); do
+    sleep 0.5
+    [ $((TICK % 60)) != 0 ] || { date; top -l 1 -o cpu -n 8 -stats pid,command,cpu,mem; } >> build/screenshots/load.log 2>&1 || true
+    [ -s /tmp/mailarchi-hang ] && [ $SAMPLES -lt 25 ] || continue
+    P=$(cat /tmp/mailarchi-hang); rm -f /tmp/mailarchi-hang
+    SAMPLES=$((SAMPLES + 1))
+    sample "$P" 1 -file "build/screenshots/hang-$(date +%H%M%S).txt" || true
+    cp /tmp/mailarchi.log build/screenshots/ || true
+  done ) >/dev/null 2>&1 </dev/null &
 WATCH=$!
-trap 'kill $WATCH; cp /tmp/mailarchi.log build/screenshots/ || true; grep -h "STRESS" build/test*.log | tail -100 || true' EXIT
+trap 'kill $WATCH || true; cp /tmp/mailarchi.log build/test.log build/screenshots/ || true' EXIT
 
 echo "==> Test"
 STATUS=0
