@@ -33,18 +33,33 @@ runtimes = sorted((r for r in devices if "iOS-" in r), key=lambda r: [int(n) for
 print(next(d["udid"] for r in runtimes for d in devices[r] if d["name"] == sys.argv[1]))' "$1"
 }
 
-# $1: result of the tests. Saves its pictures and lists its failures.
+# Prints the options that repeat the failed tests, if the simulator is to blame: now and then it does nothing for minutes,
+# and a test fails if it wants to start the app at that moment. Prints nothing if any test failed for another reason.
+stuck_tests() {
+  python3 - <<'PYTHON'
+import re
+log = open("build/test.log", errors="replace").read()
+failed = set(re.findall(r"Test Case '-\[(\S+ \w+)\]' failed", log))
+errors = re.findall(r"error: -\[(\S+ \w+)\] : (.*)", log)
+stuck = {test for test, error in errors if re.match(r"Failed to terminate |Application '\S+' does not have a process ID", error)}
+others = {test for test, error in errors} - stuck
+if failed == stuck and not others:
+    print(*(f"-only-testing:{test.replace('.', '/').replace(' ', '/')}" for test in sorted(failed)))
+PYTHON
+}
+
+# $1: result of the tests, $2: "error" or "warning". Saves its pictures and lists its failures.
 # The files have random names. The manifest knows the real ones, each followed by "_<number>_<ID>.png".
 collect() {
-  python3 - "$1" <<'PYTHON'
+  python3 - "$1" "$2" <<'PYTHON'
 import json, re, shutil, subprocess, sys
 
 def xcresulttool(*arguments):
     return subprocess.run(["xcrun", "xcresulttool", *arguments], stdout=subprocess.PIPE, text=True, check=True).stdout
 
-result = sys.argv[1]
+result, level = sys.argv[1:]
 for failure in json.loads(xcresulttool("get", "test-results", "summary", "--path", result)).get("testFailures", []):
-    print("::error::" + " ".join(f"{failure.get('testName')}: {failure.get('failureText')}".split()))
+    print(f"::{level}::" + " ".join(f"{failure.get('testName')}: {failure.get('failureText')}".split()))
 folder = result.replace("results", "attachments")
 xcresulttool("export", "attachments", "--path", result, "--output-path", folder)
 for test in json.load(open(f"{folder}/manifest.json")):
@@ -88,9 +103,10 @@ if [[ "${DEVICES[*]}" == *Duo* ]]; then
   [ -n "$(duo)" ] || { echo "::error::There is no iPhone Duo with iOS $NEWEST"; exit 1; }
 fi
 
-# Only shows how each test ended and how long it took. The rest would be thousands of lines.
+# $@: options that choose the tests. Only shows how each test ended and how long it took. The rest would be thousands of lines.
 run_tests() {
-  "${TEST[@]}" 2>&1 | tee build/test.log | { grep --line-buffered -iE "^test case .*(passed|failed|skipped)|error:" || true; }
+  "${XCODEBUILD[@]}" test-without-building "$@" -resultBundlePath "build/results/$RESULT" \
+    -destination "platform=iOS Simulator,id=$ID" 2>&1 | tee build/test.log | { grep --line-buffered -iE "^test case .*(passed|failed|skipped)|error:" || true; }
 }
 
 echo "==> Test"
@@ -111,30 +127,37 @@ for DEVICE in "${DEVICES[@]}"; do
         --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
     fi
     RESULT=$ID$LANGUAGE.xcresult
-    TEST=("${XCODEBUILD[@]}" test-without-building "${TESTS[@]}" -resultBundlePath "build/results/$RESULT"
-          -destination "platform=iOS Simulator,id=$ID")
-    if ! run_tests; then
+    if ! run_tests "${TESTS[@]}"; then
       # On a slow Mac, the runner of the tests sometimes gives up while it still loads. No test has started then.
       if grep -q "while preparing to run tests" build/test.log; then
         echo "==> The tests didn't start, try again"
         mkdir -p build/not-started
         mv "build/results/$RESULT" build/not-started/
-        run_tests || STATUS=1
+        run_tests "${TESTS[@]}" || STATUS=1
+      elif STUCK=$(stuck_tests) && [ -n "$STUCK" ]; then
+        echo "==> The simulator was stuck, repeat $STUCK"
+        mv "build/results/$RESULT" "build/results/stuck-$RESULT"
+        # Without quotes, because it can be more than one.
+        # shellcheck disable=SC2086
+        run_tests $STUCK || STATUS=1
       else
         STATUS=1
       fi
     fi
     xcrun simctl shutdown "$ID" || true
     # Not at the end of the script, so that a run that is cut off keeps the pictures of the first device.
-    collect "build/results/$RESULT"
+    # The first attempt comes first, so that the pictures of the second one replace its own.
+    [ ! -e "build/results/stuck-$RESULT" ] || collect "build/results/stuck-$RESULT" warning
+    collect "build/results/$RESULT" error
   done
 done
 
-# A crash looks like any other failed test. Its report tells them apart.
+# A crash looks like any other failed test, or like a simulator that is stuck. Its report tells them apart.
 for REPORT in ~/Library/Logs/DiagnosticReports/MailArchi*.ips; do
   [ -e "$REPORT" ] || continue
   echo "::error::The app crashed, see $(basename "$REPORT")"
   cp "$REPORT" build/screenshots/
+  STATUS=1
 done
 
 exit $STATUS
