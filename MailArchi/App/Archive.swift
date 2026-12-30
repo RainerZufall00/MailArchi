@@ -66,10 +66,24 @@ final class Archive: Identifiable {
 
     /// The app is back at the front. After a longer break everything is out of date, and so is the "today" of the list.
     func refreshAfterBreak() async {
-        guard let lastRefresh, lastRefresh.timeIntervalSinceNow < -3600 || !Calendar.current.isDateInToday(lastRefresh) else { return }
-        await refresh()
-        await overview.load()
-        await overview.loadBars()
+        guard let lastRefresh else { return }
+        if lastRefresh.timeIntervalSinceNow < -3600 || !Calendar.current.isDateInToday(lastRefresh) {
+            await refresh()
+            await overview.load()
+            await overview.loadBars()
+        } else {
+            await retryConnection()
+        }
+    }
+
+    /// The user may have turned on the VPN in the meantime. Only what found no server is loaded again.
+    private func retryConnection() async {
+        if case .failed(let error) = newest.phase, error.isConnectionProblem {
+            await refresh()
+        } else if folderProblem?.isConnectionProblem == true {
+            await loadFolders()
+        }
+        if overview.error?.isConnectionProblem == true { await overview.retry() }
     }
 
     func refresh() async {
@@ -82,6 +96,8 @@ final class Archive: Identifiable {
             self.accounts = accounts
             await store.save(accounts, as: .accounts)
         }
+        // The server answers again, so the folders needn't wait for the user to ask.
+        if folderProblem != nil { await loadFolders() }
     }
 
     func list(for request: SearchRequest) -> MailList {
@@ -96,7 +112,8 @@ final class Archive: Identifiable {
             }
             folderProblem = nil
         } catch {
-            folderProblem = error
+            // Closing the choice of a folder cancels the request. That's no failure to report.
+            if !Task.isCancelled { folderProblem = error }
         }
     }
 

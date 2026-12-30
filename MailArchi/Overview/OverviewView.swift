@@ -16,7 +16,9 @@ struct OverviewView: View {
                         Label { Text(explanation.title) } icon: { Image(systemName: explanation.symbol) }
                             .font(.headline)
                         Text(explanation.advice).foregroundStyle(.secondary)
-                        if model.error == .unreachable, !archive.recentMails.isEmpty {
+                        Button("Erneut versuchen") { Task { await model.retry() } }
+                            .buttonStyle(.bordered)
+                        if model.error?.isConnectionProblem == true, !archive.recentMails.isEmpty {
                             Button("Zuletzt geöffnete Mails zeigen") { onShow(SearchRequest()) }
                                 .fontWeight(.semibold)
                         }

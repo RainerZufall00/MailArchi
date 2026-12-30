@@ -47,6 +47,10 @@ extension ArchiveError {
             Explanation(title: "Server nicht erreichbar",
                         advice: "Prüfe die Internetverbindung. Steht der Server zu Hause, brauchst du unterwegs dein VPN.",
                         symbol: "wifi.slash")
+        case .timedOut:
+            Explanation(title: "Der Server antwortet nicht rechtzeitig",
+                        advice: "Vielleicht ist er gerade ausgelastet. Steht er zu Hause, brauchst du unterwegs dein VPN.",
+                        symbol: "clock.badge.exclamationmark")
         case .insecureConnection:
             Explanation(title: "Keine sichere Verbindung",
                         advice: "iOS vertraut dem Zertifikat nicht oder verlangt HTTPS. Im lokalen Netz hilft oft die IP-Adresse statt des Namens.",
@@ -92,6 +96,7 @@ extension Session.ConnectionProblem {
 struct ProblemView: View {
     let explanation: Explanation
     var retry: (() async -> Void)?
+    @State private var isRetrying = false
 
     var body: some View {
         ContentUnavailableView {
@@ -100,8 +105,17 @@ struct ProblemView: View {
             Text(explanation.advice)
         } actions: {
             if let retry {
-                Button("Erneut versuchen") { Task { await retry() } }
-                    .buttonStyle(.bordered)
+                Button("Erneut versuchen") {
+                    isRetrying = true
+                    Task {
+                        await retry()
+                        isRetrying = false
+                    }
+                }
+                .buttonStyle(.bordered)
+                .disabled(isRetrying)
+                // It can take half a minute until the server is given up again.
+                if isRetrying { ProgressView() }
             }
         }
     }

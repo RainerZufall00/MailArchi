@@ -62,6 +62,8 @@ public final class OverviewModel {
         defer { isLoading = false }
         await restore()
         guard everything || overviewError != nil || !isFresh(loaded, for: Self.hour, now: now) else { return }
+        // Counting takes a while. Until it fails again, the old error would only mislead.
+        overviewError = nil
         do {
             overview = try await countOverview()
             if everything || !isFresh(topSenders?.counted, for: Self.day, now: now) {
@@ -70,7 +72,6 @@ public final class OverviewModel {
             }
             loaded = now
             await save()
-            overviewError = nil
         } catch {
             if !Task.isCancelled { overviewError = error }
         }
@@ -88,17 +89,24 @@ public final class OverviewModel {
             return everything || !isFresh(counted[period]?.counted, for: lifetime, now: now)
         }
         isCountingBars = !missing.isEmpty
+        barsError = nil
         // After a change of the range, the next call is already counting.
         defer { if !Task.isCancelled { isCountingBars = false } }
         do {
             for period in missing {
                 counted[period] = try await count(period, now: now)
             }
-            barsError = nil
         } catch {
             if !Task.isCancelled { barsError = error }
         }
         await save()
+    }
+
+    /// Loads again what failed, and nothing else.
+    public func retry(now: Date = .now, today: MailDate = .now()) async {
+        let barsFailed = barsError != nil
+        if overviewError != nil { await load(now: now) }
+        if barsFailed { await loadBars(now: now, today: today) }
     }
 
     // MARK: Counting

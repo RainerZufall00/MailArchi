@@ -138,7 +138,7 @@ struct ArchiveClientTests {
 
     @Test(arguments: [
         (URLError.Code.appTransportSecurityRequiresSecureConnection, ArchiveError.insecureConnection),
-        (.serverCertificateUntrusted, .insecureConnection), (.notConnectedToInternet, .unreachable), (.timedOut, .unreachable)
+        (.serverCertificateUntrusted, .insecureConnection), (.notConnectedToInternet, .unreachable), (.timedOut, .timedOut)
     ])
     func explainsConnectionProblems(code: URLError.Code, error: ArchiveError) {
         #expect(ArchiveClient.reason(for: URLError(code)) == error)

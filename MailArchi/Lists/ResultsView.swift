@@ -80,7 +80,7 @@ struct ResultsView: View {
         if case .failed(let error) = list.phase, !list.isAtEnd {
             ProblemRow(explanation: error.explanation) { await reload() }
         }
-        if isNewest, list.phase == .failed(.unreachable), !list.isAtEnd, !archive.recentMails.isEmpty {
+        if isNewest, case .failed(let error) = list.phase, error.isConnectionProblem, !list.isAtEnd, !archive.recentMails.isEmpty {
             Section("Zuletzt geöffnet") {
                 ForEach(archive.recentMails) { row(for: $0, in: list, hasDateAbove: false) }
             }

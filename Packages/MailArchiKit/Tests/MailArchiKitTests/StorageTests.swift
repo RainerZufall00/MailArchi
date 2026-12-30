@@ -212,6 +212,22 @@ struct OverviewTests {
         #expect(model.error == nil)
     }
 
+    @Test func triesAgainOnlyWhatFailed() async {
+        let api = FakeAPI()
+        let model = OverviewModel(api: api, store: nil)
+        await model.load(now: morning)
+        await api.setAnswer { _, _ throws(ArchiveError) in throw .timedOut }
+        await model.loadBars(now: morning, today: today)
+        #expect(model.error == .timedOut)
+        await api.setAnswer { _, _ throws(ArchiveError) in MailPage(items: [], totalItems: 0) }
+        let searches = await api.searches.count
+        await model.retry(now: morning, today: today)
+        #expect(model.error == nil)
+        #expect(await api.searches.count == searches + 24)
+        await model.retry(now: morning, today: today)
+        #expect(await api.searches.count == searches + 24)
+    }
+
     @Test func remembersTheNumbers() async {
         let store = OfflineStore(directory: URL.temporaryDirectory.appending(path: UUID().uuidString))
         let first = OverviewModel(api: FakeAPI(), store: store)

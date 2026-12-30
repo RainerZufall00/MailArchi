@@ -18,8 +18,13 @@ public enum ArchiveError: Error, Hashable, Sendable {
     case serverFailed(status: Int)
     /// No network, wrong address, or the server is off.
     case unreachable
+    /// No answer in time: the server is busy, or something on the way there swallows the request.
+    case timedOut
     /// iOS refused the connection because it isn't encrypted or the certificate isn't trusted.
     case insecureConnection
     /// The device couldn't save a downloaded file.
     case storageFull
+
+    /// Whether the server didn't answer at all, so trying again later may be all it takes.
+    public var isConnectionProblem: Bool { self == .unreachable || self == .timedOut }
 }

@@ -1161,6 +1161,22 @@
         }
       }
     },
+    "Der Server antwortet nicht rechtzeitig" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server antwortet nicht rechtzeitig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server doesn’t answer in time"
+          }
+        }
+      }
+    },
     "Der Server bittet um eine Pause. Versuch es in %lld Sekunden noch einmal." : {
       "localizations" : {
         "de" : {
@@ -3493,6 +3509,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The key may have expired or been deleted. Create a new one in Mail-Archiver and sign in with it."
+          }
+        }
+      }
+    },
+    "Vielleicht ist er gerade ausgelastet. Steht er zu Hause, brauchst du unterwegs dein VPN." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vielleicht ist er gerade ausgelastet. Steht er zu Hause, brauchst du unterwegs dein VPN."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It may be busy right now. If it’s at home, you need your VPN when you’re out."
           }
         }
       }

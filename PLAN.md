@@ -240,7 +240,8 @@ Ohne Apple Intelligence fehlt nur dieser Knopf, die normale Suche bleibt gleich.
 ### Offline-Speicher
 
 - Gespeichert werden Text, HTML und eingebettete Bilder der zuletzt geöffneten Mails, Anhänge nur, wenn sie geöffnet wurden.
-- Ist der Server nicht erreichbar, steht unter „Neueste Mails“ die Liste „Zuletzt geöffnet“. Der Überblick zeigt die letzten Zahlen und einen Knopf dorthin.
+- Ist der Server nicht erreichbar oder antwortet er nicht innerhalb von 30 Sekunden, steht unter „Neueste Mails“ die Liste „Zuletzt geöffnet“. Der Überblick zeigt die letzten Zahlen und einen Knopf dorthin.
+- Kommt die App nach vorn, versucht sie nur das erneut, was zuvor keine Verbindung bekam.
 - Grenze: 200 Mails oder 250 MB, die ältesten fallen heraus.
 - Dazu kommen die zuletzt geladene Liste und die letzten Suchen.
 - Alles ist vom iCloud-Backup ausgenommen, in den Einstellungen löschbar, beim Abmelden automatisch gelöscht.

@@ -122,6 +122,8 @@ public struct ArchiveClient: ArchiveAPI {
         case .appTransportSecurityRequiresSecureConnection, .secureConnectionFailed, .serverCertificateUntrusted,
              .serverCertificateHasBadDate, .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid:
             .insecureConnection
+        case .timedOut:
+            .timedOut
         default:
             .unreachable
         }
