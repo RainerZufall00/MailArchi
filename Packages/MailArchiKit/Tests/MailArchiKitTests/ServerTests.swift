@@ -12,6 +12,7 @@ struct ServerAddressTests {
         ("https://example.org/mail/", "https://example.org/mail"),
         ("https://archiv.example.org/Emails/Details/7?x=1#oben", "https://archiv.example.org"),
         ("https://archiv.example.org/api/v1/accounts", "https://archiv.example.org"),
+        ("https://archiv.example.org/MailAccounts/Create", "https://archiv.example.org"),
         ("HTTPS://archiv.example.org:8443", "https://archiv.example.org:8443"),
         ("192.168.1.5:5000", "http://192.168.1.5:5000"),
         ("http://nas.local", "http://nas.local"),
@@ -43,8 +44,11 @@ struct ServerAddressTests {
     }
 
     @Test func linksToTheWebInterface() throws {
-        #expect(try ServerAddress("https://example.org/mail").webPage(ofMail: 7).absoluteString
-            == "https://example.org/mail/Emails/Details/7")
+        let address = try ServerAddress("https://example.org/mail")
+        #expect(address.webPage(ofMail: 7).absoluteString == "https://example.org/mail/Emails/Details/7")
+        #expect(address.webPage(ofAccount: 3).absoluteString == "https://example.org/mail/MailAccounts/Details/3")
+        #expect(address.accountsPage.absoluteString == "https://example.org/mail/MailAccounts")
+        #expect(address.newAccountPage.absoluteString == "https://example.org/mail/MailAccounts/Create")
     }
 }
 

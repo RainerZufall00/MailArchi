@@ -251,6 +251,8 @@ Ohne Apple Intelligence fehlt nur dieser Knopf, die normale Suche bleibt gleich.
 
 Der Knopf „Im Web öffnen“ führt zu `<Server>/Emails/Details/{id}` in Safari. Nach der Anmeldung landet der Nutzer wieder bei der Mail und kann sie wiederherstellen. Löschen dürfen nur Admins und Self-Manager, also nicht der Nutzer, dem der API-Key gehört.
 
+Auch Konten lassen sich über die API nur lesen. „Konto hinzufügen“ im Überblick und in den Einstellungen führt deshalb zu `<Server>/MailAccounts/Create`, „Konten verwalten“ zu `<Server>/MailAccounts`, langes Drücken auf ein Konto zu `<Server>/MailAccounts/Details/{id}`. Dafür braucht der Nutzer im Browser die Rechte eines Admins oder Self-Managers. Gehört der API-Key einem anderen Nutzer, muss diesem das neue Konto zugewiesen werden, sonst erscheint es nicht in der App.
+
 ## CI und Testdaten
 
 - **Ein Mac pro Push:** `xcode-27` baut die App, testet sie auf iOS 27 und macht Screenshots von iPhone und iPad, das iPhone Duo kommt nur beim Lauf für die Store-Bilder dazu. Macs sind bei GitHub zeitweise knapp, deshalb gibt es nur diesen einen Job dafür. Die Tests des Pakets laufen dort und vorab auf Linux.

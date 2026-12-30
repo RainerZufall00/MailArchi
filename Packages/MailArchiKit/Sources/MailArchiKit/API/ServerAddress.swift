@@ -28,7 +28,7 @@ public struct ServerAddress: Codable, Hashable, Sendable {
         parts.password = nil
         parts.query = nil
         parts.fragment = nil
-        for page in ["/api/v1", "/Emails", "/Auth/Login"] {
+        for page in ["/api/v1", "/Emails", "/MailAccounts", "/Auth/Login"] {
             if let range = parts.path.range(of: page, options: .caseInsensitive) {
                 parts.path = String(parts.path[..<range.lowerBound])
             }
@@ -44,6 +44,17 @@ public struct ServerAddress: Codable, Hashable, Sendable {
     public func webPage(ofMail id: Int) -> URL {
         url.appending(path: "Emails/Details/\(id)")
     }
+
+    /// The page of an account in the web interface. The API can't change accounts, so the app only leads there.
+    public func webPage(ofAccount id: Int) -> URL {
+        url.appending(path: "MailAccounts/Details/\(id)")
+    }
+
+    /// The list of all accounts in the web interface.
+    public var accountsPage: URL { url.appending(path: "MailAccounts") }
+
+    /// Where the web interface adds an account.
+    public var newAccountPage: URL { url.appending(path: "MailAccounts/Create") }
 
     /// Whether a host can only be inside the user's own network.
     static func isLocal(host: String) -> Bool {

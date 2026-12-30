@@ -216,6 +216,7 @@ private struct SenderRow: View {
 // MARK: - Accounts
 
 private struct AccountsCard: View {
+    @Environment(Archive.self) private var archive
     let overview: Overview
     let onShow: (SearchRequest) -> Void
 
@@ -225,7 +226,20 @@ private struct AccountsCard: View {
             ForEach(overview.accounts) { entry in
                 Button { onShow(SearchRequest(accountId: entry.account.id)) } label: { AccountRow(entry: entry) }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        if let address = archive.address {
+                            Link(destination: address.webPage(ofAccount: entry.account.id)) {
+                                Label("Im Web öffnen", systemImage: "safari")
+                            }
+                        }
+                    }
                 if entry.id != overview.accounts.last?.id { Divider() }
+            }
+            // The API only reads, so the browser has to do it. The demo has no server to go to.
+            if let address = archive.address {
+                Divider()
+                Link(destination: address.newAccountPage) { Label("Konto hinzufügen", systemImage: "plus") }
+                    .fontWeight(.semibold)
             }
         }
     }

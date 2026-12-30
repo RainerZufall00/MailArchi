@@ -36,6 +36,7 @@ private struct SettingsView: View {
         NavigationStack {
             Form {
                 server
+                if let address = archive.address { accounts(on: address) }
                 if !archive.isDemo { protection }
                 storage
                 sentenceSearch
@@ -70,6 +71,18 @@ private struct SettingsView: View {
             } message: {
                 Text("Der API-Schlüssel und alle gespeicherten Mails werden von diesem Gerät gelöscht. Auf dem Server ändert sich nichts.")
             }
+        }
+    }
+
+    /// The API only reads, so accounts are managed in the browser.
+    private func accounts(on address: ServerAddress) -> some View {
+        Section {
+            Link(destination: address.newAccountPage) { Label("Konto hinzufügen", systemImage: "plus") }
+            Link(destination: address.accountsPage) { Label("Konten verwalten", systemImage: "safari") }
+        } header: {
+            Text("Konten")
+        } footer: {
+            Text("Öffnet Mail-Archiver im Browser. Dein Nutzer muss dort Konten verwalten dürfen. Gehört der API-Schlüssel einem anderen Nutzer, weise ihm das neue Konto zu, sonst fehlt es in der App.")
         }
     }
 

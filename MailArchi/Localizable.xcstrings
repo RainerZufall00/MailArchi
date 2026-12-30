@@ -2297,6 +2297,22 @@
         }
       }
     },
+    "Konten verwalten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konten verwalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage accounts"
+          }
+        }
+      }
+    },
     "Konto" : {
       "localizations" : {
         "de" : {
@@ -2309,6 +2325,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
+          }
+        }
+      }
+    },
+    "Konto hinzufügen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add account"
           }
         }
       }
@@ -2773,6 +2805,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Offline storage"
+          }
+        }
+      }
+    },
+    "Öffnet Mail-Archiver im Browser. Dein Nutzer muss dort Konten verwalten dürfen. Gehört der API-Schlüssel einem anderen Nutzer, weise ihm das neue Konto zu, sonst fehlt es in der App." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet Mail-Archiver im Browser. Dein Nutzer muss dort Konten verwalten dürfen. Gehört der API-Schlüssel einem anderen Nutzer, weise ihm das neue Konto zu, sonst fehlt es in der App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Mail-Archiver in the browser. Your user must be allowed to manage accounts there. If the API key belongs to another user, assign the new account to that user, or it won’t show up in the app."
           }
         }
       }
