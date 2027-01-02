@@ -1,3 +1,4 @@
+import MailArchiKit
 import SwiftUI
 import WebKit
 
@@ -42,17 +43,17 @@ private struct MailWebView: UIViewRepresentable {
     final class Coordinator: MailNavigation {
         var height: Binding<CGFloat>?
         private var document: String?
-        // Limits for mails that would otherwise keep the device busy forever: by crashing the web process, or by
-        // always being a little higher than the space they get.
+        private var page = PageHeight()
+        private var shrinking: Task<Void, Never>?
+        /// A mail that crashes the web process would otherwise keep the device busy forever.
         private var remainingReloads = 0
-        private var remainingFits = 0
         private var observations: [NSKeyValueObservation] = []
 
         func show(_ document: String, in view: WKWebView) {
             guard document != self.document else { return }
             self.document = document
             remainingReloads = 3
-            remainingFits = 200
+            page.startOver()
             view.loadHTMLString(document, baseURL: nil)
         }
 
@@ -69,12 +70,25 @@ private struct MailWebView: UIViewRepresentable {
         }
 
         private func fit(_ scrollView: UIScrollView) {
-            let newHeight = scrollView.contentSize.height
-            guard let height, remainingFits > 0, !Self.isZoomed(scrollView), newHeight > 0,
-                  abs(newHeight - height.wrappedValue) > 0.5 else { return }
-            remainingFits -= 1
-            // The size changes while SwiftUI is laying out, when state must not be changed.
-            Task { height.wrappedValue = newHeight }
+            guard !Self.isZoomed(scrollView) else { return }
+            shrinking?.cancel()
+            switch page.fit(scrollView.contentSize.height, width: scrollView.bounds.width) {
+            case .none: break
+            case .grown:
+                // The size changes while SwiftUI is laying out, when state must not be changed.
+                Task { showHeight() }
+            case .mayShrink:
+                shrinking = Task { [weak self, weak scrollView] in
+                    try? await Task.sleep(for: .milliseconds(300))
+                    guard !Task.isCancelled, let self, let scrollView, !Self.isZoomed(scrollView),
+                          self.page.shrink(to: scrollView.contentSize.height) else { return }
+                    showHeight()
+                }
+            }
+        }
+
+        private func showHeight() {
+            height?.wrappedValue = page.value
         }
 
         private static func isZoomed(_ scrollView: UIScrollView) -> Bool {

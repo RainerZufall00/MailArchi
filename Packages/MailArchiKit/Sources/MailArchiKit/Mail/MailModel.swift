@@ -21,6 +21,9 @@ public final class MailModel {
     /// Why there is no mail to show.
     public private(set) var error: ArchiveError?
 
+    /// Nobody knows yet which images are attachments and which belong into the text.
+    private var isSortingImages = false
+
     private let api: any ArchiveAPI
     private let store: OfflineStore
 
@@ -33,40 +36,48 @@ public final class MailModel {
         self.store = store
     }
 
-    /// The attachments worth listing: without the images already shown in the text.
+    /// The attachments worth listing: without the images already shown in the text. Until those are known, no image is
+    /// listed, or the logos in a mail would be there for a moment and disappear again.
     public var attachments: [MailAttachment] {
-        mail?.attachments(notIn: images) ?? []
+        let attachments = mail?.attachments(notIn: images) ?? []
+        return isSortingImages ? attachments.filter { !$0.contentType.hasPrefix("image/") } : attachments
     }
 
     public func load() async {
         error = nil
         if mail == nil, let stored = await store.open(mail: id) {
-            mail = stored.mail
             images = stored.images
+            show(stored.mail)
         }
         do {
             let loaded = try await api.mail(id)
-            mail = loaded
+            show(loaded)
             await store.save(StoredMail(mail: loaded, images: images))
         } catch .mailGone {
             await store.remove(mail: id)
             mail = nil
+            imageState = .complete
             error = .mailGone
         } catch {
             // Without a connection, the copy on the device is good enough.
             if mail == nil, !Task.isCancelled { self.error = error }
         }
-        guard let mail, mail.needsInlineImages, images.isEmpty else { return }
-        if mail.estimatedMessageSize > Self.automaticLimit {
-            imageState = .tooBig(bytes: mail.estimatedMessageSize)
-        } else {
-            await loadImages()
-        }
+        if imageState == .loading { await loadImages() }
+    }
+
+    /// Says at once what happens to the images, so that nothing moves when they start to load.
+    private func show(_ mail: MailDetail) {
+        self.mail = mail
+        let isMissingImages = mail.needsInlineImages && images.isEmpty
+        let isTooBig = mail.estimatedMessageSize > Self.automaticLimit
+        imageState = !isMissingImages ? .complete : isTooBig ? .tooBig(bytes: mail.estimatedMessageSize) : .loading
+        isSortingImages = imageState == .loading
     }
 
     public func loadImages() async {
         guard let mail else { return }
         imageState = .loading
+        defer { isSortingImages = false }
         do {
             // Always the rebuilt file: the server builds it the same way every time, an original can look like anything.
             images = mail.inlineImages(from: try await api.message(id, original: false))

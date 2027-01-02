@@ -46,6 +46,18 @@ struct MailView: View {
                                                        width: Int(Self.width))) { isFinding = false }
             }
         }
+        // On top of the mail. Above its text, it would push the text down and let it jump back.
+        .overlay(alignment: .bottom) {
+            if model?.imageState == .loading {
+                Label { Text("Bilder werden geladen …") } icon: { ProgressView() }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(.regularMaterial, in: .capsule)
+                    .padding(.bottom, 12)
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         // The find bar is there.
@@ -299,12 +311,8 @@ private struct MissingImages: View {
 
     var body: some View {
         switch model.imageState {
-        case .complete:
+        case .complete, .loading:
             EmptyView()
-        case .loading:
-            Label { Text("Bilder werden geladen …") } icon: { ProgressView() }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
         case .tooBig(let bytes):
             Button { Task { await model.loadImages() } } label: {
                 Label("Bilder im Text laden (\(bytes.formatted(.byteCount(style: .file))))", systemImage: "photo")

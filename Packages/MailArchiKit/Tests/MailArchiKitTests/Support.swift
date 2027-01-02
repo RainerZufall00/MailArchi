@@ -30,6 +30,8 @@ actor FakeAPI: ArchiveAPI {
     var stored: (mail: MailDetail, message: Data)?
     var failure = ArchiveError.mailGone
     private(set) var messageRequests: [Bool] = []
+    private var whileLoadingMessage: (@Sendable () async -> Void)?
+    func whileLoadingMessage(_ check: @escaping @Sendable () async -> Void) { whileLoadingMessage = check }
 
     func setMail(_ mail: MailDetail?, message: Data = Data(), failure: ArchiveError = .mailGone) {
         stored = mail.map { ($0, message) }
@@ -76,6 +78,7 @@ actor FakeAPI: ArchiveAPI {
     }
     func message(_ id: Int, original: Bool) async throws(ArchiveError) -> Data {
         messageRequests.append(original)
+        await whileLoadingMessage?()
         guard let stored, !stored.message.isEmpty else { throw .downloadsDisabled }
         return stored.message
     }

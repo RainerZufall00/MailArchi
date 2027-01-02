@@ -139,6 +139,31 @@ struct MailModelTests {
         await store.removeAll()
     }
 
+    /// A logo in the list of attachments that disappears again makes the whole mail jump.
+    @Test func listsNoImagesBeforeTheirPlaceIsKnown() async throws {
+        let invoice = try invoice()
+        await api.setMail(invoice, message: try fixture("mail-html.eml"))
+        let model = MailModel(id: invoice.id, api: api, store: store)
+        await api.whileLoadingMessage {
+            await MainActor.run {
+                #expect(model.imageState == .loading)
+                #expect(model.attachments.map(\.fileName) == ["Rechnung_2025-08.pdf"])
+            }
+        }
+        await model.load()
+        #expect(await api.messageRequests.count == 1)
+        await store.removeAll()
+    }
+
+    @Test func listsAllAttachmentsIfTheImagesAreMissing() async throws {
+        let invoice = try invoice()
+        await api.setMail(invoice)
+        let model = MailModel(id: invoice.id, api: api, store: store)
+        await model.load()
+        #expect(model.attachments.count == invoice.attachments.count)
+        await store.removeAll()
+    }
+
     @Test func asksBeforeLoadingBigMails() async throws {
         var invoice = try invoice()
         invoice.attachments[1].size = 6_000_000
@@ -205,5 +230,69 @@ struct InvoiceTests {
         #expect(try await model.readableFile(for: picture).lastPathComponent == "xml.png")
         #expect(await api.invoiceRequests == 1)
         await store.removeAll()
+    }
+}
+
+struct PageHeightTests {
+    /// Lets a mail and its space react to each other until they come to rest. Returns how often the space changed.
+    private func settle(_ page: inout PageHeight, width: Double = 390, content: (Double) -> Double) -> Int {
+        for changes in 0..<1000 {
+            let height = content(page.value)
+            switch page.fit(height, width: width) {
+            case .none: return changes
+            case .grown: break
+            case .mayShrink: if !page.shrink(to: height) { return changes }
+            }
+        }
+        return 1000
+    }
+
+    @Test func fitsTheContent() {
+        var page = PageHeight()
+        #expect(settle(&page) { _ in 812.4 } == 1)
+        #expect(page.value == 813)
+    }
+
+    /// Mails wider than the screen are scaled down, and rounding adds a little every time.
+    @Test func ignoresWhatRoundingLeaves() {
+        var page = PageHeight()
+        #expect(settle(&page) { max(900, ($0 / 0.62).rounded(.up) * 0.62 + 0.2) } <= 2)
+        #expect(page.value <= 902)
+    }
+
+    @Test func comesToRestBetweenTwoHeights() {
+        var page = PageHeight()
+        #expect(settle(&page) { $0 == 600 ? 640 : 600 } < 10)
+        #expect(page.value == 640)
+    }
+
+    @Test func stopsGrowingWithItsSpace() {
+        var page = PageHeight()
+        #expect(settle(&page) { $0 + 40 } == 200)
+    }
+
+    @Test func keepsItsSpaceWhileThePageLoadsAgain() {
+        var page = PageHeight()
+        _ = page.fit(900, width: 390)
+        page.startOver()
+        guard case .mayShrink = page.fit(20, width: 390) else { Issue.record("It should wait"); return }
+        #expect(page.value == 900)
+        guard case .none = page.fit(900, width: 390) else { Issue.record("Nothing has changed"); return }
+    }
+
+    @Test func followsTheWidthOfTheScreen() {
+        var page = PageHeight()
+        for _ in 0..<10 {
+            _ = settle(&page) { _ in 1200 }
+            #expect(page.value == 1200)
+            _ = settle(&page, width: 844) { _ in 700 }
+            #expect(page.value == 700)
+        }
+    }
+
+    @Test func waitsForAPlaceOnTheScreen() {
+        var page = PageHeight()
+        guard case .none = page.fit(50_000, width: 0) else { Issue.record("There is no width yet"); return }
+        #expect(page.value == 1)
     }
 }
